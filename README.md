@@ -15,7 +15,8 @@ a service runs low or out or a machine goes quiet. Email and phone push follow.
 See [docs/phase-2-plan.md](docs/phase-2-plan.md).
 
 Machine engineers should read [docs/machine-integration-guide.md](docs/machine-integration-guide.md);
-this README is for developers working on the API.
+this README is for developers working on the API. The live address, its DNS record and how to renew
+its certificate are in [docs/live-domain.md](docs/live-domain.md).
 
 ---
 
