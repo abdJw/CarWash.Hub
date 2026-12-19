@@ -1,0 +1,113 @@
+@* A report's range of days as one control: the range's name and dates on a button that opens the
+   range dialog, with arrows on either side that step to the period before or after. *@
+@inject IStringLocalizer<DashboardResource> L
+@inject IDialogService Dialogs
+
+<div class="cw-range-field @Class" role="group" aria-label="@L[DashboardText.FinancePeriod]">
+    <MudIconButton Icon="@(IsRtl ? Icons.Material.Rounded.ChevronRight : Icons.Material.Rounded.ChevronLeft)"
+                   Size="Size.Small" Variant="Variant.Outlined" Class="cw-range-step"
+                   Disabled="Previous is null" OnClick="() => StepAsync(Previous)"
+                   aria-label="@L[DashboardText.DateRangePrevious]" title="@L[DashboardText.DateRangePrevious]" />
+    <button type="button" class="cw-range-trigger" aria-haspopup="dialog" title="@L[DashboardText.DateRangeOpen]" @onclick="OpenAsync">
+        <MudIcon Icon="@Icons.Material.Rounded.DateRange" Size="Size.Small" Class="cw-range-trigger-icon" />
+        <span class="cw-range-trigger-text">
+            <span class="cw-range-trigger-label">@PresetName(Preset)</span>
+            <span class="cw-range-trigger-dates">@DashboardFormat.DateRange(Value.From, Value.To)</span>
+        </span>
+        <MudIcon Icon="@Icons.Material.Rounded.ArrowDropDown" Size="Size.Small" Class="cw-range-trigger-caret" />
+    </button>
+    <MudIconButton Icon="@(IsRtl ? Icons.Material.Rounded.ChevronLeft : Icons.Material.Rounded.ChevronRight)"
+                   Size="Size.Small" Variant="Variant.Outlined" Class="cw-range-step"
+                   Disabled="Next is null" OnClick="() => StepAsync(Next)"
+                   aria-label="@L[DashboardText.DateRangeNext]" title="@L[DashboardText.DateRangeNext]" />
+</div>
+
+@code {
+    /// <summary>Gets or sets the range on screen.</summary>
+    [Parameter, EditorRequired]
+    public DateSpan Value { get; set; }
+
+    /// <summary>Gets or sets the preset the range came from, or Custom.</summary>
+    [Parameter]
+    public RangePreset Preset { get; set; } = RangePreset.Custom;
+
+    /// <summary>Gets or sets today, in the business time zone: no range ends after it.</summary>
+    [Parameter, EditorRequired]
+    public DateOnly Today { get; set; }
+
+    /// <summary>Gets or sets the day weeks start on.</summary>
+    [Parameter]
+    public DayOfWeek FirstDayOfWeek { get; set; } = DayOfWeek.Saturday;
+
+    /// <summary>Gets or sets the longest span accepted, in days between the ends.</summary>
+    [Parameter]
+    public int MaxSpanDays { get; set; } = 366;
+
+    /// <summary>Gets or sets what runs when another range is chosen.</summary>
+    [Parameter]
+    public EventCallback<DateRangeChoice> ValueChanged { get; set; }
+
+    /// <summary>Gets or sets extra classes for the control.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    private static bool IsRtl => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+
+    private DateSpan? Previous => DateRanges.Step(Value, -1, Today, FirstDayOfWeek, MaxSpanDays);
+
+    private DateSpan? Next => Value.To >= Today ? null : DateRanges.Step(Value, 1, Today, FirstDayOfWeek, MaxSpanDays);
+
+    /// <summary>Returns a preset's name in the current language.</summary>
+    /// <param name="localizer">The dashboard's words.</param>
+    /// <param name="preset">The preset.</param>
+    /// <returns>For example "This month".</returns>
+    public static string NameOf(IStringLocalizer<DashboardResource> localizer, RangePreset preset) => localizer[preset switch
+    {
+        RangePreset.Today => DashboardText.FinancePresetToday,
+        RangePreset.Yesterday => DashboardText.FinancePresetYesterday,
+        RangePreset.ThisWeek => DashboardText.FinancePresetThisWeek,
+        RangePreset.LastWeek => DashboardText.FinancePresetLastWeek,
+        RangePreset.Last7Days => DashboardText.FinancePresetLast7Days,
+        RangePreset.ThisMonth => DashboardText.FinancePresetThisMonth,
+        RangePreset.LastMonth => DashboardText.FinancePresetLastMonth,
+        RangePreset.Last30Days => DashboardText.FinancePresetLast30Days,
+        RangePreset.Last90Days => DashboardText.FinancePresetLast90Days,
+        RangePreset.ThisYear => DashboardText.FinancePresetThisYear,
+        RangePreset.LastYear => DashboardText.FinancePresetLastYear,
+        _ => DashboardText.FinancePresetCustom,
+    }];
+
+    private string PresetName(RangePreset preset) => NameOf(L, preset);
+
+    private Task StepAsync(DateSpan? span) =>
+        span is { } next
+            ? ValueChanged.InvokeAsync(new DateRangeChoice(DateRanges.Match(next, Today, FirstDayOfWeek), next))
+            : Task.CompletedTask;
+
+    private async Task OpenAsync()
+    {
+        var dialog = await Dialogs.ShowAsync<DateRangeDialog>(
+            L[DashboardText.DateRangeTitle],
+            new DialogParameters<DateRangeDialog>
+            {
+                { range => range.Value, Value },
+                { range => range.Preset, Preset },
+                { range => range.Today, Today },
+                { range => range.FirstDayOfWeek, FirstDayOfWeek },
+                { range => range.MaxSpanDays, MaxSpanDays },
+            },
+            new DialogOptions
+            {
+                MaxWidth = MaxWidth.Medium,
+                FullWidth = true,
+                CloseButton = true,
+                CloseOnEscapeKey = true,
+                BackdropClick = true,
+            });
+
+        if (await dialog.Result is { Canceled: false, Data: DateRangeChoice choice } && choice != new DateRangeChoice(Preset, Value))
+        {
+            await ValueChanged.InvokeAsync(choice);
+        }
+    }
+}

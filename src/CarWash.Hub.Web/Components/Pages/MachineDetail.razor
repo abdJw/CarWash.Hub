@@ -45,7 +45,14 @@ else
                 }
                 <span>
                     <MudIcon Icon="@Icons.Material.Rounded.LocalGasStation" Size="Size.Small" />
-                    @(card.StationName ?? L[DashboardText.MachineUnassigned])
+                    @if (_isSuperAdmin && card.GasStationId is { } stationId)
+                    {
+                        <a class="cw-inline-link" href="@AdminLinks.Station(stationId)"><bdi>@card.StationName</bdi></a>
+                    }
+                    else
+                    {
+                        @(card.StationName ?? L[DashboardText.MachineUnassigned])
+                    }
                 </span>
                 <ActivityChip Activity="card.Activity" LastSeenAt="card.LastSeenAt" LastSaleAt="card.LastUsageAt ?? card.FirstSeenAt" Now="Now" />
                 <WaterBadge Available="card.WaterAvailable" ReportedAt="card.WaterReportedAt" Stale="card.WaterIsStale" />
@@ -119,7 +126,7 @@ else
 
         @if (_detail.DeviceSettings is { } deviceSettings)
         {
-            <DeviceSettingsCard Class="cw-span-2" Settings="deviceSettings" Services="_services" Now="Now" ShowEdit="_isSuperAdmin" />
+            <DeviceSettingsCard Class="cw-span-2" Settings="deviceSettings" Services="_services" Now="Now" ShowEdit="_isSuperAdmin" StationId="card.GasStationId" />
         }
 
         <section class="cw-card cw-span-2">

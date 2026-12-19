@@ -119,4 +119,6 @@
   <data name="Validation_DurationCount" xml:space="preserve"><value>تحتاج {0} إلى {1} من مدد التشغيل بالضبط، واحدة لكل موضع في المفتاح.</value></data>
   <data name="Validation_NotDeviceService" xml:space="preserve"><value>لا توجد مدد تشغيل لـ {0} على الأجهزة.</value></data>
   <data name="Field_Durations" xml:space="preserve"><value>مدد التشغيل</value></data>
+  <data name="Validation_MachinesRequired" xml:space="preserve"><value>اختر جهازاً واحداً على الأقل.</value></data>
+  <data name="Validation_MachinesTooMany" xml:space="preserve"><value>اختر {0} جهازاً على الأكثر في كل مرة.</value></data>
 </root>

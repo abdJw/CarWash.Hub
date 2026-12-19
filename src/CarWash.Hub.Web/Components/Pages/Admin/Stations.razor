@@ -1,3 +1,6 @@
+@* Every station: where it is, its prices, and the machines standing at it - as many as are
+   assigned - with how many are reporting. A station's name opens its page, where machines are
+   added, moved and removed. *@
 @page "/admin/stations"
 @using CarWash.Hub.Application.Features.Pricing
 @using CarWash.Hub.Application.Features.Stations
@@ -28,18 +31,27 @@ else
     <div class="cw-admin-list">
         @foreach (var station in _stations)
         {
-            <article class="cw-admin-item @(station.IsActive ? null : "is-inactive")">
+            var machines = _machinesByStation.GetValueOrDefault(station.Id) ?? [];
+            <article class="cw-admin-item cw-station-item @(station.IsActive ? null : "is-inactive")">
                 <div class="cw-admin-item-main">
                     <div class="cw-admin-item-title">
                         <span class="cw-code-chip">@station.Code</span>
-                        <strong>@(IsArabic ? station.NameAr : station.Name)</strong>
+                        <a class="cw-station-link" href="@AdminLinks.Station(station.Id)" aria-label="@L[DashboardText.StationOpen, IsArabic ? station.NameAr : station.Name]">
+                            <strong><bdi>@(IsArabic ? station.NameAr : station.Name)</bdi></strong>
+                        </a>
                     </div>
                     <div class="cw-admin-item-meta">
                         @if (station.City is { } city)
                         {
                             <span><MudIcon Icon="@Icons.Material.Rounded.Place" Size="Size.Small" /> @city</span>
                         }
-                        <span><MudIcon Icon="@Icons.Material.Rounded.LocalCarWash" Size="Size.Small" /> @L[DashboardText.StationsMachines, station.MachineCount]</span>
+                        <span>
+                            <MudIcon Icon="@Icons.Material.Rounded.LocalCarWash" Size="Size.Small" /> @L[DashboardText.StationsMachines, station.MachineCount]
+                            @if (machines.Count > 0)
+                            {
+                                <span class="cw-muted">· @L[DashboardText.StationsReporting, DashboardFormat.Number(machines.Count(IsReporting)), DashboardFormat.Number(machines.Count)]</span>
+                            }
+                        </span>
                         <span><MudIcon Icon="@Icons.Material.Rounded.Group" Size="Size.Small" /> @L[DashboardText.StationsUsers, station.UserCount]</span>
                         <span>
                             <MudIcon Icon="@Icons.Material.Rounded.Bedtime" Size="Size.Small" />
@@ -76,8 +88,32 @@ else
                             </span>
                         }
                     </div>
+                    @* The machines standing here, as chips with their activity; the rest as a count. *@
+                    <ul class="cw-station-machines" aria-label="@L[DashboardText.StationMachinesTitle]">
+                        @foreach (var machine in machines.Take(MachineChips))
+                        {
+                            <li>
+                                <a class="cw-station-machine" href="machines/@machine.Id" title="@machine.Code">
+                                    <span class="cw-dot cw-dot--@ActivityKind(machine)" aria-hidden="true"></span>
+                                    <bdi>@machine.Title</bdi>
+                                </a>
+                            </li>
+                        }
+                        @if (machines.Count > MachineChips)
+                        {
+                            <li><a class="cw-station-machine cw-station-machine--more" href="@AdminLinks.Station(station.Id)">@L[DashboardText.StationsMoreMachines, machines.Count - MachineChips]</a></li>
+                        }
+                        @if (machines.Count == 0)
+                        {
+                            <li class="cw-muted cw-small">@L[DashboardText.StationsNoMachines]</li>
+                        }
+                    </ul>
                 </div>
                 <div class="cw-admin-item-actions">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Rounded.LocalCarWash"
+                               Href="@AdminLinks.Station(station.Id)">
+                        @L[DashboardText.StationManageMachines]
+                    </MudButton>
                     <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Sell" OnClick="() => PricesAsync(station)">
                         @L[DashboardText.StationsPrices]
                     </MudButton>
@@ -91,13 +127,29 @@ else
 }
 
 @code {
+    private const int MachineChips = 4;
+
     private IReadOnlyList<StationDto>? _stations;
+    private Dictionary<Guid, List<MachineCardDto>> _machinesByStation = [];
     private Dictionary<Guid, IReadOnlyList<CurrentPriceDto>> _prices = [];
     private ServiceLookup _services = ServiceLookup.Empty;
 
     private static bool IsArabic => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
 
-    protected override bool IsRelevant(MachineActivityEvent activity) => false;
+    // A machine's activity, as the colour of its dot.
+    private static string ActivityKind(MachineCardDto machine) => machine.Activity switch
+    {
+        MachineActivity.Busy or MachineActivity.Idle or MachineActivity.NoSales => "good",
+        MachineActivity.Offline => "critical",
+        MachineActivity.Silent => "warning",
+        _ => "muted",
+    };
+
+    private static bool IsReporting(MachineCardDto machine) =>
+        machine.Activity is MachineActivity.Busy or MachineActivity.Idle or MachineActivity.NoSales;
+
+    // Reloads as machines report, so the activity dots stay current.
+    protected override bool IsRelevant(MachineActivityEvent activity) => true;
 
     protected override async Task LoadAsync(CancellationToken cancellationToken)
     {
@@ -108,6 +160,13 @@ else
         }
 
         _stations = await Runner.QueryAsync<IGasStationService, IReadOnlyList<StationDto>>((service, token) => service.ListAsync(token), cancellationToken);
+
+        var machines = await Runner.QueryAsync<IFleetDashboardService, IReadOnlyList<MachineCardDto>>(
+            (service, token) => service.GetMachinesAsync(token), cancellationToken);
+        _machinesByStation = machines
+            .Where(machine => machine.GasStationId is not null)
+            .GroupBy(machine => machine.GasStationId!.Value)
+            .ToDictionary(group => group.Key, group => group.OrderBy(machine => machine.Title, StringComparer.CurrentCulture).ToList());
 
         var prices = await Runner.QueryAsync<IStationPriceService, IReadOnlyList<StationCurrentPricesDto>>(
             (service, token) => service.ListCurrentAsync(token), cancellationToken);

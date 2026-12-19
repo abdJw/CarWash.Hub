@@ -1,6 +1,7 @@
 @* One machine at a glance: name, station, activity, each tracked service's level as a tag, today's
    uses and the last 12 hours. The card is one big link to the machine (a stretched link, so the
-   Refill button beside it stays a real button). It pulses briefly when a use arrives. *@
+   Refill button, the station link and the actions menu beside it stay real controls). It pulses
+   briefly when a use arrives. *@
 @using CarWash.Hub.Application.Features.DeviceSettings
 @inject IStringLocalizer<DashboardResource> L
 @inject DashboardFormat Format
@@ -33,6 +34,10 @@
                     </span>
                     break;
             }
+            @if (Actions is not null)
+            {
+                <div class="cw-machine-menu">@Actions(Machine)</div>
+            }
         </div>
     </div>
 
@@ -40,7 +45,14 @@
         <MudIcon Icon="@Icons.Material.Rounded.LocalGasStation" Size="Size.Small" />
         @if (Machine.StationName is { } station)
         {
-            <span>@station</span>
+            @if (StationHref?.Invoke(Machine) is { } href)
+            {
+                <a class="cw-machine-station-link" href="@href">@station</a>
+            }
+            else
+            {
+                <span>@station</span>
+            }
         }
         else
         {
@@ -140,6 +152,14 @@
     /// <summary>Gets or sets what the Refill button does; no button without it.</summary>
     [Parameter]
     public EventCallback<MachineCardDto> OnRefill { get; set; }
+
+    /// <summary>Gets or sets where the station's name links to; plain text without it.</summary>
+    [Parameter]
+    public Func<MachineCardDto, string?>? StationHref { get; set; }
+
+    /// <summary>Gets or sets a menu of actions shown in the card's corner; none without it.</summary>
+    [Parameter]
+    public RenderFragment<MachineCardDto>? Actions { get; set; }
 
     // Tracked services, most urgent first, then in display order.
     private IReadOnlyList<ServiceLevelDto> TrackedLevels =>

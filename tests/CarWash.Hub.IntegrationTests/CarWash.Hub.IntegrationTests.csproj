@@ -28,6 +28,8 @@
     <PackageReference Include="Testcontainers.MsSql" />
     <PackageReference Include="NSubstitute" />
     <PackageReference Include="Shouldly" />
+    <!-- The patched version of a package MudBlazor brings in; see Directory.Packages.props. -->
+    <PackageReference Include="Microsoft.Extensions.Validation" />
   </ItemGroup>
 
   <ItemGroup>

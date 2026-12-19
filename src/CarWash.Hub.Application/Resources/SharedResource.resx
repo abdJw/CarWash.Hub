@@ -119,4 +119,6 @@
   <data name="Validation_DurationCount" xml:space="preserve"><value>{0} needs exactly {1} run time(s), one per selector position.</value></data>
   <data name="Validation_NotDeviceService" xml:space="preserve"><value>{0} has no run times on the machines.</value></data>
   <data name="Field_Durations" xml:space="preserve"><value>Run times</value></data>
+  <data name="Validation_MachinesRequired" xml:space="preserve"><value>Choose at least one machine.</value></data>
+  <data name="Validation_MachinesTooMany" xml:space="preserve"><value>Choose at most {0} machines at a time.</value></data>
 </root>

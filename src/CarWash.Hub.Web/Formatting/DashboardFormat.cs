@@ -76,6 +76,16 @@ public sealed class DashboardFormat(IStringLocalizer<DashboardResource> localize
     /// <returns>For example "2 Nov 2026".</returns>
     public static string Date(DateOnly date) => date.ToString("d MMM yyyy", Culture);
 
+    /// <summary>Formats a range of business days as compactly as reads clearly.</summary>
+    /// <param name="from">The first day.</param>
+    /// <param name="to">The last day.</param>
+    /// <returns>For example "19 Dec 2026", "1–19 Dec 2026", "1 Nov – 19 Dec 2026" or "1 Dec 2025 – 19 Dec 2026".</returns>
+    public static string DateRange(DateOnly from, DateOnly to) =>
+        from == to ? Date(from)
+        : from.Year == to.Year && from.Month == to.Month ? $"{from.ToString("%d", Culture)}–{to.ToString("d MMM yyyy", Culture)}"
+        : from.Year == to.Year ? $"{from.ToString("d MMM", Culture)} – {Date(to)}"
+        : $"{Date(from)} – {Date(to)}";
+
     /// <summary>Formats a finance bucket's start for its axis label.</summary>
     /// <param name="start">The bucket's first day.</param>
     /// <param name="grain">The bucket size.</param>

@@ -10,21 +10,43 @@ public static class FinancePeriods
     /// <summary>The longest range, in days, drawn one bucket per week when the grain is automatic.</summary>
     public const int AutoWeeklyUpToDays = 120;
 
-    /// <summary>Resolves <see cref="FinanceGrain.Auto"/> from the range's length.</summary>
+    /// <summary>The longest range, in days, that may be drawn one bucket per day: a year's bars.</summary>
+    public const int MaxDailyDays = 366;
+
+    /// <summary>The longest range, in days, that may be drawn one bucket per week: any range the report accepts.</summary>
+    public const int MaxWeeklyDays = FinanceReportQuery.MaxSpanDays + 1;
+
+    /// <summary>
+    /// Resolves <see cref="FinanceGrain.Auto"/> from the range's length, and coarsens a chosen grain
+    /// that would draw too many bars for the range (days beyond a year become weeks, and so on).
+    /// </summary>
     /// <param name="grain">The grain asked for.</param>
     /// <param name="from">The first day.</param>
     /// <param name="to">The last day.</param>
     /// <returns>Day, Week or Month.</returns>
     public static FinanceGrain Resolve(FinanceGrain grain, DateOnly from, DateOnly to)
     {
-        if (grain != FinanceGrain.Auto)
+        var days = to.DayNumber - from.DayNumber + 1;
+        if (grain == FinanceGrain.Auto)
         {
-            return grain;
+            return days <= AutoDailyUpToDays ? FinanceGrain.Day : days <= AutoWeeklyUpToDays ? FinanceGrain.Week : FinanceGrain.Month;
         }
 
-        var days = to.DayNumber - from.DayNumber + 1;
-        return days <= AutoDailyUpToDays ? FinanceGrain.Day : days <= AutoWeeklyUpToDays ? FinanceGrain.Week : FinanceGrain.Month;
+        if (grain == FinanceGrain.Day && days > MaxDailyDays)
+        {
+            grain = FinanceGrain.Week;
+        }
+
+        return grain == FinanceGrain.Week && days > MaxWeeklyDays ? FinanceGrain.Month : grain;
     }
+
+    /// <summary>Tells whether a grain can be drawn as asked for a range, without being coarsened.</summary>
+    /// <param name="grain">The grain.</param>
+    /// <param name="from">The first day.</param>
+    /// <param name="to">The last day.</param>
+    /// <returns>True for automatic, or when <see cref="Resolve"/> keeps the grain.</returns>
+    public static bool Allows(FinanceGrain grain, DateOnly from, DateOnly to) =>
+        grain == FinanceGrain.Auto || Resolve(grain, from, to) == grain;
 
     /// <summary>Returns the buckets covering a range, the first and last clipped to it.</summary>
     /// <param name="from">The first day.</param>

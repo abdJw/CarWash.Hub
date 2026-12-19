@@ -23,7 +23,10 @@
             <div class="cw-segmented cw-segmented--small" role="group" aria-label="@L[DashboardText.FinanceGrainLabel]">
                 @foreach (var (grain, key) in Grains)
                 {
+                    @* A grain that would draw too many bars for the range is offered disabled, with the reason. *@
+                    var allowed = Periods.Count == 0 || FinancePeriods.Allows(grain, Periods[0].Start, Periods[^1].End);
                     <button type="button" class="@(grain == Grain ? "is-selected" : null)" aria-pressed="@(grain == Grain ? "true" : "false")"
+                            disabled="@(!allowed)" title="@(allowed ? null : L[DashboardText.DateRangeGrainUnavailable].Value)"
                             @onclick="() => SelectGrainAsync(grain)">
                         @L[key]
                     </button>

@@ -1,3 +1,5 @@
+@* New machines: ones that have reported but stand at no station yet. Name and place one at a
+   time, or tick several and put them all at one station. *@
 @page "/admin/inbox"
 @using CarWash.Hub.Application.Features.Machines
 @inherits LivePageBase
@@ -23,10 +25,24 @@ else if (_machines.Count == 0)
 }
 else
 {
+    <div class="cw-bulk-bar @(_selected.Count > 0 ? "is-active" : null)" role="region" aria-label="@L[DashboardText.InboxAssignSelected]">
+        <label class="cw-bulk-all">
+            <input type="checkbox" checked="@(_selected.Count == _machines.Count)" @onchange="ToggleAll" aria-label="@L[DashboardText.AssignSelectAll]" />
+            <span>@(_selected.Count > 0 ? L[DashboardText.AssignSelected, DashboardFormat.Number(_selected.Count)] : L[DashboardText.AssignSelectAll])</span>
+        </label>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Rounded.AddLocationAlt"
+                   Disabled="_selected.Count == 0" OnClick="AssignSelectedAsync">
+            @L[DashboardText.InboxAssignSelected]
+        </MudButton>
+    </div>
+
     <div class="cw-admin-list">
         @foreach (var machine in _machines)
         {
-            <article class="cw-admin-item @(IsPulsing(machine.Id) ? "is-pulsing" : null)">
+            var selected = _selected.Contains(machine.Id);
+            <article class="cw-admin-item cw-inbox-item @(selected ? "is-selected" : null) @(IsPulsing(machine.Id) ? "is-pulsing" : null)">
+                <input type="checkbox" class="cw-inbox-check" checked="@selected" @onchange="() => Toggle(machine.Id)"
+                       aria-label="@L[DashboardText.AssignSelect, machine.DisplayName ?? machine.Code]" />
                 <div class="cw-admin-item-main">
                     <div class="cw-admin-item-title">
                         <strong class="cw-mono">@machine.Code</strong>
@@ -54,11 +70,51 @@ else
 }
 
 @code {
+    private readonly HashSet<Guid> _selected = [];
     private IReadOnlyList<MachineSettingsDto>? _machines;
 
-    protected override async Task LoadAsync(CancellationToken cancellationToken) =>
+    protected override async Task LoadAsync(CancellationToken cancellationToken)
+    {
         _machines = await Runner.QueryAsync<IMachineAdminService, IReadOnlyList<MachineSettingsDto>>(
             (service, token) => service.ListUnassignedAsync(token), cancellationToken);
+
+        // A machine assigned elsewhere meanwhile leaves the list, and the selection.
+        _selected.IntersectWith(_machines.Select(machine => machine.Id));
+    }
+
+    private void Toggle(Guid machineId)
+    {
+        if (!_selected.Remove(machineId))
+        {
+            _selected.Add(machineId);
+        }
+    }
+
+    private void ToggleAll()
+    {
+        if (_selected.Count == _machines!.Count)
+        {
+            _selected.Clear();
+        }
+        else
+        {
+            _selected.UnionWith(_machines.Select(machine => machine.Id));
+        }
+    }
+
+    private async Task AssignSelectedAsync()
+    {
+        var dialog = await Dialogs.ShowAsync<ChooseStationDialog>(
+            L[DashboardText.MoveTitle],
+            new DialogParameters<ChooseStationDialog> { { choose => choose.MachineIds, _selected.ToList() } },
+            AdminDialogs.Options);
+
+        if (await dialog.Result is { Canceled: false })
+        {
+            _selected.Clear();
+            await RefreshAsync();
+        }
+    }
 
     private async Task AssignAsync(MachineSettingsDto machine)
     {

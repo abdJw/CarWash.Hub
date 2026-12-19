@@ -76,6 +76,13 @@ public interface IGasStationService
     /// <returns>The stations.</returns>
     Task<IReadOnlyList<StationDto>> ListAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>Returns one station.</summary>
+    /// <param name="stationId">The station.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The station.</returns>
+    /// <exception cref="NotFoundException">No such station.</exception>
+    Task<StationDto> GetAsync(Guid stationId, CancellationToken cancellationToken = default);
+
     /// <summary>Creates or updates a station.</summary>
     /// <param name="request">The station.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -101,13 +108,24 @@ public sealed class GasStationService(
     IDeviceSettingsSignal settingsSignal) : IGasStationService
 {
     /// <inheritdoc />
-    public async Task<IReadOnlyList<StationDto>> ListAsync(CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<StationDto>> ListAsync(CancellationToken cancellationToken = default) => QueryAsync(null, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<StationDto> GetAsync(Guid stationId, CancellationToken cancellationToken = default)
+    {
+        var stations = await QueryAsync(stationId, cancellationToken).ConfigureAwait(false);
+        return stations.Count > 0
+            ? stations[0]
+            : throw NotFoundException.For(localizer.GetString(ResourceKeys.Fields.Station), stationId);
+    }
+
+    private async Task<IReadOnlyList<StationDto>> QueryAsync(Guid? stationId, CancellationToken cancellationToken)
     {
         AdminRules.EnsureSuperAdmin(currentUser);
 
         var stations = await unitOfWork.Repository<GasStation, Guid>()
             .ListAsync(
-                new StationsSpecification(),
+                new StationsSpecification(stationId),
                 station => new
                 {
                     station.Id,
@@ -127,7 +145,7 @@ public sealed class GasStationService(
 
         var users = await unitOfWork.Repository<User, Guid>()
             .GroupAsync(
-                new StationUsersSpecification(),
+                new StationUsersSpecification(stationId),
                 user => user.GasStationId,
                 (stationId, group) => new { StationId = stationId, Count = group.Count() },
                 cancellationToken)
@@ -214,25 +232,36 @@ public sealed partial class SaveStationRequestValidator : AbstractValidator<Save
     private static partial Regex CodePattern();
 }
 
-/// <summary>Every station, active first, then by code.</summary>
+/// <summary>Every station, or one, active first, then by code.</summary>
 /// <remarks>Layer: Application.</remarks>
 public sealed class StationsSpecification : BaseSpecification<GasStation>
 {
     /// <summary>Builds the specification.</summary>
-    public StationsSpecification()
+    /// <param name="stationId">One station, or null for all of them.</param>
+    public StationsSpecification(Guid? stationId = null)
     {
+        if (stationId is { } id)
+        {
+            AddCriteria(station => station.Id == id);
+        }
+
         AddOrderBy(station => station.IsActive, descending: true);
         AddOrderBy(station => station.Code);
     }
 }
 
-/// <summary>Users that belong to a station.</summary>
+/// <summary>Users that belong to a station - any, or one in particular.</summary>
 /// <remarks>Layer: Application.</remarks>
 public sealed class StationUsersSpecification : BaseSpecification<User>
 {
     /// <summary>Builds the specification.</summary>
-    public StationUsersSpecification()
+    /// <param name="stationId">One station, or null for any.</param>
+    public StationUsersSpecification(Guid? stationId = null)
         : base(user => user.GasStationId != null)
     {
+        if (stationId is { } id)
+        {
+            AddCriteria(user => user.GasStationId == id);
+        }
     }
 }

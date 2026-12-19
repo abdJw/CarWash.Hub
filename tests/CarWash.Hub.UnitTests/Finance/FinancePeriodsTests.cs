@@ -23,6 +23,34 @@ public class FinancePeriodsTests
     public void A_chosen_grain_is_kept() =>
         FinancePeriods.Resolve(FinanceGrain.Month, new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 3)).ShouldBe(FinanceGrain.Month);
 
+    [Theory]
+    [InlineData(FinanceGrain.Day, 366, FinanceGrain.Day)]
+    [InlineData(FinanceGrain.Day, 367, FinanceGrain.Week)]
+    [InlineData(FinanceGrain.Day, 1097, FinanceGrain.Week)]
+    [InlineData(FinanceGrain.Week, 1097, FinanceGrain.Week)]
+    [InlineData(FinanceGrain.Week, 1098, FinanceGrain.Month)]
+    [InlineData(FinanceGrain.Day, 2000, FinanceGrain.Month)]
+    [InlineData(FinanceGrain.Month, 2000, FinanceGrain.Month)]
+    public void A_chosen_grain_too_fine_for_the_range_is_coarsened(FinanceGrain chosen, int days, FinanceGrain expected)
+    {
+        var from = new DateOnly(2025, 1, 1);
+
+        FinancePeriods.Resolve(chosen, from, from.AddDays(days - 1)).ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData(FinanceGrain.Auto, 5000, true)]
+    [InlineData(FinanceGrain.Day, 366, true)]
+    [InlineData(FinanceGrain.Day, 367, false)]
+    [InlineData(FinanceGrain.Week, 1097, true)]
+    [InlineData(FinanceGrain.Month, 1097, true)]
+    public void A_grain_is_allowed_when_it_is_not_coarsened(FinanceGrain grain, int days, bool allowed)
+    {
+        var from = new DateOnly(2025, 1, 1);
+
+        FinancePeriods.Allows(grain, from, from.AddDays(days - 1)).ShouldBe(allowed);
+    }
+
     [Fact]
     public void Days_are_one_bucket_each()
     {

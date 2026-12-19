@@ -5,7 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
 
-  <data name="App_Name" xml:space="preserve"><value>CarWash Hub</value></data>
+  <data name="App_Name" xml:space="preserve"><value>Cloud Route Tech</value></data>
   <data name="App_Loading" xml:space="preserve"><value>جارٍ تحميل لوحة التحكم…</value></data>
   <data name="Nav_Overview" xml:space="preserve"><value>نظرة عامة</value></data>
   <data name="Nav_Machines" xml:space="preserve"><value>الأجهزة</value></data>
@@ -463,4 +463,78 @@
   <data name="Archive_RestoreText" xml:space="preserve"><value>يعود الجهاز إلى محطته مع سجله، أو إلى الأجهزة الجديدة إن لم تعد المحطة موجودة.</value></data>
   <data name="Archive_Restored" xml:space="preserve"><value>تمت استعادة الجهاز</value></data>
   <data name="Admin_ArchiveHint" xml:space="preserve"><value>الأجهزة المحذوفة، ويمكنك استعادتها</value></data>
+  <data name="App_Product" xml:space="preserve"><value>CarWash Hub</value></data>
+  <data name="Brand_BannerAlt" xml:space="preserve"><value>محطة غسيل سيارات بالخدمة الذاتية من Cloud Route Tech ليلاً</value></data>
+  <data name="Finance_PresetLastWeek" xml:space="preserve"><value>الأسبوع الماضي</value></data>
+  <data name="Finance_PresetLast7Days" xml:space="preserve"><value>آخر 7 أيام</value></data>
+  <data name="Finance_PresetLast90Days" xml:space="preserve"><value>آخر 90 يوماً</value></data>
+  <data name="Finance_PresetLastYear" xml:space="preserve"><value>العام الماضي</value></data>
+  <data name="DateRange_Title" xml:space="preserve"><value>اختر الفترة</value></data>
+  <data name="DateRange_Open" xml:space="preserve"><value>تغيير الفترة</value></data>
+  <data name="DateRange_Quick" xml:space="preserve"><value>فترات جاهزة</value></data>
+  <data name="DateRange_From" xml:space="preserve"><value>من</value></data>
+  <data name="DateRange_To" xml:space="preserve"><value>إلى</value></data>
+  <data name="DateRange_Apply" xml:space="preserve"><value>تطبيق</value></data>
+  <data name="DateRange_Days" xml:space="preserve"><value>عدد الأيام: {0}</value></data>
+  <data name="DateRange_OneDay" xml:space="preserve"><value>يوم واحد</value></data>
+  <data name="DateRange_PickStart" xml:space="preserve"><value>اضغط على أول يوم ثم على آخر يوم، أو اكتب التاريخين.</value></data>
+  <data name="DateRange_PickEnd" xml:space="preserve"><value>اضغط الآن على آخر يوم.</value></data>
+  <data name="DateRange_Limit" xml:space="preserve"><value>حتى {0} يوماً كحد أقصى</value></data>
+  <data name="DateRange_Previous" xml:space="preserve"><value>الفترة السابقة</value></data>
+  <data name="DateRange_Next" xml:space="preserve"><value>الفترة التالية</value></data>
+  <data name="DateRange_PreviousMonth" xml:space="preserve"><value>الشهر السابق</value></data>
+  <data name="DateRange_NextMonth" xml:space="preserve"><value>الشهر التالي</value></data>
+  <data name="DateRange_Month" xml:space="preserve"><value>الشهر</value></data>
+  <data name="DateRange_Year" xml:space="preserve"><value>السنة</value></data>
+  <data name="DateRange_GrainUnavailable" xml:space="preserve"><value>أعمدة كثيرة جداً لهذه الفترة</value></data>
+  <data name="Station_AllStations" xml:space="preserve"><value>كل المحطات</value></data>
+  <data name="Station_MachinesTitle" xml:space="preserve"><value>الأجهزة في هذه المحطة</value></data>
+  <data name="Station_MachinesCount" xml:space="preserve"><value>عدد الأجهزة: {0}</value></data>
+  <data name="Station_AddMachines" xml:space="preserve"><value>إضافة أجهزة</value></data>
+  <data name="Station_ManageMachines" xml:space="preserve"><value>إدارة الأجهزة</value></data>
+  <data name="Station_MachinesEmpty" xml:space="preserve"><value>لا توجد أجهزة في هذه المحطة بعد. أضف أجهزة جديدة أو انقل أجهزة إليها من محطة أخرى.</value></data>
+  <data name="Station_KpiMachines" xml:space="preserve"><value>الأجهزة</value></data>
+  <data name="Station_KpiMachinesHint" xml:space="preserve"><value>{0} في الخدمة</value></data>
+  <data name="Station_KpiReporting" xml:space="preserve"><value>متصلة الآن</value></data>
+  <data name="Station_KpiReportingHint" xml:space="preserve"><value>وصلت منها رسائل مؤخراً</value></data>
+  <data name="Station_KpiRevenueToday" xml:space="preserve"><value>إيرادات اليوم</value></data>
+  <data name="Station_UsersTitle" xml:space="preserve"><value>مستخدمو هذه المحطة</value></data>
+  <data name="Station_UsersEmpty" xml:space="preserve"><value>لا يوجد مستخدمون لهذه المحطة بعد.</value></data>
+  <data name="Station_NotFound" xml:space="preserve"><value>هذه المحطة غير موجودة.</value></data>
+  <data name="Station_Open" xml:space="preserve"><value>فتح {0}</value></data>
+  <data name="Machine_Actions" xml:space="preserve"><value>إجراءات {0}</value></data>
+  <data name="Machine_OpenPage" xml:space="preserve"><value>فتح الجهاز</value></data>
+  <data name="Machine_Move" xml:space="preserve"><value>نقل إلى محطة أخرى…</value></data>
+  <data name="Machine_RemoveFromStation" xml:space="preserve"><value>إزالة من هذه المحطة</value></data>
+  <data name="Machine_RemoveTitle" xml:space="preserve"><value>إزالة {0} من هذه المحطة؟</value></data>
+  <data name="Machine_RemoveText" xml:space="preserve"><value>سيعود الجهاز إلى الأجهزة الجديدة. تبقى استخداماته وإيراداته السابقة لهذه المحطة، ولن يراه مستخدمو هذه المحطة بعد الآن.</value></data>
+  <data name="Machine_Removed" xml:space="preserve"><value>تمت إزالة الجهاز من المحطة</value></data>
+  <data name="Assign_Title" xml:space="preserve"><value>إضافة أجهزة إلى {0}</value></data>
+  <data name="Assign_Search" xml:space="preserve"><value>ابحث بالاسم أو عنوان MAC أو المحطة</value></data>
+  <data name="Assign_New" xml:space="preserve"><value>أجهزة جديدة</value></data>
+  <data name="Assign_NewHint" xml:space="preserve"><value>غير مخصصة لأي محطة بعد</value></data>
+  <data name="Assign_Other" xml:space="preserve"><value>في محطات أخرى</value></data>
+  <data name="Assign_OtherHint" xml:space="preserve"><value>اختيار أي منها ينقله إلى هنا</value></data>
+  <data name="Assign_SelectAll" xml:space="preserve"><value>تحديد الكل</value></data>
+  <data name="Assign_Clear" xml:space="preserve"><value>إلغاء التحديد</value></data>
+  <data name="Assign_Selected" xml:space="preserve"><value>المحدد: {0}</value></data>
+  <data name="Assign_WillMove" xml:space="preserve"><value>سيتم نقل {0} من محطة أخرى</value></data>
+  <data name="Assign_MoveWarning" xml:space="preserve"><value>يحتفظ الجهاز المنقول بإيراداته السابقة في محطته القديمة، ولن يراه مستخدمو تلك المحطة بعد الآن.</value></data>
+  <data name="Assign_Submit" xml:space="preserve"><value>إضافة المحدد ({0})</value></data>
+  <data name="Assign_None" xml:space="preserve"><value>جميع الأجهزة موجودة في هذه المحطة بالفعل.</value></data>
+  <data name="Assign_NoMatch" xml:space="preserve"><value>لا يوجد جهاز يطابق البحث.</value></data>
+  <data name="Assign_Done" xml:space="preserve"><value>تمت إضافة أجهزة إلى المحطة: {0}</value></data>
+  <data name="Assign_Select" xml:space="preserve"><value>تحديد {0}</value></data>
+  <data name="Move_Title" xml:space="preserve"><value>اختر محطة</value></data>
+  <data name="Move_Count" xml:space="preserve"><value>الأجهزة المراد نقلها: {0}</value></data>
+  <data name="Move_Submit" xml:space="preserve"><value>نقل</value></data>
+  <data name="Move_Done" xml:space="preserve"><value>تم نقل الأجهزة: {0}</value></data>
+  <data name="Inbox_AssignSelected" xml:space="preserve"><value>تخصيص لمحطة…</value></data>
+  <data name="Stations_Reporting" xml:space="preserve"><value>{0} من {1} متصلة</value></data>
+  <data name="Stations_MoreMachines" xml:space="preserve"><value>+{0} أخرى</value></data>
+  <data name="Stations_NoMachines" xml:space="preserve"><value>لا أجهزة بعد</value></data>
+  <data name="Machines_GroupByStation" xml:space="preserve"><value>تجميع حسب المحطة</value></data>
+  <data name="Move_Assign" xml:space="preserve"><value>تخصيص</value></data>
+  <data name="Move_CountNew" xml:space="preserve"><value>الأجهزة المراد تخصيصها: {0}</value></data>
+  <data name="Move_NoStations" xml:space="preserve"><value>لا توجد محطة فعّالة أخرى. أضف محطة من صفحة المحطات أولاً.</value></data>
 </root>

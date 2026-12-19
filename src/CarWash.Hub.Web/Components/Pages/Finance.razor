@@ -8,33 +8,15 @@
 <PageTitle>@L[DashboardText.FinanceTitle] · @L[DashboardText.AppName]</PageTitle>
 
 <header class="cw-page-head">
-    <div>
-        <h1 class="cw-h1">@L[DashboardText.FinanceTitle]</h1>
-        @if (_filters is not null)
-        {
-            <p class="cw-muted cw-small">@DashboardFormat.Date(Range.From) – @DashboardFormat.Date(Range.To)</p>
-        }
-    </div>
+    <h1 class="cw-h1">@L[DashboardText.FinanceTitle]</h1>
     <LiveBadge At="LastRefreshedAt" Now="Now" />
 </header>
 
 @if (_filters is not null)
 {
     <div class="cw-filters cw-filters--wrap cw-fin-filters">
-        <MudSelect T="Preset" Value="_preset" ValueChanged="OnPresetChanged" Label="@L[DashboardText.FinancePeriod]"
-                   Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Class="cw-fin-field">
-            @foreach (var (preset, key) in Presets)
-            {
-                <MudSelectItem Value="preset">@L[key]</MudSelectItem>
-            }
-        </MudSelect>
-
-        @if (_preset == Preset.Custom)
-        {
-            <MudDateRangePicker DateRange="CustomRange" DateRangeChanged="OnCustomRangeChanged" Label="@L[DashboardText.FinanceCustomRange]"
-                                Variant="Variant.Outlined" Margin="Margin.Dense" MaxDate="_filters.Today.ToDateTime(TimeOnly.MinValue)"
-                                MaxDays="FinanceReportQuery.MaxSpanDays + 1" Class="cw-fin-field cw-fin-field--wide" />
-        }
+        <DateRangeField Value="Range" Preset="_preset" Today="_filters.Today" FirstDayOfWeek="_filters.FirstDayOfWeek"
+                        MaxSpanDays="FinanceReportQuery.MaxSpanDays" ValueChanged="OnRangeChanged" Class="cw-fin-field--range" />
 
         @if (_filters.AllStations)
         {
@@ -236,18 +218,6 @@ else
 }
 
 @code {
-    private static readonly (Preset Preset, string Key)[] Presets =
-    [
-        (Preset.Today, DashboardText.FinancePresetToday),
-        (Preset.Yesterday, DashboardText.FinancePresetYesterday),
-        (Preset.ThisWeek, DashboardText.FinancePresetThisWeek),
-        (Preset.ThisMonth, DashboardText.FinancePresetThisMonth),
-        (Preset.LastMonth, DashboardText.FinancePresetLastMonth),
-        (Preset.Last30Days, DashboardText.FinancePresetLast30Days),
-        (Preset.ThisYear, DashboardText.FinancePresetThisYear),
-        (Preset.Custom, DashboardText.FinancePresetCustom),
-    ];
-
     private FinanceFiltersDto? _filters;
     private ServiceLookup _services = ServiceLookup.Empty;
     private FinanceReportDto? _report;
@@ -257,25 +227,13 @@ else
     // The filters, as read from the address - the single source of truth, so a report can be
     // bookmarked or shared and the back button behaves.
     private string? _appliedQuery;
-    private Preset _preset = Preset.ThisMonth;
+    private RangePreset _preset = RangePreset.ThisMonth;
     private DateOnly? _customFrom;
     private DateOnly? _customTo;
     private List<Guid> _stationIds = [];
     private List<string> _serviceCodes = [];
     private Guid? _machineId;
     private FinanceGrain _grain = FinanceGrain.Auto;
-
-    private enum Preset
-    {
-        Today,
-        Yesterday,
-        ThisWeek,
-        ThisMonth,
-        LastMonth,
-        Last30Days,
-        ThisYear,
-        Custom,
-    }
 
     [CascadingParameter]
     private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
@@ -301,28 +259,12 @@ else
     [SupplyParameterFromQuery(Name = "grain")]
     private string? GrainQuery { get; set; }
 
-    // The range the preset stands for, ending today - "this month" is the month so far.
-    private (DateOnly From, DateOnly To) Range
-    {
-        get
-        {
-            var today = _filters!.Today;
-            var monthStart = new DateOnly(today.Year, today.Month, 1);
-            return _preset switch
-            {
-                Preset.Today => (today, today),
-                Preset.Yesterday => (today.AddDays(-1), today.AddDays(-1)),
-                Preset.ThisWeek => (FinancePeriods.StartOfWeek(today, _filters.FirstDayOfWeek), today),
-                Preset.LastMonth => (monthStart.AddMonths(-1), monthStart.AddDays(-1)),
-                Preset.Last30Days => (today.AddDays(-29), today),
-                Preset.ThisYear => (new DateOnly(today.Year, 1, 1), today),
-                Preset.Custom when _customFrom is { } from && _customTo is { } to => Clamp(from, to),
-                _ => (monthStart, today),
-            };
-        }
-    }
-
-    private DateRange CustomRange => new(Range.From.ToDateTime(TimeOnly.MinValue), Range.To.ToDateTime(TimeOnly.MinValue));
+    // The range the preset stands for, ending today - "this month" is the month so far - or the
+    // custom days, in order, on or before today and no longer than the report accepts.
+    private DateSpan Range =>
+        _preset == RangePreset.Custom && _customFrom is { } from && _customTo is { } to
+            ? DateRanges.Normalize(from, to, _filters!.Today, FinanceReportQuery.MaxSpanDays)
+            : DateRanges.Resolve(_preset, _filters!.Today, _filters.FirstDayOfWeek);
 
     // The machines standing at the chosen stations now, or at any; the selected one always stays listed.
     private IEnumerable<FinanceMachineOptionDto> VisibleMachines =>
@@ -375,11 +317,11 @@ else
 
     private FinanceReportQuery Query()
     {
-        var (from, to) = Range;
+        var range = Range;
         return new FinanceReportQuery
         {
-            From = from,
-            To = to,
+            From = range.From,
+            To = range.To,
             StationIds = _stationIds,
             Services = _serviceCodes,
             MachineId = _machineId,
@@ -401,10 +343,10 @@ else
         _appliedQuery = signature;
         _customFrom = ParseDate(FromQuery);
         _customTo = ParseDate(ToQuery);
-        _preset = Enum.TryParse<Preset>(PeriodQuery, ignoreCase: true, out var preset) && Enum.IsDefined(preset)
-                  && (preset != Preset.Custom || (_customFrom is not null && _customTo is not null))
+        _preset = Enum.TryParse<RangePreset>(PeriodQuery, ignoreCase: true, out var preset) && Enum.IsDefined(preset)
+                  && (preset != RangePreset.Custom || (_customFrom is not null && _customTo is not null))
             ? preset
-            : Preset.ThisMonth;
+            : RangePreset.ThisMonth;
         _stationIds = [.. (StationQuery ?? []).Distinct()];
         _serviceCodes = [.. (ServiceQuery ?? []).Where(code => !string.IsNullOrWhiteSpace(code)).Select(code => code.Trim().ToLowerInvariant()).Distinct()];
         _machineId = MachineQuery;
@@ -414,14 +356,14 @@ else
 
     private void NavigateToFilters()
     {
-        var (from, to) = Range;
-        var custom = _preset == Preset.Custom;
+        var range = Range;
+        var custom = _preset == RangePreset.Custom;
         Navigation.NavigateTo(
             Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
             {
-                ["period"] = _preset == Preset.ThisMonth ? null : _preset.ToString().ToLowerInvariant(),
-                ["from"] = custom ? from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null,
-                ["to"] = custom ? to.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null,
+                ["period"] = _preset == RangePreset.ThisMonth ? null : _preset.ToString().ToLowerInvariant(),
+                ["from"] = custom ? range.From.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null,
+                ["to"] = custom ? range.To.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null,
                 ["station"] = _stationIds.Count > 0 ? _stationIds.ToArray() : null,
                 ["service"] = _serviceCodes.Count > 0 ? _serviceCodes.ToArray() : null,
                 ["machine"] = _machineId,
@@ -430,25 +372,11 @@ else
             replace: true);
     }
 
-    private void OnPresetChanged(Preset preset)
+    private void OnRangeChanged(DateRangeChoice choice)
     {
-        if (preset == Preset.Custom)
-        {
-            // Start the custom range from what is on screen.
-            (_customFrom, _customTo) = Range;
-        }
-
-        _preset = preset;
+        _preset = choice.Preset;
+        (_customFrom, _customTo) = (choice.Span.From, choice.Span.To);
         NavigateToFilters();
-    }
-
-    private void OnCustomRangeChanged(DateRange? range)
-    {
-        if (range is { Start: { } start, End: { } end })
-        {
-            (_customFrom, _customTo) = (DateOnly.FromDateTime(start), DateOnly.FromDateTime(end));
-            NavigateToFilters();
-        }
     }
 
     private void OnStationsChanged(IEnumerable<Guid>? stations)
@@ -500,12 +428,12 @@ else
 
     private string ExportUrl(string format)
     {
-        var (from, to) = Range;
+        var range = Range;
         var query = new List<KeyValuePair<string, string?>>
         {
             new("format", format),
-            new("from", from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
-            new("to", to.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
+            new("from", range.From.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
+            new("to", range.To.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
             new("grain", _grain.ToString()),
         };
         query.AddRange(_stationIds.Select(id => new KeyValuePair<string, string?>("stationIds", id.ToString())));
@@ -544,13 +472,4 @@ else
     private static DateOnly? ParseDate(string? value) =>
         DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
 
-    private static (DateOnly From, DateOnly To) Clamp(DateOnly from, DateOnly to)
-    {
-        if (to < from)
-        {
-            (from, to) = (to, from);
-        }
-
-        return to.DayNumber - from.DayNumber > FinanceReportQuery.MaxSpanDays ? (to.AddDays(-FinanceReportQuery.MaxSpanDays), to) : (from, to);
-    }
 }

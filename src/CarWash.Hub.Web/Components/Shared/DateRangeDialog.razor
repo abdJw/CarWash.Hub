@@ -1,0 +1,231 @@
+@* Choosing a report's range: a quick range in one click, or any two days - clicked on a two-month
+   calendar (one month on a phone) or typed. Weeks start on the report's first day of the week;
+   days after today, or too far from the first click, cannot be chosen. The range is only used
+   once applied, so the page's live refreshes never disturb a half-made choice. *@
+@inject IStringLocalizer<DashboardResource> L
+
+<MudDialog Class="cw-range-dialog" ContentClass="cw-range-content">
+    <DialogContent>
+        <div class="cw-range">
+            <nav class="cw-range-presets" aria-label="@L[DashboardText.DateRangeQuick]">
+                @foreach (var preset in DateRanges.Presets)
+                {
+                    var selected = preset == _preset;
+                    <button type="button" class="cw-range-preset @(selected ? "is-selected" : null)" aria-pressed="@(selected ? "true" : "false")"
+                            @onclick="() => PickPreset(preset)">
+                        @DateRangeField.NameOf(L, preset)
+                    </button>
+                }
+            </nav>
+
+            <div class="cw-range-main">
+                <div class="cw-range-inputs">
+                    <label class="cw-range-input">
+                        <span>@L[DashboardText.DateRangeFrom]</span>
+                        <input type="date" dir="ltr" value="@Iso(_selection.Span.From)" max="@Iso(Today)" min="@Iso(Today.AddYears(-10))" @onchange="OnFromTyped" />
+                    </label>
+                    <span class="cw-range-dash" aria-hidden="true">–</span>
+                    <label class="cw-range-input">
+                        <span>@L[DashboardText.DateRangeTo]</span>
+                        <input type="date" dir="ltr" value="@Iso(_selection.Span.To)" max="@Iso(Today)" min="@Iso(Today.AddYears(-10))" @onchange="OnToTyped" />
+                    </label>
+                </div>
+
+                <div class="cw-range-nav">
+                    <MudIconButton Icon="@(IsRtl ? Icons.Material.Rounded.ChevronRight : Icons.Material.Rounded.ChevronLeft)" Size="Size.Small"
+                                   OnClick="() => MoveView(-1)" aria-label="@L[DashboardText.DateRangePreviousMonth]" title="@L[DashboardText.DateRangePreviousMonth]" />
+                    <div class="cw-range-jump">
+                        <select aria-label="@L[DashboardText.DateRangeMonth]" value="@_view.Month.ToString(CultureInfo.InvariantCulture)" @onchange="OnMonthPicked">
+                            @for (var month = 1; month <= 12; month++)
+                            {
+                                <option value="@month.ToString(CultureInfo.InvariantCulture)" disabled="@(new DateOnly(_view.Year, month, 1) > ThisMonth)">@Culture.DateTimeFormat.GetMonthName(month)</option>
+                            }
+                        </select>
+                        <select aria-label="@L[DashboardText.DateRangeYear]" value="@_view.Year.ToString(CultureInfo.InvariantCulture)" @onchange="OnYearPicked">
+                            @for (var year = Today.Year; year >= Today.Year - 10; year--)
+                            {
+                                <option value="@year.ToString(CultureInfo.InvariantCulture)">@year.ToString(CultureInfo.InvariantCulture)</option>
+                            }
+                        </select>
+                    </div>
+                    <MudIconButton Icon="@(IsRtl ? Icons.Material.Rounded.ChevronLeft : Icons.Material.Rounded.ChevronRight)" Size="Size.Small"
+                                   Disabled="_view >= ThisMonth" OnClick="() => MoveView(1)"
+                                   aria-label="@L[DashboardText.DateRangeNextMonth]" title="@L[DashboardText.DateRangeNextMonth]" />
+                </div>
+
+                <div class="cw-range-months">
+                    @foreach (var month in new[] { _view.AddMonths(-1), _view })
+                    {
+                        <section class="cw-range-month" @key="month">
+                            <h3 class="cw-range-month-title">@month.ToString("MMMM yyyy", Culture)</h3>
+                            <div class="cw-range-grid">
+                                @foreach (var weekday in DateRanges.WeekDays(FirstDayOfWeek))
+                                {
+                                    <abbr class="cw-range-weekday" title="@Culture.DateTimeFormat.GetDayName(weekday)">@WeekdayLetter(weekday)</abbr>
+                                }
+                                @foreach (var day in DateRanges.MonthGrid(month.Year, month.Month, FirstDayOfWeek))
+                                {
+                                    if (day.Month != month.Month)
+                                    {
+                                        <span class="cw-range-blank" aria-hidden="true"></span>
+                                        continue;
+                                    }
+
+                                    var state = _selection.StateOf(day);
+                                    var disabled = _selection.IsDisabled(day, Today, MaxSpanDays);
+                                    <button type="button" class="cw-range-day @StateClass(state) @(day == Today ? "is-today" : null)"
+                                            disabled="@disabled" aria-pressed="@(state == DayState.None ? "false" : "true")"
+                                            aria-label="@day.ToString("dddd d MMMM yyyy", Culture)" @onclick="() => Click(day)">
+                                        @day.Day.ToString(CultureInfo.InvariantCulture)
+                                    </button>
+                                }
+                            </div>
+                        </section>
+                    }
+                </div>
+
+                <p class="cw-range-hint" aria-live="polite">@Hint</p>
+            </div>
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <div class="cw-range-summary">
+            <strong>@DashboardFormat.DateRange(_selection.Span.From, _selection.Span.To)</strong>
+            <span class="cw-muted">@DaysText(_selection.Span)</span>
+        </div>
+        <MudButton OnClick="Cancel">@L[DashboardText.CommonCancel]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Apply">@L[DashboardText.DateRangeApply]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private RangeSelection _selection = new(default);
+    private RangePreset _preset;
+    private DateOnly _view;
+
+    [CascadingParameter]
+    private IMudDialogInstance Dialog { get; set; } = default!;
+
+    /// <summary>Gets or sets the range the dialog opens with.</summary>
+    [Parameter]
+    public DateSpan Value { get; set; }
+
+    /// <summary>Gets or sets the preset the range came from, or Custom.</summary>
+    [Parameter]
+    public RangePreset Preset { get; set; } = RangePreset.Custom;
+
+    /// <summary>Gets or sets today, in the business time zone.</summary>
+    [Parameter]
+    public DateOnly Today { get; set; }
+
+    /// <summary>Gets or sets the day weeks start on.</summary>
+    [Parameter]
+    public DayOfWeek FirstDayOfWeek { get; set; } = DayOfWeek.Saturday;
+
+    /// <summary>Gets or sets the longest span accepted, in days between the ends.</summary>
+    [Parameter]
+    public int MaxSpanDays { get; set; } = 366;
+
+    private static CultureInfo Culture => CultureInfo.CurrentCulture;
+
+    private static bool IsRtl => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+
+    private DateOnly ThisMonth => new(Today.Year, Today.Month, 1);
+
+    private string Hint =>
+        _selection.IsPending ? L[DashboardText.DateRangePickEnd]
+        : $"{L[DashboardText.DateRangePickStart]} {L[DashboardText.DateRangeLimit, DashboardFormat.Number(MaxSpanDays + 1)]}";
+
+    protected override void OnInitialized()
+    {
+        _selection = new RangeSelection(Value);
+        _preset = Preset;
+        ShowMonthOf(Value.To);
+    }
+
+    private static string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    // Two letters where the abbreviation is short ("Sa", "Su" - one letter would repeat), else the
+    // culture's shortest form (Arabic's one-letter day names).
+    private static string WeekdayLetter(DayOfWeek day)
+    {
+        var abbreviated = Culture.DateTimeFormat.GetAbbreviatedDayName(day);
+        return abbreviated.Length <= 3 ? abbreviated[..Math.Min(2, abbreviated.Length)] : Culture.DateTimeFormat.GetShortestDayName(day);
+    }
+
+    private static string? StateClass(DayState state) => state switch
+    {
+        DayState.Start => "is-start",
+        DayState.End => "is-end",
+        DayState.Single => "is-single",
+        DayState.InRange => "is-in",
+        _ => null,
+    };
+
+    private string DaysText(DateSpan span) =>
+        span.Days == 1 ? L[DashboardText.DateRangeOneDay] : L[DashboardText.DateRangeDays, DashboardFormat.Number(span.Days)];
+
+    // The later of the two months shown: the one a phone shows alone.
+    private void ShowMonthOf(DateOnly day)
+    {
+        var month = new DateOnly(day.Year, day.Month, 1);
+        _view = month > ThisMonth ? ThisMonth : month;
+    }
+
+    private void MoveView(int months)
+    {
+        var target = _view.AddMonths(months);
+        _view = target > ThisMonth ? ThisMonth : target;
+    }
+
+    private void Click(DateOnly day)
+    {
+        _selection.Click(day);
+        _preset = RangePreset.Custom;
+    }
+
+    private void PickPreset(RangePreset preset) =>
+        Dialog.Close(DialogResult.Ok(new DateRangeChoice(preset, DateRanges.Resolve(preset, Today, FirstDayOfWeek))));
+
+    private void OnFromTyped(ChangeEventArgs args) => Typed(args, (typed, span) => DateRanges.Normalize(typed, span.To, Today, MaxSpanDays));
+
+    private void OnToTyped(ChangeEventArgs args) => Typed(args, (typed, span) => DateRanges.Normalize(span.From, typed, Today, MaxSpanDays));
+
+    private void Typed(ChangeEventArgs args, Func<DateOnly, DateSpan, DateSpan> apply)
+    {
+        if (!DateOnly.TryParseExact(args.Value as string, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var typed))
+        {
+            return;
+        }
+
+        var span = apply(typed, _selection.Span);
+        _selection.Set(span);
+        _preset = RangePreset.Custom;
+        ShowMonthOf(typed > span.To ? span.To : typed < span.From ? span.From : typed);
+    }
+
+    private void OnMonthPicked(ChangeEventArgs args)
+    {
+        if (int.TryParse(args.Value as string, NumberStyles.None, CultureInfo.InvariantCulture, out var month) && month is >= 1 and <= 12)
+        {
+            ShowMonthOf(new DateOnly(_view.Year, month, 1));
+        }
+    }
+
+    private void OnYearPicked(ChangeEventArgs args)
+    {
+        if (int.TryParse(args.Value as string, NumberStyles.None, CultureInfo.InvariantCulture, out var year) && year is >= 1 and <= 9999)
+        {
+            ShowMonthOf(new DateOnly(year, _view.Month, 1));
+        }
+    }
+
+    private void Apply()
+    {
+        var span = _selection.Span;
+        var preset = _preset != RangePreset.Custom && DateRanges.Resolve(_preset, Today, FirstDayOfWeek) == span ? _preset : RangePreset.Custom;
+        Dialog.Close(DialogResult.Ok(new DateRangeChoice(preset, span)));
+    }
+
+    private void Cancel() => Dialog.Cancel();
+}

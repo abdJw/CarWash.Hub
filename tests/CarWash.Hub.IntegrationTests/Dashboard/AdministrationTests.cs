@@ -62,6 +62,8 @@ public sealed class AdministrationTests(DatabaseFixture database) : IAsyncLifeti
         await Should.ThrowAsync<ForbiddenException>(() => factory.AsUserAsync<IUserService, IReadOnlyList<UserDto>>(stationUser, service => service.ListAsync(Token)));
         await Should.ThrowAsync<ForbiddenException>(() => factory.AsUserAsync<IServiceCatalogService, IReadOnlyList<ServiceDefinitionDto>>(stationUser, service => service.ListAsync(Token)));
         await Should.ThrowAsync<ForbiddenException>(() => factory.AsUserAsync<IMachineAdminService, IReadOnlyList<MachineSettingsDto>>(stationUser, service => service.ListUnassignedAsync(Token)));
+        await Should.ThrowAsync<ForbiddenException>(() => factory.AsUserAsync<IMachineAdminService, IReadOnlyList<MachineSettingsDto>>(stationUser, service => service.ListAsync(Token)));
+        await Should.ThrowAsync<ForbiddenException>(() => factory.AsUserAsync<IMachineAdminService, int>(stationUser, service => service.AssignAsync(new AssignMachinesRequest { MachineIds = [Guid.NewGuid()] }, Token)));
     }
 
     [Fact]

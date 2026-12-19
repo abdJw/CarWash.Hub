@@ -1,0 +1,191 @@
+@* Put several machines at a station in one go: new ones from the inbox first, then ones standing
+   at other stations (choosing those moves them). A search narrows the list; one save moves them all. *@
+@using CarWash.Hub.Application.Features.Machines
+@using CarWash.Hub.Application.Features.Stations
+@inherits AdminDialogBase
+@inject DashboardFormat Format
+@inject IDateTimeProvider Clock
+
+<MudDialog ContentClass="cw-assign-content">
+    <DialogContent>
+        @if (Message is not null)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@Message</MudAlert>
+        }
+
+        @if (_machines is null)
+        {
+            <MudProgressLinear Indeterminate="true" />
+        }
+        else if (_machines.Count == 0)
+        {
+            <div class="cw-empty">
+                <MudIcon Icon="@Icons.Material.Rounded.TaskAlt" Size="Size.Large" />
+                <p>@L[DashboardText.AssignNone]</p>
+            </div>
+        }
+        else
+        {
+            var visible = Visible;
+            <div class="cw-assign">
+                <MudTextField T="string" @bind-Value="_search" Immediate="true" DebounceInterval="200" Clearable="true"
+                              Placeholder="@L[DashboardText.AssignSearch]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Search" aria-label="@L[DashboardText.AssignSearch]" />
+
+                <div class="cw-assign-tools">
+                    <span class="cw-assign-count">@L[DashboardText.AssignSelected, DashboardFormat.Number(_selected.Count)]</span>
+                    <MudButton Variant="Variant.Text" Size="Size.Small" Disabled="visible.Count == 0" OnClick="() => SelectAll(visible)">@L[DashboardText.AssignSelectAll]</MudButton>
+                    <MudButton Variant="Variant.Text" Size="Size.Small" Disabled="_selected.Count == 0" OnClick="_selected.Clear">@L[DashboardText.AssignClear]</MudButton>
+                </div>
+
+                @if (visible.Count == 0)
+                {
+                    <p class="cw-muted cw-assign-empty">@L[DashboardText.AssignNoMatch]</p>
+                }
+
+                @foreach (var (unassigned, title, hint) in Groups)
+                {
+                    var rows = visible.Where(machine => (machine.GasStationId is null) == unassigned).ToList();
+                    if (rows.Count == 0)
+                    {
+                        continue;
+                    }
+
+                    <section class="cw-assign-group">
+                        <header class="cw-assign-group-head">
+                            <h3>@L[title]</h3>
+                            <span class="cw-muted">@L[hint]</span>
+                        </header>
+                        <ul class="cw-assign-list">
+                            @foreach (var machine in rows)
+                            {
+                                var selected = _selected.Contains(machine.Id);
+                                var name = Title(machine);
+                                <li @key="machine.Id">
+                                    <label class="cw-assign-row @(selected ? "is-selected" : null)">
+                                        <input type="checkbox" checked="@selected" @onchange="() => Toggle(machine.Id)" aria-label="@L[DashboardText.AssignSelect, name]" />
+                                        <span class="cw-assign-name">
+                                            <strong><bdi>@name</bdi></strong>
+                                            @if (!string.IsNullOrWhiteSpace(machine.DisplayName))
+                                            {
+                                                <span class="cw-mono">@machine.Code</span>
+                                            }
+                                        </span>
+                                        <span class="cw-assign-meta">
+                                            @if (machine.GasStationId is { } at)
+                                            {
+                                                <span class="cw-assign-station">
+                                                    <MudIcon Icon="@Icons.Material.Rounded.LocalGasStation" Size="Size.Small" />
+                                                    <bdi>@StationName(at)</bdi>
+                                                </span>
+                                            }
+                                            @if (!machine.IsActive)
+                                            {
+                                                <span class="cw-status cw-status--muted">@L[DashboardText.MachineInactive]</span>
+                                            }
+                                            @if (machine.LastSeenAt is { } seen)
+                                            {
+                                                <span class="cw-muted"><MudIcon Icon="@Icons.Material.Rounded.Sensors" Size="Size.Small" /> @Format.Ago(seen, Clock.UtcNow)</span>
+                                            }
+                                        </span>
+                                    </label>
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+
+                @if (Moving > 0)
+                {
+                    <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="cw-assign-warning">
+                        <strong>@L[DashboardText.AssignWillMove, DashboardFormat.Number(Moving)]</strong>
+                        <span> · @L[DashboardText.AssignMoveWarning]</span>
+                    </MudAlert>
+                }
+            </div>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">@L[DashboardText.CommonCancel]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.AddLocationAlt"
+                   Disabled="Saving || _selected.Count == 0" OnClick="SubmitAsync">
+            @L[DashboardText.AssignSubmit, DashboardFormat.Number(_selected.Count)]
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private static readonly (bool Unassigned, string Title, string Hint)[] Groups =
+    [
+        (true, DashboardText.AssignNew, DashboardText.AssignNewHint),
+        (false, DashboardText.AssignOther, DashboardText.AssignOtherHint),
+    ];
+
+    private readonly HashSet<Guid> _selected = [];
+    private IReadOnlyList<MachineSettingsDto>? _machines;
+    private Dictionary<Guid, string> _stations = [];
+    private string? _search;
+
+    /// <summary>Gets or sets the station the machines are added to.</summary>
+    [Parameter, EditorRequired]
+    public Guid StationId { get; set; }
+
+    private static bool IsArabic => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+
+    // How many of the chosen machines stand at another station now.
+    private int Moving => _machines?.Count(machine => machine.GasStationId is not null && _selected.Contains(machine.Id)) ?? 0;
+
+    private IReadOnlyList<MachineSettingsDto> Visible
+    {
+        get
+        {
+            var term = _search?.Trim();
+            return
+            [
+                .. (_machines ?? [])
+                    .Where(machine => string.IsNullOrEmpty(term)
+                                      || machine.Code.Contains(term, StringComparison.OrdinalIgnoreCase)
+                                      || (machine.DisplayName?.Contains(term, StringComparison.CurrentCultureIgnoreCase) ?? false)
+                                      || (machine.GasStationId is { } at && StationName(at).Contains(term, StringComparison.CurrentCultureIgnoreCase))),
+            ];
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var stations = await Runner.QueryAsync<IGasStationService, IReadOnlyList<StationDto>>((service, token) => service.ListAsync(token));
+        _stations = stations.ToDictionary(station => station.Id, station => IsArabic ? station.NameAr : station.Name);
+
+        var machines = await Runner.QueryAsync<IMachineAdminService, IReadOnlyList<MachineSettingsDto>>((service, token) => service.ListAsync(token));
+        _machines =
+        [
+            .. machines
+                .Where(machine => machine.GasStationId != StationId)
+                .OrderBy(machine => machine.GasStationId is null ? 0 : 1)
+                .ThenBy(machine => machine.GasStationId is { } at ? StationName(at) : string.Empty, StringComparer.CurrentCulture)
+                .ThenBy(Title, StringComparer.CurrentCulture),
+        ];
+    }
+
+    private static string Title(MachineSettingsDto machine) => string.IsNullOrWhiteSpace(machine.DisplayName) ? machine.Code : machine.DisplayName;
+
+    private string StationName(Guid stationId) => _stations.GetValueOrDefault(stationId) ?? string.Empty;
+
+    private void Toggle(Guid machineId)
+    {
+        if (!_selected.Remove(machineId))
+        {
+            _selected.Add(machineId);
+        }
+    }
+
+    private void SelectAll(IReadOnlyList<MachineSettingsDto> visible) => _selected.UnionWith(visible.Select(machine => machine.Id));
+
+    private Task SubmitAsync()
+    {
+        var ids = _selected.ToList();
+        return SaveAsync<IMachineAdminService>(
+            (service, token) => service.AssignAsync(new AssignMachinesRequest { StationId = StationId, MachineIds = ids }, token),
+            L[DashboardText.AssignDone, DashboardFormat.Number(ids.Count)]);
+    }
+}

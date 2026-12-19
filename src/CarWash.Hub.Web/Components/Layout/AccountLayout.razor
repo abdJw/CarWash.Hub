@@ -1,15 +1,23 @@
-@* The static layout of the account pages: no circuit, no MudBlazor runtime, just a card on the
-   page plane. It follows the system's light or dark theme through CSS alone. *@
+@* The static layout of the account pages: no circuit, no MudBlazor runtime. A blurred copy of the
+   brand banner fills the page; the card shows the banner itself, whole and sharp, then the logo and
+   the page. It follows the system's light or dark theme through CSS alone. *@
 @inherits LayoutComponentBase
 @inject IStringLocalizer<DashboardResource> L
 
 <div class="cw-auth">
     <main class="cw-auth-card">
-        <div class="cw-auth-brand">
-            <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#cw-logo" /></svg>
-            <span>@L[DashboardText.AppName]</span>
+        <img class="cw-auth-banner" src="@Assets["_content/CarWash.Hub.Web/brand/banner.webp"]" width="820" height="360"
+             alt="@L[DashboardText.BrandBannerAlt]" fetchpriority="high" />
+        <div class="cw-auth-body">
+            <div class="cw-auth-brand">
+                <picture>
+                    <source srcset="@Assets["_content/CarWash.Hub.Web/brand/logo-on-dark.webp"]" media="(prefers-color-scheme: dark)" />
+                    <img src="@Assets["_content/CarWash.Hub.Web/brand/logo.webp"]" width="756" height="362" alt="@L[DashboardText.AppName]" />
+                </picture>
+                <span class="cw-auth-product">@L[DashboardText.AppProduct]</span>
+            </div>
+            @Body
         </div>
-        @Body
     </main>
     <footer class="cw-auth-footer">
         @if (CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft)

@@ -20,9 +20,14 @@
             <MudAppBar Elevation="0" Class="cw-appbar">
                 <MudIconButton Icon="@Icons.Material.Rounded.Menu" Color="Color.Inherit" Edge="Edge.Start"
                                OnClick="() => _drawerOpen = !_drawerOpen" aria-label="@L[DashboardText.NavMenu]" Class="cw-hide-xs" />
-                <a href="" class="cw-brand">
-                    <svg class="cw-brand-mark" viewBox="0 0 48 48" aria-hidden="true"><use href="#cw-logo" /></svg>
-                    <span>@L[DashboardText.AppName]</span>
+                @* The brand lock-up: the emblem, then the wordmark (white "ROUTE TECH" for the navy bar)
+                   with the product's name under it. The wordmark is Latin in both languages. *@
+                <a href="" class="cw-brand" aria-label="@L[DashboardText.AppName] · @L[DashboardText.AppProduct]">
+                    <img class="cw-brand-emblem" src="@Assets["_content/CarWash.Hub.Web/brand/emblem.webp"]" alt="" width="752" height="231" />
+                    <span class="cw-brand-text" dir="ltr">
+                        <img class="cw-brand-wordmark" src="@Assets["_content/CarWash.Hub.Web/brand/wordmark-on-dark.webp"]" alt="" width="666" height="55" />
+                        <span class="cw-brand-product">@L[DashboardText.AppProduct]</span>
+                    </span>
                 </a>
                 <MudSpacer />
 

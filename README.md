@@ -88,7 +88,7 @@ docker compose up --build # API on http://localhost:8080, Swagger at /swagger (S
 | `GET /api/v1/machines/{machineId}/messages?from&to&pageNumber&pageSize` | `client-read-key` | History, newest first |
 | `GET /api/v1/machines/{machineId}/usage?from&to` | `client-read-key` | Uses per service, in total and per UTC hour (default last 24 h, at most 31 days) |
 | `GET /api/v1/processing/status` | `client-read-key` | Processing backlog (pending and failed messages) and the worker's state |
-| `GET /api/v1/reports/finance?from&to&stationIds&services&machineId&grain&includeDetail` | `client-read-key` | Revenue: each use valued at the price the machine reported, or else at its station's price that day; cash collected kept apart. Totals and the period before, a timeline (`Auto`, `Day`, `Week`, `Month`) and breakdowns by station, service and machine. `from`/`to` are business days in Asia/Amman, at most 366 days apart; repeat `stationIds` and `services` for several. Amounts in JOD |
+| `GET /api/v1/reports/finance?from&to&stationIds&services&machineId&grain&includeDetail` | `client-read-key` | Revenue: each use valued at the price the machine reported, or else at its station's price that day; cash collected kept apart. Totals and the period before, a timeline (`Auto`, `Day`, `Week`, `Month`) and breakdowns by station, service and machine. `from`/`to` are business days in Asia/Amman, at most 1096 days (three years) apart; repeat `stationIds` and `services` for several. Amounts in JOD |
 | `GET /health`, `GET /health/ready` | none | Liveness, and readiness (which also checks the database) |
 
 **Dashboard routes** (signed-in user; the cookie never opens an API endpoint):
@@ -96,15 +96,16 @@ docker compose up --build # API on http://localhost:8080, Swagger at /swagger (S
 | Route | Purpose |
 |---|---|
 | `/` | Overview: machines that need a refill or will run out within 24 hours, a "Needs attention" list, today's uses against yesterday, silent machines, uses by service over 24 h / 7 d / 30 d |
-| `/machines`, `/machines/{id}` | Machine cards with a level tag per service and a Refill button (search, "Needs refill" filter, sort by urgency); one machine's levels, refill history (with void), usage, latest uses and raw messages |
+| `/machines`, `/machines/{id}` | Machine cards with a level tag per service and a Refill button (search, "Needs refill" filter, sort by urgency, a station filter and **Group by station**, kept in the address as `?station=&group=true`); one machine's levels, refill history (with void), usage, latest uses and raw messages |
 | `/m/{id}/refill` | The phone page a machine's QR sticker opens: record a refill in a few taps |
 | `/alerts` | The alert centre: open alerts or the whole history, by kind (refill / no activity); refill or acknowledge in place. The bell in the app bar shows the open, unacknowledged count on every page |
-| `/reports/finance` | Finance: revenue, uses, average per day and unpriced uses against the period before; revenue or uses over time by service, per day, week or month; breakdowns by station, service and machine; the station's current prices. Filters for the period (presets or a custom range), stations (Super Admins), services and machine, kept in the address so a report can be bookmarked. A station user sees only their own station |
+| `/reports/finance` | Finance: revenue, uses, average per day and unpriced uses against the period before; revenue or uses over time by service, per day, week or month; breakdowns by station, service and machine; the station's current prices. Filters for the period, stations (Super Admins), services and machine, kept in the address so a report can be bookmarked. The period is one control: ‹ › step to the period before or after, and the button opens a dialog with eleven quick ranges, two typed dates and a two-month calendar (weeks start on Saturday) for any range up to three years. A station user sees only their own station |
 | `/reports/finance/export?format=xlsx\|csv&…` | The same report as a download: an Excel workbook (summary, timeline, breakdowns and one row per day, station, machine and service) or a CSV of those rows. Same filters and scope as the page |
 | `/account/login`, `/account/logout` | Sign-in and sign-out. Static pages with antiforgery; sign-in is rate-limited and locks an account after repeated failures |
 | `/account/culture?culture=en-US\|ar-SA` | Language switch (cookie) |
 | `/account/password` | Change your own password; required after an admin sets a temporary one |
-| `/admin` and `/admin/inbox`, `/admin/stations`, `/admin/users`, `/admin/services` | Super Admins only: name and assign new machines, stations and each station's service prices, users (temporary password, reset, deactivate), service catalog |
+| `/admin` and `/admin/inbox`, `/admin/stations`, `/admin/users`, `/admin/services` | Super Admins only: name and assign new machines (one at a time, or tick several and **Assign to a station**), stations with the machines standing at each and their service prices, users (temporary password, reset, deactivate), service catalog |
+| `/admin/stations/{id}` | Super Admins only: one station and every machine at it - as many as are assigned - with today's figures, its prices and run times and its users. **Add machines** puts new machines, or ones moved from other stations, here in one go; each machine's menu opens, edits, moves or removes it |
 | `/admin/sticker/{id}` | Super Admins only: a printable sticker with the machine's name and a QR code to its refill page |
 | `/admin/archive` | Super Admins only: deleted machines. Deleting a machine (from its settings dialog) is a soft delete: it leaves every list, page and alert, but its messages, uses, refills and revenue stay, messages it still sends are stored, and **Restore** puts it back at its station - or in the inbox if that station is gone |
 
@@ -433,8 +434,24 @@ Two firmware formats are understood, chosen by content (`MachineMessageParser`):
     ends their open sessions. An admin cannot change their own access.
   - A machine becomes visible to a station only when assigned from the New machines inbox. This is
     also the defence against an invented machine id.
+  - A station holds as many machines as are assigned to it. `IMachineAdminService.AssignAsync`
+    moves several in one save - from the inbox, from other stations, or back to the inbox - and is
+    all or nothing: an unknown or archived machine, or an inactive station, moves none. A moved
+    machine's past revenue stays where it was earned; the old station's users stop seeing it.
 - **Dialogs** (refill, void, the admin forms) render inside the themed, mirrored root. That gives
   them the theme's colours in light and dark, and the page's reading direction in Arabic.
+- **Brand.** Cloud Route Tech is the brand and CarWash Hub the product: a navy app bar and side
+  menu with the logo's emblem and wordmark, gold for the current page, and the banner's night car
+  wash on the sign-in card and the overview.
+  - The brand colours live twice, in `Theming/BrandColors.cs` (the MudBlazor theme) and as the
+    `--brand-*` properties in `wwwroot/css/dashboard.css`; `BrandPaletteTests` keeps them equal.
+    Gold stays in the shell: it is too close to the reserved warning colour for content.
+  - The images in `wwwroot/brand/` were cut from the company's logo and banner: white made
+    transparent, the emblem and wordmark cropped apart, the wordmark's navy turned white for the
+    navy bar, and a tiny blurred copy of the banner for the sign-in background. The app icons
+    (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) are in the host's `wwwroot`.
+  - The typeface is Cairo (SIL Open Font License, `wwwroot/fonts/OFL.txt`), served from the site
+    itself because the content-security policy allows no other font origin.
 - **Charts.**
   - Hand-built HTML and CSS: no chart library and no inline script.
   - Service colours come from a palette validated for colour-vision deficiency, and are stepped

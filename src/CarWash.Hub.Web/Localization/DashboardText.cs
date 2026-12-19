@@ -12,7 +12,7 @@ namespace CarWash.Hub.Web.Localization;
 /// </remarks>
 public static class DashboardText
 {
-    /// <summary>CarWash Hub</summary>
+    /// <summary>Cloud Route Tech</summary>
     public const string AppName = "App_Name";
 
     /// <summary>Loading the dashboard…</summary>
@@ -1385,4 +1385,226 @@ public static class DashboardText
 
     /// <summary>Deleted machines, which you can restore</summary>
     public const string AdminArchiveHint = "Admin_ArchiveHint";
+
+    /// <summary>CarWash Hub</summary>
+    public const string AppProduct = "App_Product";
+
+    /// <summary>A self-service Cloud Route Tech car wash station at night</summary>
+    public const string BrandBannerAlt = "Brand_BannerAlt";
+
+    /// <summary>Last week</summary>
+    public const string FinancePresetLastWeek = "Finance_PresetLastWeek";
+
+    /// <summary>Last 7 days</summary>
+    public const string FinancePresetLast7Days = "Finance_PresetLast7Days";
+
+    /// <summary>Last 90 days</summary>
+    public const string FinancePresetLast90Days = "Finance_PresetLast90Days";
+
+    /// <summary>Last year</summary>
+    public const string FinancePresetLastYear = "Finance_PresetLastYear";
+
+    /// <summary>Choose dates</summary>
+    public const string DateRangeTitle = "DateRange_Title";
+
+    /// <summary>Change the dates</summary>
+    public const string DateRangeOpen = "DateRange_Open";
+
+    /// <summary>Quick ranges</summary>
+    public const string DateRangeQuick = "DateRange_Quick";
+
+    /// <summary>From</summary>
+    public const string DateRangeFrom = "DateRange_From";
+
+    /// <summary>To</summary>
+    public const string DateRangeTo = "DateRange_To";
+
+    /// <summary>Apply</summary>
+    public const string DateRangeApply = "DateRange_Apply";
+
+    /// <summary>{0} days</summary>
+    public const string DateRangeDays = "DateRange_Days";
+
+    /// <summary>One day</summary>
+    public const string DateRangeOneDay = "DateRange_OneDay";
+
+    /// <summary>Click the first day, then the last - or type the dates.</summary>
+    public const string DateRangePickStart = "DateRange_PickStart";
+
+    /// <summary>Now click the last day.</summary>
+    public const string DateRangePickEnd = "DateRange_PickEnd";
+
+    /// <summary>Up to {0} days</summary>
+    public const string DateRangeLimit = "DateRange_Limit";
+
+    /// <summary>Previous period</summary>
+    public const string DateRangePrevious = "DateRange_Previous";
+
+    /// <summary>Next period</summary>
+    public const string DateRangeNext = "DateRange_Next";
+
+    /// <summary>Previous month</summary>
+    public const string DateRangePreviousMonth = "DateRange_PreviousMonth";
+
+    /// <summary>Next month</summary>
+    public const string DateRangeNextMonth = "DateRange_NextMonth";
+
+    /// <summary>Month</summary>
+    public const string DateRangeMonth = "DateRange_Month";
+
+    /// <summary>Year</summary>
+    public const string DateRangeYear = "DateRange_Year";
+
+    /// <summary>Too many bars for this range</summary>
+    public const string DateRangeGrainUnavailable = "DateRange_GrainUnavailable";
+
+    /// <summary>All stations</summary>
+    public const string StationAllStations = "Station_AllStations";
+
+    /// <summary>Machines at this station</summary>
+    public const string StationMachinesTitle = "Station_MachinesTitle";
+
+    /// <summary>{0} machines</summary>
+    public const string StationMachinesCount = "Station_MachinesCount";
+
+    /// <summary>Add machines</summary>
+    public const string StationAddMachines = "Station_AddMachines";
+
+    /// <summary>Manage machines</summary>
+    public const string StationManageMachines = "Station_ManageMachines";
+
+    /// <summary>No machines at this station yet. Add new machines, or move some here from another station.</summary>
+    public const string StationMachinesEmpty = "Station_MachinesEmpty";
+
+    /// <summary>Machines</summary>
+    public const string StationKpiMachines = "Station_KpiMachines";
+
+    /// <summary>{0} in service</summary>
+    public const string StationKpiMachinesHint = "Station_KpiMachinesHint";
+
+    /// <summary>Reporting now</summary>
+    public const string StationKpiReporting = "Station_KpiReporting";
+
+    /// <summary>Heard from recently</summary>
+    public const string StationKpiReportingHint = "Station_KpiReportingHint";
+
+    /// <summary>Revenue today</summary>
+    public const string StationKpiRevenueToday = "Station_KpiRevenueToday";
+
+    /// <summary>Users of this station</summary>
+    public const string StationUsersTitle = "Station_UsersTitle";
+
+    /// <summary>No users belong to this station yet.</summary>
+    public const string StationUsersEmpty = "Station_UsersEmpty";
+
+    /// <summary>This station does not exist.</summary>
+    public const string StationNotFound = "Station_NotFound";
+
+    /// <summary>Open {0}</summary>
+    public const string StationOpen = "Station_Open";
+
+    /// <summary>Actions for {0}</summary>
+    public const string MachineActions = "Machine_Actions";
+
+    /// <summary>Open the machine</summary>
+    public const string MachineOpenPage = "Machine_OpenPage";
+
+    /// <summary>Move to another station…</summary>
+    public const string MachineMove = "Machine_Move";
+
+    /// <summary>Remove from this station</summary>
+    public const string MachineRemoveFromStation = "Machine_RemoveFromStation";
+
+    /// <summary>Remove {0} from this station?</summary>
+    public const string MachineRemoveTitle = "Machine_RemoveTitle";
+
+    /// <summary>It goes back to New machines. Its past uses and revenue stay with this station, and this station's users will no longer see it.</summary>
+    public const string MachineRemoveText = "Machine_RemoveText";
+
+    /// <summary>Machine removed from the station</summary>
+    public const string MachineRemoved = "Machine_Removed";
+
+    /// <summary>Add machines to {0}</summary>
+    public const string AssignTitle = "Assign_Title";
+
+    /// <summary>Search by name, MAC address or station</summary>
+    public const string AssignSearch = "Assign_Search";
+
+    /// <summary>New machines</summary>
+    public const string AssignNew = "Assign_New";
+
+    /// <summary>Not at any station yet</summary>
+    public const string AssignNewHint = "Assign_NewHint";
+
+    /// <summary>At other stations</summary>
+    public const string AssignOther = "Assign_Other";
+
+    /// <summary>Choosing one moves it here</summary>
+    public const string AssignOtherHint = "Assign_OtherHint";
+
+    /// <summary>Select all</summary>
+    public const string AssignSelectAll = "Assign_SelectAll";
+
+    /// <summary>Clear</summary>
+    public const string AssignClear = "Assign_Clear";
+
+    /// <summary>{0} selected</summary>
+    public const string AssignSelected = "Assign_Selected";
+
+    /// <summary>{0} will move from another station</summary>
+    public const string AssignWillMove = "Assign_WillMove";
+
+    /// <summary>A moved machine keeps its past revenue at its old station, and that station's users stop seeing it.</summary>
+    public const string AssignMoveWarning = "Assign_MoveWarning";
+
+    /// <summary>Add selected ({0})</summary>
+    public const string AssignSubmit = "Assign_Submit";
+
+    /// <summary>Every machine is already at this station.</summary>
+    public const string AssignNone = "Assign_None";
+
+    /// <summary>No machine matches the search.</summary>
+    public const string AssignNoMatch = "Assign_NoMatch";
+
+    /// <summary>Machines added to the station: {0}</summary>
+    public const string AssignDone = "Assign_Done";
+
+    /// <summary>Select {0}</summary>
+    public const string AssignSelect = "Assign_Select";
+
+    /// <summary>Choose a station</summary>
+    public const string MoveTitle = "Move_Title";
+
+    /// <summary>Machines to move: {0}</summary>
+    public const string MoveCount = "Move_Count";
+
+    /// <summary>Move</summary>
+    public const string MoveSubmit = "Move_Submit";
+
+    /// <summary>Machines moved: {0}</summary>
+    public const string MoveDone = "Move_Done";
+
+    /// <summary>Assign to a station…</summary>
+    public const string InboxAssignSelected = "Inbox_AssignSelected";
+
+    /// <summary>{0} of {1} reporting</summary>
+    public const string StationsReporting = "Stations_Reporting";
+
+    /// <summary>+{0} more</summary>
+    public const string StationsMoreMachines = "Stations_MoreMachines";
+
+    /// <summary>No machines yet</summary>
+    public const string StationsNoMachines = "Stations_NoMachines";
+
+    /// <summary>Group by station</summary>
+    public const string MachinesGroupByStation = "Machines_GroupByStation";
+
+    /// <summary>Assign</summary>
+    public const string MoveAssign = "Move_Assign";
+
+    /// <summary>Machines to assign: {0}</summary>
+    public const string MoveCountNew = "Move_CountNew";
+
+    /// <summary>There is no other active station. Add one on the Stations page first.</summary>
+    public const string MoveNoStations = "Move_NoStations";
 }

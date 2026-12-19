@@ -116,6 +116,12 @@ public static class ResourceKeys
         /// <summary>Choose an active station.</summary>
         public const string StationInactive = "Validation_StationInactive";
 
+        /// <summary>Choose at least one machine.</summary>
+        public const string MachinesRequired = "Validation_MachinesRequired";
+
+        /// <summary>Too many machines at once. {0} = the maximum.</summary>
+        public const string MachinesTooMany = "Validation_MachinesTooMany";
+
         /// <summary>Choose at least one service to refill.</summary>
         public const string RefillNoItems = "Validation_RefillNoItems";
 

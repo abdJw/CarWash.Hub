@@ -1,11 +1,18 @@
 @page "/"
+@using CarWash.Hub.Web.Components.Admin
 @inherits LivePageBase
+@inject IBusinessTimeZone TimeZone
 
 <PageTitle>@L[DashboardText.OverviewTitle] · @L[DashboardText.AppName]</PageTitle>
 
-<header class="cw-page-head">
-    <h1 class="cw-h1">@L[DashboardText.OverviewTitle]</h1>
-    <LiveBadge At="LastRefreshedAt" Now="Now" />
+@* The brand band: the page's title and today's date on the brand's navy, the banner's night car
+   wash showing through at the far end (a CSS background, from dashboard.css). *@
+<header class="cw-hero">
+    <div class="cw-hero-text">
+        <p class="cw-hero-date">@TimeZone.DateOf(Now).ToString("dddd d MMMM yyyy", CultureInfo.CurrentCulture)</p>
+        <h1 class="cw-h1">@L[DashboardText.OverviewTitle]</h1>
+        <LiveBadge At="LastRefreshedAt" Now="Now" />
+    </div>
 </header>
 
 <div class="cw-filters">
@@ -93,6 +100,7 @@ else
                 @foreach (var machine in _attention)
                 {
                     <MachineCard @key="machine.Id" Machine="machine" Services="_services" Now="Now" Pulse="IsPulsing(machine.Id)"
+                                 StationHref="@(_isSuperAdmin ? AdminLinks.StationOf : null)"
                                  OnRefill="card => OpenRefillAsync(card.Id, card.Title, _services)" />
                 }
             </div>

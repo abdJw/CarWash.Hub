@@ -12,7 +12,8 @@ public sealed class DashboardMachinesSpecification : BaseSpecification<Machine>
     /// <summary>Builds the specification.</summary>
     /// <param name="scope">The machines the caller may see.</param>
     /// <param name="machineId">One machine's key, or null for all of them.</param>
-    public DashboardMachinesSpecification(MachineAccessScope scope, Guid? machineId = null)
+    /// <param name="stationId">Only the machines at this station, or null for any.</param>
+    public DashboardMachinesSpecification(MachineAccessScope scope, Guid? machineId = null, Guid? stationId = null)
     {
         ArgumentNullException.ThrowIfNull(scope);
 
@@ -24,6 +25,11 @@ public sealed class DashboardMachinesSpecification : BaseSpecification<Machine>
         if (machineId is { } id)
         {
             AddCriteria(machine => machine.Id == id);
+        }
+
+        if (stationId is { } station)
+        {
+            AddCriteria(machine => machine.GasStationId == station);
         }
 
         AddOrderBy(machine => machine.DisplayName ?? machine.Code);
@@ -44,7 +50,8 @@ public sealed class ScopedHourlyUsageSpecification : BaseSpecification<ServiceUs
     /// <param name="fromHour">The first hour, inclusive.</param>
     /// <param name="toHour">The last hour, inclusive.</param>
     /// <param name="machineId">One machine's key, or null for every machine in scope.</param>
-    public ScopedHourlyUsageSpecification(MachineAccessScope scope, DateTimeOffset fromHour, DateTimeOffset toHour, Guid? machineId = null)
+    /// <param name="stationId">Only the machines now at this station, or null for any.</param>
+    public ScopedHourlyUsageSpecification(MachineAccessScope scope, DateTimeOffset fromHour, DateTimeOffset toHour, Guid? machineId = null, Guid? stationId = null)
         : base(row => row.HourStart >= fromHour && row.HourStart <= toHour)
     {
         ArgumentNullException.ThrowIfNull(scope);
@@ -57,6 +64,11 @@ public sealed class ScopedHourlyUsageSpecification : BaseSpecification<ServiceUs
         if (machineId is { } id)
         {
             AddCriteria(row => row.MachineId == id);
+        }
+
+        if (stationId is { } station)
+        {
+            AddCriteria(row => row.Machine.GasStationId == station);
         }
     }
 }

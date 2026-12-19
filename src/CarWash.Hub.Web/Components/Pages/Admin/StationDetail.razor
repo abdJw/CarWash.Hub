@@ -1,0 +1,318 @@
+@* One station and everything standing at it: its machines - as many as are assigned, live, each
+   with a menu to open, edit, move or remove it - today's figures, its prices and run times, and its
+   users. "Add machines" puts new or moved machines here in one go. *@
+@page "/admin/stations/{Id:guid}"
+@using CarWash.Hub.Application.Exceptions
+@using CarWash.Hub.Application.Features.Finance
+@using CarWash.Hub.Application.Features.Machines
+@using CarWash.Hub.Application.Features.Stations
+@using CarWash.Hub.Application.Features.Users
+@using CarWash.Hub.Web.Components.Admin
+@inherits LivePageBase
+@inject IBusinessTimeZone TimeZone
+@inject ISnackbar Snackbar
+
+<PageTitle>@(_station is { } title ? NameOf(title) : L[DashboardText.StationsTitle].Value) · @L[DashboardText.AppName]</PageTitle>
+
+<MudButton Href="admin/stations" Variant="Variant.Text" Size="Size.Small" Class="cw-back"
+           StartIcon="@(IsArabic ? Icons.Material.Rounded.ArrowForward : Icons.Material.Rounded.ArrowBack)">
+    @L[DashboardText.StationAllStations]
+</MudButton>
+
+@if (_notFound)
+{
+    <div class="cw-empty">
+        <MudIcon Icon="@Icons.Material.Rounded.LocalGasStation" Size="Size.Large" />
+        <p>@L[DashboardText.StationNotFound]</p>
+    </div>
+}
+else if (_station is null)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else
+{
+    var station = _station;
+    var reporting = _machines.Count(IsReporting);
+
+    <header class="cw-page-head">
+        <div class="cw-station-head">
+            <div class="cw-station-title">
+                <span class="cw-code-chip">@station.Code</span>
+                <h1 class="cw-h1" tabindex="-1"><bdi>@NameOf(station)</bdi></h1>
+                @if (!station.IsActive)
+                {
+                    <span class="cw-status cw-status--muted">@L[DashboardText.CommonInactive]</span>
+                }
+            </div>
+            <div class="cw-machine-meta">
+                @if (station.City is { } city)
+                {
+                    <span><MudIcon Icon="@Icons.Material.Rounded.Place" Size="Size.Small" /> @city</span>
+                }
+                <span>
+                    <MudIcon Icon="@Icons.Material.Rounded.Bedtime" Size="Size.Small" />
+                    @if (station is { QuietHoursStart: { } from, QuietHoursEnd: { } to })
+                    {
+                        <span class="cw-ltr">@L[DashboardText.StationsQuietHours, from.ToString("HH:mm", CultureInfo.InvariantCulture), to.ToString("HH:mm", CultureInfo.InvariantCulture)]</span>
+                    }
+                    else
+                    {
+                        @L[DashboardText.StationsOpen24]
+                    }
+                </span>
+                <span><MudIcon Icon="@Icons.Material.Rounded.Group" Size="Size.Small" /> @L[DashboardText.StationsUsers, station.UserCount]</span>
+            </div>
+        </div>
+        <div class="cw-head-actions">
+            <LiveBadge At="LastRefreshedAt" Now="Now" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.AddLocationAlt"
+                       Disabled="!station.IsActive" OnClick="AddMachinesAsync">
+                @L[DashboardText.StationAddMachines]
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.Sell" OnClick="PricesAsync">@L[DashboardText.StationsPrices]</MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.Edit" OnClick="EditAsync">@L[DashboardText.CommonEdit]</MudButton>
+            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Rounded.Payments" Href="@($"reports/finance?station={Id}")">@L[DashboardText.NavFinance]</MudButton>
+        </div>
+    </header>
+
+    <div class="cw-kpis @(IsRefreshing ? "is-refreshing" : null)">
+        <StatTile Label="@L[DashboardText.StationKpiMachines]" Icon="@Icons.Material.Rounded.LocalCarWash"
+                  Value="@DashboardFormat.Number(_machines.Count)"
+                  Hint="@L[DashboardText.StationKpiMachinesHint, DashboardFormat.Number(_machines.Count(machine => machine.IsActive))]" />
+        <StatTile Label="@L[DashboardText.StationKpiReporting]" Icon="@Icons.Material.Rounded.Sensors"
+                  Value="@($"\u2066{DashboardFormat.Number(reporting)} / {DashboardFormat.Number(_machines.Count)}\u2069")"
+                  Status="@(_machines.Count == 0 ? null : reporting == _machines.Count ? "good" : "warning")"
+                  Hint="@L[DashboardText.StationKpiReportingHint]" />
+        <StatTile Label="@L[DashboardText.KpiUsesToday]" Icon="@Icons.Material.Rounded.TouchApp"
+                  Value="@DashboardFormat.Number(_machines.Sum(machine => machine.UsesTodayTotal))" />
+        <a class="cw-tile-link" href="@($"reports/finance?period=today&station={Id}")">
+            <StatTile Label="@L[DashboardText.StationKpiRevenueToday]" Icon="@Icons.Material.Rounded.Payments"
+                      Value="@(_revenueToday is { } revenue ? Format.Money(revenue) : "–")" />
+        </a>
+    </div>
+
+    <section class="cw-section">
+        <div class="cw-section-head">
+            <h2 class="cw-section-title">
+                @L[DashboardText.StationMachinesTitle]
+                <span class="cw-count">@DashboardFormat.Number(_machines.Count)</span>
+            </h2>
+        </div>
+
+        @if (_machines.Count == 0)
+        {
+            <div class="cw-empty cw-card">
+                <MudIcon Icon="@Icons.Material.Rounded.LocalCarWash" Size="Size.Large" />
+                <p>@L[DashboardText.StationMachinesEmpty]</p>
+                @if (station.IsActive)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.AddLocationAlt" OnClick="AddMachinesAsync">
+                        @L[DashboardText.StationAddMachines]
+                    </MudButton>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="cw-machines @(IsRefreshing ? "is-refreshing" : null)">
+                @foreach (var machine in _machines)
+                {
+                    <MachineCard @key="machine.Id" Machine="machine" Services="_services" Now="Now" Pulse="IsPulsing(machine.Id)"
+                                 OnRefill="card => OpenRefillAsync(card.Id, card.Title, _services)">
+                        <Actions Context="card">
+                            <MudMenu Icon="@Icons.Material.Rounded.MoreVert" Size="Size.Small" Dense="true"
+                                     AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft"
+                                     aria-label="@L[DashboardText.MachineActions, card.Title]">
+                                <MudMenuItem Icon="@Icons.Material.Rounded.OpenInNew" Href="@($"machines/{card.Id}")">@L[DashboardText.MachineOpenPage]</MudMenuItem>
+                                <MudMenuItem Icon="@Icons.Material.Rounded.Settings" OnClick="() => EditMachineAsync(card)">@L[DashboardText.MachineEdit]</MudMenuItem>
+                                <MudMenuItem Icon="@Icons.Material.Rounded.SwapHoriz" OnClick="() => MoveAsync(card)">@L[DashboardText.MachineMove]</MudMenuItem>
+                                <MudMenuItem Icon="@Icons.Material.Rounded.LinkOff" OnClick="() => RemoveAsync(card)">@L[DashboardText.MachineRemoveFromStation]</MudMenuItem>
+                            </MudMenu>
+                        </Actions>
+                    </MachineCard>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="cw-card cw-station-users">
+        <div class="cw-card-head">
+            <h2 class="cw-card-title">@L[DashboardText.StationUsersTitle]</h2>
+            <MudButton Href="admin/users" Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Group">@L[DashboardText.NavUsers]</MudButton>
+        </div>
+        @if (_users.Count == 0)
+        {
+            <p class="cw-muted cw-small">@L[DashboardText.StationUsersEmpty]</p>
+        }
+        else
+        {
+            <ul class="cw-people">
+                @foreach (var user in _users)
+                {
+                    <li>
+                        <span class="cw-people-avatar" aria-hidden="true">@Initials(user.DisplayName)</span>
+                        <span class="cw-people-name">
+                            <strong><bdi>@user.DisplayName</bdi></strong>
+                            <span class="cw-muted cw-ltr">@user.UserName</span>
+                        </span>
+                        @if (!user.IsActive)
+                        {
+                            <span class="cw-status cw-status--muted">@L[DashboardText.CommonInactive]</span>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+}
+
+@code {
+    /// <summary>Gets or sets the station's key, from the route.</summary>
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private StationDto? _station;
+    private IReadOnlyList<MachineCardDto> _machines = [];
+    private IReadOnlyList<UserDto> _users = [];
+    private ServiceLookup _services = ServiceLookup.Empty;
+    private decimal? _revenueToday;
+    private bool _notFound;
+
+    private static bool IsArabic => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+
+    private static string NameOf(StationDto station) => IsArabic ? station.NameAr : station.Name;
+
+    // Heard from recently: in use, idle, or online without sales. Silent, offline and never-heard are not.
+    private static bool IsReporting(MachineCardDto machine) =>
+        machine.Activity is MachineActivity.Busy or MachineActivity.Idle or MachineActivity.NoSales;
+
+    private static string Initials(string name) =>
+        string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => char.ToUpperInvariant(part[0])));
+
+    protected override bool IsRelevant(MachineActivityEvent activity) =>
+        activity.MachineIds.Any(machineId => _machines.Any(machine => machine.Id == machineId));
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken)
+    {
+        if (_services.Ordered.Count == 0)
+        {
+            _services = new ServiceLookup(await Runner.QueryAsync<IFleetDashboardService, IReadOnlyList<ServiceInfoDto>>(
+                (service, token) => service.GetServicesAsync(token), cancellationToken));
+        }
+
+        try
+        {
+            _station = await Runner.QueryAsync<IGasStationService, StationDto>((service, token) => service.GetAsync(Id, token), cancellationToken);
+        }
+        catch (NotFoundException)
+        {
+            _notFound = true;
+            return;
+        }
+
+        _machines = await Runner.QueryAsync<IFleetDashboardService, IReadOnlyList<MachineCardDto>>(
+            (service, token) => service.GetStationMachinesAsync(Id, token), cancellationToken);
+
+        var users = await Runner.QueryAsync<IUserService, IReadOnlyList<UserDto>>((service, token) => service.ListAsync(token), cancellationToken);
+        _users = [.. users.Where(user => user.GasStationId == Id).OrderBy(user => user.DisplayName, StringComparer.CurrentCulture)];
+
+        var today = TimeZone.DateOf(Clock.UtcNow);
+        var report = await Runner.QueryAsync<IFinanceReportService, FinanceReportDto>(
+            (service, token) => service.GetReportAsync(new FinanceReportQuery { From = today, To = today, StationIds = [Id] }, token), cancellationToken);
+        _revenueToday = report.Totals.Revenue;
+    }
+
+    private async Task AddMachinesAsync()
+    {
+        var dialog = await Dialogs.ShowAsync<AssignMachinesDialog>(
+            L[DashboardText.AssignTitle, NameOf(_station!)],
+            new DialogParameters<AssignMachinesDialog> { { assign => assign.StationId, Id } },
+            AdminDialogs.Options with { MaxWidth = MaxWidth.Medium });
+
+        if (await dialog.Result is { Canceled: false })
+        {
+            await RefreshAsync();
+        }
+    }
+
+    private async Task EditMachineAsync(MachineCardDto card)
+    {
+        var machine = await Runner.QueryAsync<IMachineAdminService, MachineSettingsDto>((service, token) => service.GetAsync(card.Id, token), PageToken);
+        var dialog = await Dialogs.ShowAsync<MachineDialog>(
+            L[DashboardText.MachineEdit],
+            new DialogParameters<MachineDialog> { { edit => edit.Machine, machine } },
+            AdminDialogs.Options);
+
+        if (await dialog.Result is { Canceled: false })
+        {
+            await RefreshAsync();
+        }
+    }
+
+    private async Task MoveAsync(MachineCardDto card)
+    {
+        var dialog = await Dialogs.ShowAsync<ChooseStationDialog>(
+            $"{L[DashboardText.MachineMove].Value.TrimEnd('…')} · \u2068{card.Title}\u2069",
+            new DialogParameters<ChooseStationDialog>
+            {
+                { move => move.MachineIds, [card.Id] },
+                { move => move.CurrentStationId, Id },
+            },
+            AdminDialogs.Options);
+
+        if (await dialog.Result is { Canceled: false })
+        {
+            await RefreshAsync();
+        }
+    }
+
+    private async Task RemoveAsync(MachineCardDto card)
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync(
+            L[DashboardText.MachineRemoveTitle, $"\u2068{card.Title}\u2069"],
+            L[DashboardText.MachineRemoveText],
+            yesText: L[DashboardText.MachineRemoveFromStation],
+            cancelText: L[DashboardText.CommonCancel]);
+        if (confirmed != true)
+        {
+            return;
+        }
+
+        var result = await Runner.CommandAsync<IMachineAdminService>(
+            (service, token) => service.AssignAsync(new AssignMachinesRequest { StationId = null, MachineIds = [card.Id] }, token));
+        Snackbar.Add(
+            result.Succeeded ? L[DashboardText.MachineRemoved].Value : result.Message ?? L[DashboardText.ErrorBoundary].Value,
+            result.Succeeded ? Severity.Success : Severity.Error);
+        await RefreshAsync();
+    }
+
+    private async Task PricesAsync()
+    {
+        var dialog = await Dialogs.ShowAsync<StationPricesDialog>(
+            L[DashboardText.PricesAndDurationsTitle, NameOf(_station!)],
+            new DialogParameters<StationPricesDialog>
+            {
+                { prices => prices.StationId, Id },
+                { prices => prices.Services, _services },
+            },
+            AdminDialogs.Options);
+
+        // Refreshed however it closes: prices may have been saved before the close button.
+        await dialog.Result;
+        await RefreshAsync();
+    }
+
+    private async Task EditAsync()
+    {
+        var dialog = await Dialogs.ShowAsync<StationDialog>(
+            L[DashboardText.StationsEdit],
+            new DialogParameters<StationDialog> { { edit => edit.Station, _station } },
+            AdminDialogs.Options);
+
+        if (await dialog.Result is { Canceled: false })
+        {
+            await RefreshAsync();
+        }
+    }
+}

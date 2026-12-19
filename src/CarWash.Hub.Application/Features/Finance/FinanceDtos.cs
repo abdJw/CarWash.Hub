@@ -24,8 +24,11 @@ public enum FinanceGrain
 /// </remarks>
 public sealed record FinanceReportQuery
 {
-    /// <summary>The longest range accepted, in days between the first and the last day.</summary>
-    public const int MaxSpanDays = 366;
+    /// <summary>
+    /// The longest range accepted, in days between the first and the last day: three years. The
+    /// report reads the daily rollup, so the cost grows with days times machines, not with uses.
+    /// </summary>
+    public const int MaxSpanDays = 1096;
 
     /// <summary>Gets the first business day, inclusive.</summary>
     public DateOnly From { get; init; }

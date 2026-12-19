@@ -1,0 +1,83 @@
+@* Put one or more machines at a station picked from a list: to move a machine on from its station,
+   or to assign several new ones from the inbox at once. *@
+@using CarWash.Hub.Application.Features.Machines
+@using CarWash.Hub.Application.Features.Stations
+@inherits AdminDialogBase
+
+<MudDialog>
+    <DialogContent>
+        @if (Message is not null)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@Message</MudAlert>
+        }
+        <div class="cw-form">
+            <p class="cw-muted cw-small">@L[WarnAboutMove ? DashboardText.MoveCount : DashboardText.MoveCountNew, DashboardFormat.Number(MachineIds.Count)]</p>
+            @if (_stations is null)
+            {
+                <MudProgressLinear Indeterminate="true" />
+            }
+            else if (_stations.Count == 0)
+            {
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">@L[DashboardText.MoveNoStations]</MudAlert>
+            }
+            else
+            {
+                <MudSelect T="Guid?" @bind-Value="_stationId" Label="@L[DashboardText.FieldStation]" Variant="Variant.Outlined"
+                           Error="@HasError(nameof(AssignMachinesRequest.StationId))" ErrorText="@ErrorOf(nameof(AssignMachinesRequest.StationId))">
+                    @foreach (var station in _stations)
+                    {
+                        <MudSelectItem T="Guid?" Value="station.Id">
+                            <span class="cw-code-chip">@station.Code</span> <bdi>@(IsArabic ? station.NameAr : station.Name)</bdi>
+                        </MudSelectItem>
+                    }
+                </MudSelect>
+            }
+            @if (WarnAboutMove)
+            {
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">@L[DashboardText.AssignMoveWarning]</MudAlert>
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">@L[DashboardText.CommonCancel]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Saving || _stationId is null" OnClick="SubmitAsync">
+            @(WarnAboutMove ? L[DashboardText.MoveSubmit] : L[DashboardText.MoveAssign])
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private IReadOnlyList<StationDto>? _stations;
+    private Guid? _stationId;
+
+    /// <summary>Gets or sets the machines to put at the chosen station.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Guid> MachineIds { get; set; } = [];
+
+    /// <summary>Gets or sets the station they stand at now, left out of the list; null for new machines.</summary>
+    [Parameter]
+    public Guid? CurrentStationId { get; set; }
+
+    private static bool IsArabic => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+
+    // Moving off a station changes who sees the machine and where its revenue goes from now on.
+    private bool WarnAboutMove => CurrentStationId is not null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var stations = await Runner.QueryAsync<IGasStationService, IReadOnlyList<StationDto>>((service, token) => service.ListAsync(token));
+        _stations = [.. stations.Where(station => station.IsActive && station.Id != CurrentStationId)];
+        if (_stations.Count == 1)
+        {
+            _stationId = _stations[0].Id;
+        }
+    }
+
+    private Task SubmitAsync()
+    {
+        var target = _stationId;
+        return SaveAsync<IMachineAdminService>(
+            (service, token) => service.AssignAsync(new AssignMachinesRequest { StationId = target, MachineIds = MachineIds }, token),
+            L[DashboardText.MoveDone, DashboardFormat.Number(MachineIds.Count)]);
+    }
+}

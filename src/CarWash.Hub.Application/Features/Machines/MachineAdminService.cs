@@ -53,6 +53,24 @@ public sealed record UpdateMachineRequest
     public string? RowVersion { get; init; }
 }
 
+/// <summary>Machines to put at a station, or to take off theirs and back to the inbox.</summary>
+/// <remarks>
+/// Layer: Application. An explicit move, so it carries no row versions: a machine edited by
+/// someone else meanwhile still moves, and a concurrent save of the same machine fails the whole
+/// request with a conflict.
+/// </remarks>
+public sealed record AssignMachinesRequest
+{
+    /// <summary>The most machines one request may move.</summary>
+    public const int MaxMachines = 200;
+
+    /// <summary>Gets the station; null takes the machines off their station, back to the inbox.</summary>
+    public Guid? StationId { get; init; }
+
+    /// <summary>Gets the machines.</summary>
+    public IReadOnlyList<Guid> MachineIds { get; init; } = [];
+}
+
 /// <summary>A machine in the archive: deleted, with everything it recorded kept.</summary>
 /// <param name="Id">The machine's key.</param>
 /// <param name="Code">The identifier it sends - its MAC address.</param>
@@ -100,6 +118,27 @@ public interface IMachineAdminService
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The inbox.</returns>
     Task<IReadOnlyList<MachineSettingsDto>> ListUnassignedAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Lists every machine that is not archived, assigned or not, newest first.</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The machines.</returns>
+    Task<IReadOnlyList<MachineSettingsDto>> ListAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Puts several machines at a station - new ones from the inbox, or ones moved from another
+    /// station - or takes them off their station, all in one save. A station has as many machines
+    /// as are assigned to it; one already there is left as it is.
+    /// </summary>
+    /// <remarks>
+    /// A moved machine's past uses and revenue stay with the station where they happened; from now
+    /// on it reports to the new one, and the old station's users no longer see it.
+    /// </remarks>
+    /// <param name="request">The station and the machines.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>How many machines changed station.</returns>
+    /// <exception cref="Exceptions.ValidationException">No machines, too many, or the station is inactive or unknown.</exception>
+    /// <exception cref="NotFoundException">A machine does not exist or is archived; nothing is changed.</exception>
+    Task<int> AssignAsync(AssignMachinesRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>Changes a machine's settings.</summary>
     /// <param name="request">The change.</param>
@@ -154,6 +193,7 @@ public interface IMachineAdminService
 /// <param name="unitOfWork">Data access.</param>
 /// <param name="currentUser">Must be a Super Admin.</param>
 /// <param name="validator">Validates the change.</param>
+/// <param name="assignValidator">Validates an assignment of several machines.</param>
 /// <param name="localizer">Messages.</param>
 /// <param name="settingsSignal">Tells the worker the machine's settings may have changed - it may have moved station.</param>
 /// <param name="logger">Logger.</param>
@@ -161,6 +201,7 @@ public sealed class MachineAdminService(
     IUnitOfWork unitOfWork,
     ICurrentUserService currentUser,
     IValidator<UpdateMachineRequest> validator,
+    IValidator<AssignMachinesRequest> assignValidator,
     ILocalizationService localizer,
     IDeviceSettingsSignal settingsSignal,
     ILogger<MachineAdminService> logger) : IMachineAdminService
@@ -189,6 +230,64 @@ public sealed class MachineAdminService(
             .ConfigureAwait(false);
 
         return [.. machines.Select(ToDto)];
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<MachineSettingsDto>> ListAsync(CancellationToken cancellationToken = default)
+    {
+        AdminRules.EnsureSuperAdmin(currentUser);
+
+        var machines = await unitOfWork.Machines
+            .ListAsync(new MachineSettingsSpecification(null), Projection, cancellationToken)
+            .ConfigureAwait(false);
+
+        return [.. machines.Select(ToDto)];
+    }
+
+    /// <inheritdoc />
+    public async Task<int> AssignAsync(AssignMachinesRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        AdminRules.EnsureSuperAdmin(currentUser);
+        await assignValidator.ValidateAndThrowLocalizedAsync(request, cancellationToken).ConfigureAwait(false);
+
+        if (request.StationId is { } stationId)
+        {
+            var station = await unitOfWork.Repository<GasStation, Guid>().GetByIdAsync(stationId, cancellationToken).ConfigureAwait(false);
+            if (station is not { IsActive: true })
+            {
+                throw new Exceptions.ValidationException(nameof(AssignMachinesRequest.StationId), localizer.GetString(ResourceKeys.Validation.StationInactive));
+            }
+        }
+
+        // Every machine must exist and not be archived, or nothing moves.
+        var ids = request.MachineIds.Distinct().ToList();
+        var machines = await unitOfWork.Machines
+            .ListAsync(new MachinesToAssignSpecification(ids), cancellationToken)
+            .ConfigureAwait(false);
+        var missing = ids.Where(id => machines.All(machine => machine.Id != id)).ToList();
+        if (missing.Count > 0)
+        {
+            throw NotFoundException.For(localizer.GetString(ResourceKeys.Fields.Machine), missing[0]);
+        }
+
+        var moved = machines.Where(machine => machine.GasStationId != request.StationId).ToList();
+        if (moved.Count == 0)
+        {
+            return 0;
+        }
+
+        foreach (var machine in moved)
+        {
+            logger.LogInformation(
+                "Machine {MachineCode} ({MachineId}) moved from station {FromStationId} to {ToStationId} by {UserName}",
+                machine.Code, machine.Id, machine.GasStationId, request.StationId, currentUser.UserName);
+            machine.GasStationId = request.StationId;
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        settingsSignal.Request();
+        return moved.Count;
     }
 
     /// <inheritdoc />
@@ -354,6 +453,42 @@ public sealed class UpdateMachineRequestValidator : AbstractValidator<UpdateMach
         RuleFor(request => request.NoActivityAfterHours)
             .InclusiveBetween(1, 168).When(request => request.NoActivityAfterHours is not null)
             .WithMessage(_ => localizer.GetString(ResourceKeys.Validation.Range, localizer.GetString(ResourceKeys.Fields.NoActivityAfterHours), 1, 168));
+    }
+}
+
+/// <summary>Validates an assignment of several machines.</summary>
+/// <remarks>Layer: Application.</remarks>
+public sealed class AssignMachinesRequestValidator : AbstractValidator<AssignMachinesRequest>
+{
+    /// <summary>Builds the rules.</summary>
+    /// <param name="localizer">Resolves messages in the caller's language.</param>
+    public AssignMachinesRequestValidator(ILocalizationService localizer)
+    {
+        ArgumentNullException.ThrowIfNull(localizer);
+
+        RuleFor(request => request.MachineIds)
+            .NotEmpty()
+            .WithMessage(_ => localizer.GetString(ResourceKeys.Validation.MachinesRequired))
+            .Must(ids => ids.Count <= AssignMachinesRequest.MaxMachines)
+            .WithMessage(_ => localizer.GetString(ResourceKeys.Validation.MachinesTooMany, AssignMachinesRequest.MaxMachines))
+            .Must(ids => !ids.Contains(Guid.Empty))
+            .WithMessage(_ => localizer.GetString(ResourceKeys.Validation.MachinesRequired));
+        RuleFor(request => request.StationId)
+            .Must(id => id != Guid.Empty)
+            .WithMessage(_ => localizer.GetString(ResourceKeys.Validation.StationInactive));
+    }
+}
+
+/// <summary>Machines by id, tracked, to be moved; archived ones are not found.</summary>
+/// <remarks>Layer: Application.</remarks>
+public sealed class MachinesToAssignSpecification : BaseSpecification<Machine>
+{
+    /// <summary>Builds the specification.</summary>
+    /// <param name="ids">The machines.</param>
+    public MachinesToAssignSpecification(IReadOnlyCollection<Guid> ids)
+        : base(machine => ids.Contains(machine.Id))
+    {
+        EnableTracking();
     }
 }
 

@@ -1,5 +1,7 @@
 @page "/machines"
+@using CarWash.Hub.Web.Components.Admin
 @inherits LivePageBase
+@inject NavigationManager Navigation
 
 <PageTitle>@L[DashboardText.MachinesTitle] · @L[DashboardText.AppName]</PageTitle>
 
@@ -37,6 +39,24 @@
         <MudSelectItem Value="MachineSort.UsesToday">@L[DashboardText.SortUsesToday]</MudSelectItem>
         <MudSelectItem Value="MachineSort.LastSeen">@L[DashboardText.SortLastSeen]</MudSelectItem>
     </MudSelect>
+
+    @if (Stations.Count > 1)
+    {
+        <MudSelect T="Guid?" Value="_stationFilter" ValueChanged="OnStationChanged" Label="@L[DashboardText.FieldStation]"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Class="cw-sort cw-station-filter">
+            <MudSelectItem T="Guid?" Value="null">@L[DashboardText.FinanceAllStations]</MudSelectItem>
+            @foreach (var (stationId, name) in Stations)
+            {
+                <MudSelectItem T="Guid?" Value="stationId"><bdi>@name</bdi></MudSelectItem>
+            }
+        </MudSelect>
+    }
+
+    @if (Stations.Count > 1 || (Stations.Count == 1 && _machines.Any(machine => machine.GasStationId is null)))
+    {
+        <MudSwitch T="bool" Value="_group" ValueChanged="OnGroupChanged" Color="Color.Primary" Class="cw-group-switch"
+                   Label="@L[DashboardText.MachinesGroupByStation]" />
+    }
 </div>
 
 @if (!_loaded)
@@ -64,13 +84,43 @@ else
     {
         <div class="cw-empty"><p>@L[DashboardText.MachinesEmpty]</p></div>
     }
+    else if (_group)
+    {
+        @* One section per station - its name opens the station's page - and the unassigned last. *@
+        @foreach (var group in visible.GroupBy(machine => machine.GasStationId)
+                                      .OrderBy(group => group.Key is null ? 1 : 0)
+                                      .ThenBy(group => group.First().StationName, StringComparer.CurrentCulture))
+        {
+            <section class="cw-machine-group" @key="group.Key">
+                <h2 class="cw-group-title">
+                    <MudIcon Icon="@Icons.Material.Rounded.LocalGasStation" Size="Size.Small" />
+                    @if (group.Key is { } stationId && _isSuperAdmin)
+                    {
+                        <a href="@AdminLinks.Station(stationId)"><bdi>@group.First().StationName</bdi></a>
+                    }
+                    else
+                    {
+                        <bdi>@(group.First().StationName ?? L[DashboardText.MachineUnassigned])</bdi>
+                    }
+                    <span class="cw-count">@DashboardFormat.Number(group.Count())</span>
+                </h2>
+                <div class="cw-machines @(IsRefreshing ? "is-refreshing" : null)">
+                    @foreach (var machine in group)
+                    {
+                        <MachineCard @key="machine.Id" Machine="machine" Services="_services" Now="Now" Pulse="IsPulsing(machine.Id)"
+                                     StationHref="StationLink" OnRefill="card => OpenRefillAsync(card.Id, card.Title, _services)" />
+                    }
+                </div>
+            </section>
+        }
+    }
     else
     {
         <div class="cw-machines @(IsRefreshing ? "is-refreshing" : null)">
             @foreach (var machine in visible)
             {
                 <MachineCard @key="machine.Id" Machine="machine" Services="_services" Now="Now" Pulse="IsPulsing(machine.Id)"
-                             OnRefill="card => OpenRefillAsync(card.Id, card.Title, _services)" />
+                             StationHref="StationLink" OnRefill="card => OpenRefillAsync(card.Id, card.Title, _services)" />
             }
         </div>
     }
@@ -92,6 +142,15 @@ else
 
     [SupplyParameterFromQuery(Name = "filter")]
     private string? FilterQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "station")]
+    private Guid? StationQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "group")]
+    private bool? GroupQuery { get; set; }
+
+    private Guid? _stationFilter;
+    private bool _group;
 
     private IReadOnlyList<MachineCardDto> _machines = [];
     private ServiceLookup _services = ServiceLookup.Empty;
@@ -119,6 +178,19 @@ else
         LastSeen,
     }
 
+    // The stations the machines in view stand at, by name.
+    private IReadOnlyList<(Guid Id, string Name)> Stations =>
+    [
+        .. _machines
+            .Where(machine => machine.GasStationId is not null)
+            .GroupBy(machine => machine.GasStationId!.Value)
+            .Select(group => (group.Key, group.First().StationName ?? string.Empty))
+            .OrderBy(station => station.Item2, StringComparer.CurrentCulture),
+    ];
+
+    // Super Admins can open a station's page from its name on a card.
+    private Func<MachineCardDto, string?>? StationLink => _isSuperAdmin ? AdminLinks.StationOf : null;
+
     private IReadOnlyList<MachineCardDto> Visible
     {
         get
@@ -126,6 +198,7 @@ else
             var term = _search?.Trim();
             var matches = _machines
                 .Where(machine => Matches(machine, _filter))
+                .Where(machine => _stationFilter is null || machine.GasStationId == _stationFilter)
                 .Where(machine => string.IsNullOrEmpty(term)
                                   || machine.Code.Contains(term, StringComparison.OrdinalIgnoreCase)
                                   || (machine.DisplayName?.Contains(term, StringComparison.CurrentCultureIgnoreCase) ?? false)
@@ -153,6 +226,26 @@ else
 
         await base.OnInitializedAsync();
     }
+
+    // The station and grouping live in the address, so a view can be bookmarked or shared.
+    protected override void OnParametersSet()
+    {
+        _stationFilter = StationQuery;
+        _group = GroupQuery ?? false;
+    }
+
+    private void OnStationChanged(Guid? stationId) => NavigateTo(stationId, _group);
+
+    private void OnGroupChanged(bool group) => NavigateTo(_stationFilter, group);
+
+    private void NavigateTo(Guid? stationId, bool group) =>
+        Navigation.NavigateTo(
+            Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
+            {
+                ["station"] = stationId,
+                ["group"] = group ? true : null,
+            }),
+            replace: true);
 
     protected override async Task LoadAsync(CancellationToken cancellationToken)
     {

@@ -33,6 +33,12 @@ public interface IFleetDashboardService
     /// <returns>The cards, by name.</returns>
     Task<IReadOnlyList<MachineCardDto>> GetMachinesAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>Returns the machines now at one station, as cards.</summary>
+    /// <param name="stationId">The station.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The cards, by name; empty for a station outside the caller's scope.</returns>
+    Task<IReadOnlyList<MachineCardDto>> GetStationMachinesAsync(Guid stationId, CancellationToken cancellationToken = default);
+
     /// <summary>Returns one machine's detail page.</summary>
     /// <param name="machineId">The machine's key.</param>
     /// <param name="range">The chart window.</param>
@@ -130,6 +136,14 @@ public sealed class FleetDashboardService(
         var scope = scopeProvider.GetScope();
         var machines = await ListMachinesAsync(scope, null, cancellationToken).ConfigureAwait(false);
         return await ToCardsAsync(scope, machines, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<MachineCardDto>> GetStationMachinesAsync(Guid stationId, CancellationToken cancellationToken = default)
+    {
+        var scope = scopeProvider.GetScope();
+        var machines = await ListMachinesAsync(scope, null, cancellationToken, stationId).ConfigureAwait(false);
+        return await ToCardsAsync(scope, machines, cancellationToken, stationId).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -281,10 +295,10 @@ public sealed class FleetDashboardService(
         return [.. rows];
     }
 
-    private async Task<IReadOnlyList<MachineRow>> ListMachinesAsync(MachineAccessScope scope, Guid? machineId, CancellationToken cancellationToken) =>
+    private async Task<IReadOnlyList<MachineRow>> ListMachinesAsync(MachineAccessScope scope, Guid? machineId, CancellationToken cancellationToken, Guid? stationId = null) =>
         await unitOfWork.Machines
             .ListAsync(
-                new DashboardMachinesSpecification(scope, machineId),
+                new DashboardMachinesSpecification(scope, machineId, stationId),
                 machine => new MachineRow(
                     machine.Id,
                     machine.Code,
@@ -308,7 +322,7 @@ public sealed class FleetDashboardService(
                 cancellationToken)
             .ConfigureAwait(false);
 
-    private async Task<List<MachineCardDto>> ToCardsAsync(MachineAccessScope scope, IReadOnlyList<MachineRow> machines, CancellationToken cancellationToken)
+    private async Task<List<MachineCardDto>> ToCardsAsync(MachineAccessScope scope, IReadOnlyList<MachineRow> machines, CancellationToken cancellationToken, Guid? stationId = null)
     {
         if (machines.Count == 0)
         {
@@ -323,7 +337,7 @@ public sealed class FleetDashboardService(
 
         var rows = await unitOfWork.Repository<ServiceUsageHourly, long>()
             .GroupAsync(
-                new ScopedHourlyUsageSpecification(scope, OccurrenceTimeResolver.HourStart(from), currentHour, onlyMachine),
+                new ScopedHourlyUsageSpecification(scope, OccurrenceTimeResolver.HourStart(from), currentHour, onlyMachine, stationId),
                 row => new { row.MachineId, row.HourStart, row.ServiceCode },
                 (key, group) => new MachineHourServiceCount(key.MachineId, key.HourStart, key.ServiceCode, group.Sum(row => row.UsageCount)),
                 cancellationToken)

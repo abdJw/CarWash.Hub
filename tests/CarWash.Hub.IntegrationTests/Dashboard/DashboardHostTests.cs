@@ -59,6 +59,16 @@ public sealed class DashboardHostTests(DatabaseFixture database) : IAsyncLifetim
     [InlineData("/_content/CarWash.Hub.Web/css/dashboard.css")]
     [InlineData("/_content/CarWash.Hub.Web/js/dashboard.js")]
     [InlineData("/favicon.svg")]
+    [InlineData("/apple-touch-icon.png")]
+    [InlineData("/icon-192.png")]
+    [InlineData("/_content/CarWash.Hub.Web/brand/banner.webp")]
+    [InlineData("/_content/CarWash.Hub.Web/brand/banner-backdrop.webp")]
+    [InlineData("/_content/CarWash.Hub.Web/brand/logo.webp")]
+    [InlineData("/_content/CarWash.Hub.Web/brand/logo-on-dark.webp")]
+    [InlineData("/_content/CarWash.Hub.Web/brand/emblem.webp")]
+    [InlineData("/_content/CarWash.Hub.Web/brand/wordmark-on-dark.webp")]
+    [InlineData("/_content/CarWash.Hub.Web/fonts/cairo-arabic.woff2")]
+    [InlineData("/_content/CarWash.Hub.Web/fonts/cairo-latin.woff2")]
     public async Task Static_assets_are_served_anonymously(string path)
     {
         using var response = await GetAsync(path);

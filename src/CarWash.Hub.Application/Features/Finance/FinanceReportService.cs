@@ -117,10 +117,18 @@ public sealed class FinanceReportService(
         var totals = Totals(current, elapsedDays);
         var grain = FinancePeriods.Resolve(query.Grain, query.From, query.To);
 
+        // One pass over the rows, then each bucket gathers its own days: a long range of daily
+        // buckets stays proportional to rows plus days, not rows times buckets.
+        var byDay = current.ToLookup(count => count.Date);
         var periods = FinancePeriods.Buckets(query.From, query.To, grain, options.Value.FirstDayOfWeek)
             .Select(bucket =>
             {
-                var inBucket = current.Where(count => count.Date >= bucket.Start && count.Date <= bucket.End).ToList();
+                var inBucket = new List<ValuedCount>();
+                for (var day = bucket.Start; day <= bucket.End; day = day.AddDays(1))
+                {
+                    inBucket.AddRange(byDay[day]);
+                }
+
                 return new FinancePeriodDto(
                     bucket.Start,
                     bucket.End,

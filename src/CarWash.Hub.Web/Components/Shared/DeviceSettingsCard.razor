@@ -11,7 +11,7 @@
         <h2 class="cw-card-title">@L[DashboardText.DeviceSettingsTitle]</h2>
         @if (ShowEdit)
         {
-            <MudButton Href="admin/stations" Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Sell">
+            <MudButton Href="@(StationId is { } stationId ? $"admin/stations/{stationId}" : "admin/stations")" Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Sell">
                 @L[DashboardText.DeviceSettingsEdit]
             </MudButton>
         }
@@ -123,6 +123,10 @@
     /// <summary>Gets or sets whether to offer the link to the prices and run times.</summary>
     [Parameter]
     public bool ShowEdit { get; set; }
+
+    /// <summary>Gets or sets the machine's station, whose page the edit link opens; null for the stations list.</summary>
+    [Parameter]
+    public Guid? StationId { get; set; }
 
     /// <summary>Gets or sets extra classes for the card.</summary>
     [Parameter]

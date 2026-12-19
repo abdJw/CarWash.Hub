@@ -23,7 +23,7 @@ public sealed class ReportsController(IFinanceReportService financeService) : Co
     /// <summary>Returns the stations' revenue: uses valued at each station's price for each service.</summary>
     /// <param name="query">
     /// <c>from</c> and <c>to</c> (business days in Asia/Amman, <c>yyyy-MM-dd</c>, inclusive, at most
-    /// 366 days apart); optional <c>stationIds</c> and <c>services</c> (repeat the parameter for
+    /// 1096 days apart); optional <c>stationIds</c> and <c>services</c> (repeat the parameter for
     /// several); optional <c>machineId</c> (the machine's key); <c>grain</c> (<c>Auto</c>, <c>Day</c>,
     /// <c>Week</c> or <c>Month</c>); <c>includeDetail</c> for one row per day, station, machine and
     /// service.
