@@ -115,8 +115,66 @@ public sealed class SitePageViewTests
         page.Shows("washme").ShouldBeFalse();
         page.SectionNumber("about").ShouldBe("01");
         page.SectionNumber("system").ShouldBe("02");
-        page.SectionNumber("contact").ShouldBe("05");
+        page.SectionNumber("faq").ShouldBe("05");
+        page.SectionNumber("contact").ShouldBe("06");
         page.Shows("header").ShouldBeTrue("the header cannot be hidden");
+    }
+
+    [Fact]
+    public void The_questions_section_shows_only_while_it_has_a_question()
+    {
+        // A snapshot from before the section existed: no section row, no questions.
+        var older = Template with
+        {
+            Sections = [.. Template.Sections.Where(s => s.Key != SiteCatalog.FaqSection)],
+            ListItems = [.. Template.ListItems.Where(i => i.ListKey != SiteCatalog.FaqList)],
+        };
+        var page = new SitePageView(older, "en", id => "/media/" + id);
+        page.Shows(SiteCatalog.FaqSection).ShouldBeFalse();
+        page.SectionNumber(SiteCatalog.FaqSection).ShouldBeEmpty();
+        page.SectionNumber("contact").ShouldBe("06", "no gap where the empty section would be");
+
+        // A question without an answer does not count either.
+        var unanswered = older with { ListItems = [.. older.ListItems, new SiteListItemSnapshot(Guid.NewGuid(), SiteCatalog.FaqList, null, "Q?", "س؟", " ", null, null, null, null, null, null, false, 10, true)] };
+        new SitePageView(unanswered, "en", id => string.Empty).Shows(SiteCatalog.FaqSection).ShouldBeFalse();
+
+        Page("en").Shows(SiteCatalog.FaqSection).ShouldBeTrue();
+        Page("en").SectionNumber("contact").ShouldBe("07");
+    }
+
+    [Fact]
+    public void Answers_fill_in_the_live_counts()
+    {
+        var where = Page("en").Faq.Single(f => f.Question.StartsWith("Where", StringComparison.Ordinal));
+        where.Answer.ShouldStartWith("At 10 fuel and EV charging stations in 3 governorates");
+        Page("ar").Faq.ShouldAllBe(f => !f.Answer.Contains('{'));
+    }
+
+    [Fact]
+    public void Link_previews_use_the_sharing_picture_else_the_banner()
+    {
+        var banner = new SiteImageSnapshot(Guid.NewGuid(), "banner", Guid.NewGuid(), SiteImageInspector.WebP, 820, 360);
+        var social = new SiteImageSnapshot(Guid.NewGuid(), SiteCatalog.SocialImageSlot, Guid.NewGuid(), SiteImageInspector.Jpeg, 1200, 630);
+
+        var bannerOnly = new SitePageView(Template with { Images = [banner] }, "en", id => "/media/" + id);
+        bannerOnly.ShareImage!.Width.ShouldBe(820);
+        bannerOnly.ShareImageType.ShouldBe(SiteImageInspector.WebP);
+
+        var both = new SitePageView(Template with { Images = [banner, social] }, "en", id => "/media/" + id);
+        both.ShareImage!.Url.ShouldBe("/media/" + social.MediaId);
+        both.ShareImage.Alt.ShouldBe(SiteCatalog.FindText("common.shareImageAlt")!.Default);
+        both.ShareImageType.ShouldBe(SiteImageInspector.Jpeg);
+
+        Page("en").ShareImage.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_text_can_be_read_in_either_language()
+    {
+        var english = Page("en");
+        english.TextIn("footer.name", arabic: true).ShouldBe("مسار السحاب لماكينات البيع الذاتي");
+        english.TextIn("footer.name", arabic: false).ShouldBe("Cloud Route Tech");
+        english.TextIn("stations.sub", arabic: true).ShouldStartWith("10 محطات");
     }
 
     [Fact]
@@ -137,8 +195,9 @@ public sealed class SitePageViewTests
 
     private static SitePageView Page(string language) => new(Template, language, id => "/media/" + id);
 
-    // The template's content as the seeder writes it, without a database.
-    private static SiteContentSnapshot Seeded()
+    /// <summary>The template's content as the seeder writes it, without a database.</summary>
+    /// <returns>The snapshot.</returns>
+    internal static SiteContentSnapshot Seeded()
     {
         var governorates = SiteCatalog.Governorates.Select((g, i) => new SiteGovernorate { Id = Guid.NewGuid(), Slug = g.Slug, Name = g.Name, NameAr = g.NameAr, MapLabelX = g.MapLabelX, MapLabelY = g.MapLabelY, SortOrder = (i + 1) * 10 }).ToList();
         var locations = SiteCatalog.Locations.Select((l, i) => new SiteLocation

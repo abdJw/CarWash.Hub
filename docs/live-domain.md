@@ -14,7 +14,9 @@ still opens the same site. No credentials belong on this page.
 
 - The app redirects `http://` to `https://`, so an expired certificate makes this address unusable
   for the dashboard and for any machine that uses it. The temporary address has its own certificate.
-- `cloudroute-jo.com` itself and `www` still point at Hostinger, not at this site.
+- `cloudroute-jo.com` itself and `www` point at the same server since 2026-12-20, but at the public
+  website's own site, with its own certificate (see [public-site.md](public-site.md#certificate)),
+  not at this one.
 - If SmarterASP ever moves the site to another server, its IP address changes. Look up the temporary
   address's new IP and update the `A` record at Hostinger.
 
@@ -45,6 +47,6 @@ The request fails if the `A` record no longer points at the site's server.
 ## Still to do
 
 - Set `Dashboard:PublicBaseUrl` to `https://carwash.cloudroute-jo.com` in the server's
-  `appsettings.Production.json`, so that QR stickers point at the new address. The value on the
-  server hasn't been checked. Stickers already printed keep working while the temporary address does.
+  `appsettings.Production.json`, so that QR stickers point at the new address. On 2026-12-20 it was
+  still the temporary address. Stickers already printed keep working while the temporary address does.
 - Point the machines' firmware at the new address when convenient.

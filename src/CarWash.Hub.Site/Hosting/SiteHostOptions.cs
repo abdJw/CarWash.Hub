@@ -16,6 +16,14 @@ public sealed class SiteHostOptions
     /// </summary>
     [Url]
     public string? CanonicalOrigin { get; set; }
+
+    /// <summary>
+    /// Gets or sets the IndexNow key: when set (and <see cref="CanonicalOrigin"/> is too), the site
+    /// serves it at <c>/{key}.txt</c> and tells Bing and the other IndexNow engines about each new
+    /// published version. Null or empty: off. Kept in the server-only settings file.
+    /// </summary>
+    [RegularExpression("^[A-Za-z0-9-]{8,128}$")]
+    public string? IndexNowKey { get; set; }
 }
 
 /// <summary>The in-memory rate limits in front of the public site.</summary>

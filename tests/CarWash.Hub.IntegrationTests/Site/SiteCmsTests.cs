@@ -57,6 +57,25 @@ public sealed class SiteCmsTests(DatabaseFixture database) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_questions_and_the_sharing_picture_are_seeded_into_the_draft_and_go_live_with_a_publish()
+    {
+        await using (var context = database.CreateContext())
+        {
+            (await context.Set<SiteSection>().IgnoreQueryFilters().AnyAsync(s => s.Key == SiteCatalog.FaqSection, Token)).ShouldBeTrue();
+            (await context.Set<SiteListItem>().IgnoreQueryFilters().CountAsync(i => i.ListKey == SiteCatalog.FaqList, Token))
+                .ShouldBeGreaterThanOrEqualTo(SiteCatalog.FindList(SiteCatalog.FaqList)!.Defaults.Count);
+            (await context.Set<SiteImage>().AnyAsync(i => i.Slot == SiteCatalog.SocialImageSlot, Token)).ShouldBeTrue("the embedded seed picture fills the slot");
+        }
+
+        var version = await AdminAsync<ISitePublishingService, int>(s => s.PublishAsync("questions", Token));
+
+        var live = await PublicAsync(s => s.GetPublicationAsync(version, Token));
+        live!.Snapshot.ListItems.Count(i => i.ListKey == SiteCatalog.FaqList && i.IsVisible).ShouldBeGreaterThan(0);
+        live.Snapshot.Images.ShouldContain(i => i.Slot == SiteCatalog.SocialImageSlot && i.Width == 1200 && i.Height == 630 && i.ContentType == SiteImageInspector.Jpeg);
+        live.Snapshot.Sections.ShouldContain(s => s.Key == SiteCatalog.FaqSection && s.IsVisible);
+    }
+
+    [Fact]
     public async Task Publishing_takes_the_draft_live_and_the_status_follows()
     {
         var marker = $"Published {Guid.NewGuid():N}"[..30];

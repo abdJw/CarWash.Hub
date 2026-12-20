@@ -2,17 +2,18 @@ using System.Globalization;
 using System.Security;
 using System.Text;
 using CarWash.Hub.Application.Features.Site;
+using CarWash.Hub.Application.Features.Site.Rendering;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
 
 namespace CarWash.Hub.Site.Hosting;
 
-/// <summary>Pictures, robots.txt and the sitemap.</summary>
+/// <summary>Pictures, robots.txt, the sitemap, llms.txt and the IndexNow key.</summary>
 /// <remarks>Layer: Site.</remarks>
 public static class SiteEndpoints
 {
-    /// <summary>Maps the picture, robots and sitemap endpoints.</summary>
+    /// <summary>Maps the picture, robots, sitemap, llms.txt and IndexNow key endpoints.</summary>
     /// <param name="app">The endpoint builder.</param>
     /// <returns>The endpoint builder.</returns>
     public static IEndpointRouteBuilder MapSiteEndpoints(this IEndpointRouteBuilder app)
@@ -44,16 +45,29 @@ public static class SiteEndpoints
 
         app.MapGet("/robots.txt", (HttpContext context, IOptions<SiteHostOptions> options) =>
         {
-            var origin = Origin(context, options.Value);
-            var body = new StringBuilder()
-                .Append("User-agent: *\n")
-                .Append("Allow: /\n")
-                .Append("Disallow: /preview/\n")
-                .Append("Disallow: /en/preview/\n")
-                .Append("Sitemap: ").Append(origin).Append("/sitemap.xml\n")
-                .ToString();
-            return Results.Text(body, "text/plain; charset=utf-8");
+            context.Response.Headers.CacheControl = "public, max-age=3600";
+            return Results.Text(RobotsText(Origin(context, options.Value)), "text/plain; charset=utf-8");
         });
+
+        // The page as one markdown document for AI assistants, from the live version.
+        app.MapGet("/llms.txt", async (HttpContext context, IOptions<SiteHostOptions> options, CachedSiteContent content) =>
+        {
+            var current = await content.GetAsync(context.RequestAborted).ConfigureAwait(false);
+            if (current is null)
+            {
+                return Results.NotFound();
+            }
+
+            context.Response.Headers.CacheControl = "public, max-age=3600";
+            return Results.Text(SiteLlmsText.Build(current.Snapshot, Origin(context, options.Value), current.PublishedAt), "text/markdown; charset=utf-8");
+        });
+
+        // IndexNow proves the site is ours by serving its key at /{key}.txt.
+        var indexNowKey = app.ServiceProvider.GetRequiredService<IOptions<SiteHostOptions>>().Value.IndexNowKey;
+        if (!string.IsNullOrWhiteSpace(indexNowKey))
+        {
+            app.MapGet("/" + indexNowKey + ".txt", () => Results.Text(indexNowKey, "text/plain; charset=utf-8"));
+        }
 
         app.MapGet("/sitemap.xml", async (HttpContext context, IOptions<SiteHostOptions> options, CachedSiteContent content) =>
         {
@@ -76,6 +90,52 @@ public static class SiteEndpoints
         });
 
         return app;
+    }
+
+    /// <summary>The crawlers of AI assistants and AI search, named so the site's welcome is explicit.</summary>
+    /// <remarks>
+    /// Search (OpenAI, Anthropic, Perplexity, Bing, DuckDuckGo) and training (GPTBot, ClaudeBot,
+    /// Google-Extended, Applebot-Extended, CCBot and others) alike: the owner wants the company known
+    /// to every assistant. A crawler that finds its own name follows only that group, so the group
+    /// repeats every rule of the general one.
+    /// </remarks>
+    public static readonly IReadOnlyList<string> AiCrawlers =
+    [
+        "GPTBot", "OAI-SearchBot", "ChatGPT-User",
+        "ClaudeBot", "Claude-SearchBot", "Claude-User",
+        "PerplexityBot", "Perplexity-User",
+        "Google-Extended", "Applebot-Extended", "Bingbot",
+        "CCBot", "Amazonbot", "meta-externalagent", "DuckAssistBot", "Bytespider",
+    ];
+
+    private static readonly string[] Disallowed = ["/preview/", "/en/preview/", "/health"];
+
+    /// <summary>The robots.txt text.</summary>
+    /// <param name="origin">The site's origin.</param>
+    /// <returns>The general group, the AI crawlers' group and the sitemap line.</returns>
+    public static string RobotsText(string origin)
+    {
+        var body = new StringBuilder();
+        body.Append("User-agent: *\n");
+        Rules(body);
+        body.Append('\n');
+        foreach (var crawler in AiCrawlers)
+        {
+            body.Append("User-agent: ").Append(crawler).Append('\n');
+        }
+
+        Rules(body);
+        body.Append('\n').Append("Sitemap: ").Append(origin).Append("/sitemap.xml\n");
+        return body.ToString();
+
+        static void Rules(StringBuilder text)
+        {
+            text.Append("Allow: /\n");
+            foreach (var path in Disallowed)
+            {
+                text.Append("Disallow: ").Append(path).Append('\n');
+            }
+        }
     }
 
     /// <summary>The site's own origin, without a trailing slash.</summary>

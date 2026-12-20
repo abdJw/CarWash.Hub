@@ -217,6 +217,65 @@ public static partial class SiteCatalog
                 S("A network that keeps growing", "شبكة تتوسع باستمرار"),
             ]),
 
+        // Not in the design template. Search engines and AI assistants quote questions and answers
+        // directly, so each answer starts with the answer itself. Facts only from the rest of the page.
+        new(FaqList, FaqSection, "Questions and answers", "الأسئلة والأجوبة",
+            [
+                F(SiteListField.Title, "Question", "السؤال", 200),
+                F(SiteListField.Subtitle, "Answer ({stations} and {governorates} fill in the counts)", "الإجابة ({stations} و{governorates} تُستبدل بالأعداد)", 800),
+            ],
+            0, 20,
+            [
+                new()
+                {
+                    Title = "What is WASH ME?", TitleAr = "ما هي ماكينة اغسلني؟",
+                    Subtitle = "WASH ME (اغسلني) is a self-service car wash machine, manufactured and developed in Jordan by Cloud Route Tech. It offers a water wash, a soap wash and interior vacuum cleaning, with coin payment and a digital screen that shows your usage time.",
+                    SubtitleAr = "اغسلني (WASH ME) ماكينة غسيل سيارات ذاتية الخدمة، تصنّعها وتطوّرها شركة مسار السحاب في الأردن. توفر الغسيل بالماء والغسيل بالصابون والتنظيف الداخلي بالمكنسة، مع الدفع بالعملات المعدنية وشاشة رقمية تعرض مدة الاستخدام.",
+                },
+                new()
+                {
+                    Title = "How do I wash my car with WASH ME?", TitleAr = "كيف أغسل سيارتي بماكينة اغسلني؟",
+                    Subtitle = "In four steps: choose a service on the control panel, pay with coins, start washing with the dedicated tools, and follow your remaining time on the digital screen.",
+                    SubtitleAr = "بأربع خطوات: اختر الخدمة من لوحة التحكم، ادفع بالعملات المعدنية، ابدأ الغسيل بالأدوات المخصصة، وتابع الوقت المتبقي على الشاشة الرقمية.",
+                },
+                new()
+                {
+                    Title = "How much does a wash cost?", TitleAr = "كم سعر الغسيل؟",
+                    Subtitle = "A water wash, a soap wash and interior vacuum cleaning cost 0.50 JOD each, and an additional water wash costs 0.25 JOD.",
+                    SubtitleAr = "الغسيل بالماء والغسيل بالصابون والتنظيف الداخلي بالمكنسة بسعر 0.50 دينار لكل خدمة، والخيار الإضافي للغسيل بالماء بسعر 0.25 دينار.",
+                },
+                new()
+                {
+                    Title = "Where can I find a WASH ME machine?", TitleAr = "أين أجد ماكينة اغسلني؟",
+                    Subtitle = "At {stations} fuel and EV charging stations in {governorates} governorates of Jordan, and the network keeps growing. The station list on this page shows each location with directions.",
+                    SubtitleAr = "في {stations} محطات وقود وشحن كهربائي في {governorates} محافظات في الأردن، والشبكة تتوسع باستمرار. تجد في قائمة المحطات على هذه الصفحة موقع كل محطة مع الاتجاهات.",
+                },
+                new()
+                {
+                    Title = "Is WASH ME open 24 hours?", TitleAr = "هل ماكينات اغسلني متاحة على مدار الساعة؟",
+                    Subtitle = "Yes. WASH ME machines are self-service and available 24/7, unless a station lists different hours.",
+                    SubtitleAr = "نعم. ماكينات اغسلني تعمل بنظام الخدمة الذاتية ومتاحة على مدار الساعة 24/7، ما لم تُذكر ساعات مختلفة للمحطة.",
+                },
+                new()
+                {
+                    Title = "How can my station get a WASH ME machine?", TitleAr = "كيف أضيف ماكينة اغسلني إلى محطتي؟",
+                    Subtitle = "Through a partnership with Cloud Route Tech: you provide the location, and we supply, install, run and maintain the machine, with no purchase cost for you. Revenue is shared under one of two options, 65/35 or 50/50, set in a written contract. Send a partnership request through the contact form or call us.",
+                    SubtitleAr = "من خلال الشراكة مع مسار السحاب: أنت توفر الموقع، ونحن نوفر الماكينة ونركّبها ونشغّلها ونتولى صيانتها دون تكلفة شراء عليك. تُوزَّع الإيرادات وفق أحد خيارين، 65/35 أو 50/50، يحددهما عقد مكتوب. أرسل طلب شراكة من نموذج التواصل أو اتصل بنا.",
+                },
+                new()
+                {
+                    Title = "What does a partner station need to provide?", TitleAr = "ما الذي توفره المحطة الشريكة؟",
+                    Subtitle = "A suitable spot to install the machine, a water line connected to it, and the electricity supply needed to run it. Cloud Route Tech provides the machine, installation, performance monitoring, maintenance and technical support.",
+                    SubtitleAr = "موقعاً مناسباً لتركيب الماكينة، وخط مياه موصولاً بها، ومصدر الكهرباء اللازم لتشغيلها. وتتولى مسار السحاب توفير الماكينة وتركيبها ومتابعة أدائها وصيانتها والدعم الفني.",
+                },
+                new()
+                {
+                    Title = "Who makes WASH ME?", TitleAr = "من يصنع ماكينة اغسلني؟",
+                    Subtitle = "Cloud Route Tech (Masar Al-Sahab Self-Service Machines), a Jordanian company launched in April 2026 that manufactures, develops and distributes self-service car wash machines for fuel stations and EV charging stations.",
+                    SubtitleAr = "شركة مسار السحاب لماكينات البيع الذاتي (Cloud Route Tech)، شركة أردنية انطلقت في نيسان 2026، متخصصة في تصنيع وتطوير وتوزيع ماكينات غسيل السيارات ذاتية الخدمة لمحطات الوقود ومحطات الشحن الكهربائي.",
+                },
+            ]),
+
         new("contact.topics", "contact", "Form topics", "مواضيع النموذج",
             [F(SiteListField.Title, "Topic", "الموضوع", 100)],
             1, 8,

@@ -1,6 +1,8 @@
+using System.Collections.Concurrent;
 using System.Net;
 using CarWash.Hub.Application.Abstractions.Persistence;
 using CarWash.Hub.Application.Abstractions.Services;
+using CarWash.Hub.Site.Hosting;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -60,7 +62,23 @@ public sealed class SiteFactory(string connectionString, IReadOnlyDictionary<str
             services.RemoveAll<IDateTimeProvider>();
             services.AddSingleton<IDateTimeProvider>(Clock);
             services.AddSingleton<IStartupFilter, ClientAddressFilter>();
+
+            // Tests never reach the real IndexNow service: its client answers here and records what it was sent.
+            services.AddHttpClient(IndexNowNotifier.ClientName).ConfigurePrimaryHttpMessageHandler(() => new RecordingHandler(IndexNowPosts));
         });
+    }
+
+    /// <summary>Gets what the site sent to IndexNow: the address, a space, then the body.</summary>
+    public ConcurrentQueue<string> IndexNowPosts { get; } = new();
+
+    private sealed class RecordingHandler(ConcurrentQueue<string> posts) : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var body = request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken);
+            posts.Enqueue($"{request.RequestUri} {body}");
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        }
     }
 
     // TestServer has no remote address; this gives each test the one it names, before the limiter runs.

@@ -2060,4 +2060,10 @@ public static class DashboardText
 
     /// <summary>Its description for screen readers is edited under Content.</summary>
     public const string SiteImageAltWhere = "Site_ImageAltWhere";
+
+    /// <summary>Saved in the draft. The live site changes when you publish.</summary>
+    public const string SiteSavedToDraft = "Site_SavedToDraft";
+
+    /// <summary>Go to Publish</summary>
+    public const string SiteGoToPublish = "Site_GoToPublish";
 }

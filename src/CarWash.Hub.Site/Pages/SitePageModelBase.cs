@@ -26,12 +26,14 @@ public abstract class SitePageModelBase(IOptions<SiteHostOptions> options) : Pag
     /// <param name="contactEnabled">Whether the contact form sends.</param>
     /// <param name="timingToken">The contact form's signed time.</param>
     /// <param name="contactStatus">A whitelisted contact outcome, if any.</param>
-    protected void Render(SiteContentSnapshot snapshot, Func<Guid, string> mediaUrl, bool isPreview = false, bool contactEnabled = true, string? timingToken = null, string? contactStatus = null)
+    /// <param name="publishedAt">When the live version was published.</param>
+    protected void Render(SiteContentSnapshot snapshot, Func<Guid, string> mediaUrl, bool isPreview = false, bool contactEnabled = true, string? timingToken = null, string? contactStatus = null, DateTimeOffset? publishedAt = null)
     {
         Site = new SiteRenderModel
         {
             Page = new SitePageView(snapshot, SiteLanguage.Of(HttpContext), mediaUrl, isPreview),
             Origin = SiteEndpoints.Origin(HttpContext, options.Value),
+            PublishedAt = publishedAt,
             ContactEnabled = contactEnabled,
             TimingToken = timingToken,
             ContactStatus = contactStatus,

@@ -88,6 +88,12 @@ public sealed record SiteGovernorateView(string Slug, string Name, decimal MapLa
 /// <remarks>Layer: Application.</remarks>
 public sealed record SiteFilterView(string Key, string Label, bool IsDefault);
 
+/// <summary>A frequently asked question with its answer.</summary>
+/// <param name="Question">The question.</param>
+/// <param name="Answer">The answer, with the counts filled in.</param>
+/// <remarks>Layer: Application.</remarks>
+public sealed record SiteFaqView(string Question, string Answer);
+
 /// <summary>A picture on the page.</summary>
 /// <param name="Url">Where it loads from.</param>
 /// <param name="Width">Its width.</param>

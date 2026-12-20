@@ -5,6 +5,7 @@
 @inject DashboardOperationRunner Runner
 @inject IStringLocalizer<DashboardResource> L
 @inject ISnackbar Snackbar
+@inject NavigationManager Navigation
 
 <PageTitle>@L[DashboardText.SiteSettingsTitle] · @L[DashboardText.AppName]</PageTitle>
 
@@ -117,7 +118,7 @@ else
             _errors = result.Errors ?? new Dictionary<string, string[]>();
             if (result.Succeeded)
             {
-                Snackbar.Add(L[DashboardText.CommonSaved], Severity.Success);
+                Snackbar.SavedToDraft(L, Navigation);
                 await LoadAsync();
             }
             else if (result.Errors is not { Count: > 0 })

@@ -5,7 +5,9 @@ namespace CarWash.Hub.Site.Hosting;
 /// Layer: Site.
 /// <para>
 /// <b>Scripts only from this origin, never inline.</b> The page's only script is <c>/js/site.js</c>;
-/// no inline script and no inline event handler exist, so an injected one cannot run. Inline styles
+/// no inline executable script and no inline event handler exist, so an injected one cannot run.
+/// The one inline <c>&lt;script&gt;</c> is the JSON-LD block (<c>type="application/ld+json"</c>):
+/// data that browsers never execute, so the policy does not apply to it. Inline styles
 /// are allowed, as in the dashboard: the design is built on style attributes, and styles cannot run
 /// code. Fonts, pictures and everything else come from this origin too - the site makes no
 /// third-party request at all.

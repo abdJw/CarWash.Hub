@@ -23,6 +23,9 @@ public sealed class SitePageView
     private const string White = "#F2F6F9";
     private const string Muted = "#B9CBD8";
 
+    // Link previews fall back to the banner while the sharing picture is empty.
+    private const string ShareFallbackSlot = "banner";
+
     private static readonly (decimal X, decimal Y)[] RouteStopPoints = [(12, 55), (50, 35), (86, 60)];
     private static readonly int[] BarHeights = [92, 72, 54, 32];
     private static readonly string[] BarColors = [Gold, Sky, "#2B7FC0", "#295C8E"];
@@ -197,27 +200,54 @@ public sealed class SitePageView
     /// <summary>Returns a text in the page's language, with the count tokens filled in.</summary>
     /// <param name="key">The text key.</param>
     /// <returns>The text; the catalog default when the snapshot predates the key.</returns>
-    public string T(string key)
+    public string T(string key) => TextIn(key, IsArabic);
+
+    /// <summary>Returns a text in a given language, whatever the page's language.</summary>
+    /// <param name="key">The text key.</param>
+    /// <param name="arabic">True for the Arabic wording.</param>
+    /// <returns>The text, with the count tokens filled in.</returns>
+    public string TextIn(string key, bool arabic)
     {
         string value;
         if (_texts.TryGetValue(key, out var text))
         {
-            value = IsArabic ? text.ValueAr : text.Value;
+            value = arabic ? text.ValueAr : text.Value;
         }
         else
         {
             var entry = SiteCatalog.FindText(key);
-            value = entry is null ? key : IsArabic ? entry.DefaultAr : entry.Default;
+            value = entry is null ? key : arabic ? entry.DefaultAr : entry.Default;
         }
 
         return FillTokens(value);
     }
 
+    /// <summary>Gets the picture link previews show: the sharing picture, else the banner.</summary>
+    public SiteImageView? ShareImage => Image(SiteCatalog.SocialImageSlot) ?? Image(ShareFallbackSlot);
+
+    /// <summary>Gets the share picture's content type, for example <c>image/jpeg</c>.</summary>
+    public string? ShareImageType =>
+        (Snapshot.Images.FirstOrDefault(i => i.Slot == SiteCatalog.SocialImageSlot) ?? Snapshot.Images.FirstOrDefault(i => i.Slot == ShareFallbackSlot))?.ContentType;
+
     /// <summary>Whether a section is shown.</summary>
     /// <param name="sectionKey">The section.</param>
-    /// <returns>True unless the owner hid it.</returns>
+    /// <returns>True unless the owner hid it; the questions section also needs a question.</returns>
+    /// <remarks>
+    /// An empty questions section would be a heading over nothing - and would still take a section
+    /// number, leaving a gap before Contact. A snapshot from before the section existed has no
+    /// questions, so it renders exactly as it did.
+    /// </remarks>
     public bool Shows(string sectionKey) =>
-        SiteCatalog.FindSection(sectionKey) is not { CanHide: true } || _sections.GetValueOrDefault(sectionKey, true);
+        (SiteCatalog.FindSection(sectionKey) is not { CanHide: true } || _sections.GetValueOrDefault(sectionKey, true))
+        && (sectionKey != SiteCatalog.FaqSection || Faq.Count > 0);
+
+    /// <summary>Gets the frequently asked questions that have both a question and an answer, counts filled in.</summary>
+    public IReadOnlyList<SiteFaqView> Faq =>
+    [
+        .. List(SiteCatalog.FaqList)
+            .Where(item => !string.IsNullOrWhiteSpace(item.Title) && !string.IsNullOrWhiteSpace(item.Subtitle))
+            .Select(item => new SiteFaqView(FillTokens(item.Title.Trim()), FillTokens(item.Subtitle!.Trim()))),
+    ];
 
     /// <summary>The section's two-digit number among the visible numbered sections.</summary>
     /// <param name="sectionKey">The section.</param>

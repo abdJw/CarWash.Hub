@@ -61,7 +61,7 @@
 <span style="font-size: 13px; font-weight: 700; color: #5F7A8F; letter-spacing: 0.04em">@Model.T("footer.contactTitle")</span>
 <a class="hd ul" href="tel:@(pv.Settings.PhoneE164)" dir="ltr" style="align-self: flex-start; font-size: 26px; font-weight: 900; color: #F5B81C; text-decoration: none">@pv.Settings.PhoneDisplay</a>
 <a class="ul" href="@pv.Settings.FacebookUrl" rel="noopener" style="align-self: flex-start; color: #D3E0EA; text-decoration: none">@Model.T("contact.facebookLabel")</a>
-<a class="ul" href="mailto:@(pv.Settings.Email)" style="align-self: flex-start; color: #D3E0EA; text-decoration: none">@Model.T("contact.emailLabel")</a>
+<a class="ul" href="mailto:@(pv.Settings.Email)" dir="ltr" style="align-self: flex-start; max-width: 100%; overflow-wrap: anywhere; color: #D3E0EA; text-decoration: none">@pv.Settings.Email</a>
 <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #6EE7A8; font-weight: 600"><span class="blink" style="width: 8px; height: 8px; border-radius: 50%; background: #34D399"></span>@Model.T("footer.available")</span>
 </div>
 </div>

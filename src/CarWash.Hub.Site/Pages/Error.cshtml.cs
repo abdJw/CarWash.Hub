@@ -36,15 +36,16 @@ public sealed class ErrorModel(CachedSiteContent content, IOptions<SiteHostOptio
         Render(current?.Snapshot ?? EmptySnapshot(), id => "/media/" + id.ToString("D"));
         ViewData["NoIndex"] = true;
 
-        var notFound = (code ?? Response.StatusCode) == StatusCodes.Status404NotFound;
+        if (Response.StatusCode == StatusCodes.Status200OK)
+        {
+            // Reached directly (/error, /error/abc, /error/200): there is no page here.
+            Response.StatusCode = code is >= 400 and <= 599 ? code.Value : StatusCodes.Status404NotFound;
+        }
+
+        var notFound = Response.StatusCode == StatusCodes.Status404NotFound;
         Title = Site.T(notFound ? "common.notFoundTitle" : "common.errorTitle");
         Body = Site.T(notFound ? "common.notFoundBody" : "common.errorBody");
         ViewData["Title"] = Title;
-
-        if (code is >= 400 and <= 599 && Response.StatusCode == StatusCodes.Status200OK)
-        {
-            Response.StatusCode = code.Value;
-        }
 
         return Page();
     }

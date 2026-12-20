@@ -4,6 +4,7 @@
 @using CarWash.Hub.Web.Components.Admin.Site
 @inherits LivePageBase
 @inject ISnackbar Snackbar
+@inject NavigationManager Navigation
 
 <PageTitle>@L[DashboardText.SiteLocationsTitle] · @L[DashboardText.AppName]</PageTitle>
 
@@ -250,7 +251,7 @@ else
             }
             else if (announce)
             {
-                Snackbar.Add(L[DashboardText.CommonSaved], Severity.Success);
+                Snackbar.SavedToDraft(L, Navigation);
             }
 
             await RefreshAsync();

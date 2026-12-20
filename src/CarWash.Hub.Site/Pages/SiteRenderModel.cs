@@ -13,6 +13,9 @@ public sealed class SiteRenderModel
     /// <summary>Gets the site's own origin, for absolute links.</summary>
     public required string Origin { get; init; }
 
+    /// <summary>Gets when the live version was published (null in preview and before the first publish).</summary>
+    public DateTimeOffset? PublishedAt { get; init; }
+
     /// <summary>Gets a value indicating whether the contact form sends (not in preview).</summary>
     public bool ContactEnabled { get; init; } = true;
 
@@ -30,6 +33,9 @@ public sealed class SiteRenderModel
 
     /// <summary>Gets the home page in the other language.</summary>
     public string OtherLanguageHref => Page.IsArabic ? "/en" : "/";
+
+    /// <summary>Gets the other language's code.</summary>
+    public string OtherLang => Page.IsArabic ? SiteCatalog.English : SiteCatalog.Arabic;
 
     /// <summary>Gets where the contact form posts.</summary>
     public string ContactAction => Page.IsArabic ? "/contact" : "/en/contact";

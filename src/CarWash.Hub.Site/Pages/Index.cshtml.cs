@@ -37,7 +37,8 @@ public sealed class IndexModel(CachedSiteContent content, ContactFormTokens toke
             current.Snapshot,
             id => "/media/" + id.ToString("D"),
             timingToken: tokens.Issue(),
-            contactStatus: contact is not null && ContactOutcomes.Contains(contact) ? contact : null);
+            contactStatus: contact is not null && ContactOutcomes.Contains(contact) ? contact : null,
+            publishedAt: current.PublishedAt);
         return Page();
     }
 }
