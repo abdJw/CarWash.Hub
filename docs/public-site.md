@@ -65,6 +65,7 @@ all built from the **live** version, so it never says more than the page:
 | **IndexNow**: each new published version is announced to Bing (which feeds ChatGPT search and Copilot) and the other IndexNow engines within seconds | `IndexNowNotifier`; off until `SiteHost:IndexNowKey` is set. The log says "IndexNow accepted version N". |
 | One address per page: `http://` and `www` move permanently to `https://cloudroute-jo.com`; `/Index`, `/en/`, `/EN` move to `/` or `/en` (301); `/error` alone is a 404 | `Program.cs`, `SiteCanonicalPathRule` |
 | Compressed pages (Brotli or gzip) | `Program.cs` - see [Security](#security) |
+| **Crawler visits in the log**: one line per request from Bing, Google, OpenAI (OAI-SearchBot, ChatGPT-User, GPTBot), Anthropic, Perplexity, Apple, DuckDuckGo, Meta, Common Crawl and the link-preview fetchers (Facebook/WhatsApp, X, LinkedIn), with the path, status and time | `CrawlerVisits`, first in the pipeline. In the site's `logs/site-*.log`, lines start with `Crawler`, e.g. `Crawler Bingbot (Bing, Copilot, ChatGPT search): GET /en answered 200 in 41 ms from 40.77.167.1`. The name comes from the User-Agent, which can be faked; Bing's and Google's addresses can be confirmed by reverse DNS. Preview tokens are never written. |
 
 **What the owner keeps up to date** (dashboard, then Publish):
 
