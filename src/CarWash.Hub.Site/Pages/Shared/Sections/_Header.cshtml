@@ -13,6 +13,7 @@
 @if (pv.Shows("partners")){<a class="ul" href="#partners" style="color: #D3E0EA; text-decoration: none">@Model.T("header.navPartners")</a>}
 @if (pv.Shows("contact")){<a class="ul" href="#contact" style="color: #D3E0EA; text-decoration: none">@Model.T("header.navContact")</a>}
 </div>
-<form method="get" action="@Model.OtherLanguageHref" style="display: contents"><button class="btn" type="submit" data-lang-switch="@Model.OtherLanguageHref" aria-label="@Model.T("header.switchLabel")" style="min-height: 44px; min-width: 88px; padding: 0 16px; border-radius: 4px; border: 1.5px solid #F2F6F9; background: transparent; color: #F2F6F9; font: 600 15px 'Alexandria', 'IBM Plex Sans Arabic', sans-serif; cursor: pointer">@Model.T("header.switch")</button></form>
+@* A real link, so crawlers find the other language from the page itself; the script adds the section being read. *@
+<a class="btn" href="@Model.OtherLanguageHref" hreflang="@Model.OtherLang" lang="@Model.OtherLang" data-lang-switch="@Model.OtherLanguageHref" aria-label="@Model.T("header.switchLabel")" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 88px; padding: 0 16px; border-radius: 4px; border: 1.5px solid #F2F6F9; background: transparent; color: #F2F6F9; font: 600 15px 'Alexandria', 'IBM Plex Sans Arabic', sans-serif; text-decoration: none; cursor: pointer">@Model.T("header.switch")</a>
 </nav>
 </header>

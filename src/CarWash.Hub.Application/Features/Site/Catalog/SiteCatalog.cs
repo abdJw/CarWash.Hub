@@ -24,6 +24,15 @@ public static partial class SiteCatalog
     /// <summary>The Arabic language code; the site's default.</summary>
     public const string Arabic = "ar";
 
+    /// <summary>The frequently-asked-questions section.</summary>
+    public const string FaqSection = "faq";
+
+    /// <summary>The frequently asked questions: a question (title) and its answer (subtitle).</summary>
+    public const string FaqList = "faq.items";
+
+    /// <summary>The picture link previews show (og:image); the banner stands in while it is empty.</summary>
+    public const string SocialImageSlot = "social";
+
     /// <summary>The token replaced by the number of open stations.</summary>
     public const string StationsToken = "{stations}";
 
@@ -41,6 +50,7 @@ public static partial class SiteCatalog
         new("system", "Smart management", "نظام الإدارة الذكي", CanHide: true, Numbered: true, Anchor: "system"),
         new("stations", "Stations", "المحطات", CanHide: true, Numbered: true, Anchor: "stations"),
         new("partners", "Partnership", "الشراكة", CanHide: true, Numbered: true, Anchor: "partners"),
+        new(FaqSection, "Frequently asked questions", "الأسئلة الشائعة", CanHide: true, Numbered: true, Anchor: "faq"),
         new("contact", "Contact", "تواصل معنا", CanHide: true, Numbered: true, Anchor: "contact"),
         new("footer", "Footer", "التذييل", CanHide: false, Numbered: false, Anchor: null),
         new("common", "Shared labels and pages", "تسميات وصفحات مشتركة", CanHide: false, Numbered: false, Anchor: null),
@@ -54,6 +64,7 @@ public static partial class SiteCatalog
         new("banner", "Banner", "البانر", "banner.imageAlt", "banner.webp"),
         new("about", "About photo", "صورة من نحن", "about.imageAlt", "about.jpg"),
         new("machine", "Machine photo", "صورة الماكينة", "washme.imageAlt", "machine.jpg"),
+        new(SocialImageSlot, "Sharing picture for social media and chat apps (1200 × 630, JPEG or PNG)", "صورة المشاركة في مواقع التواصل وتطبيقات المحادثة (1200 × 630، JPEG أو PNG)", "common.shareImageAlt", "social.jpg"),
     ];
 
     private static readonly SiteGovernorateSeed[] GovernorateEntries =
@@ -103,10 +114,12 @@ public static partial class SiteCatalog
         PhoneDisplayIntl: "+962 79 038 3666",
         Email: "info@example.com",
         FacebookUrl: "https://www.facebook.com/profile.php?id=61589765864003",
-        MetaTitle: "Cloud Route Tech · مسار السحاب",
-        MetaTitleAr: "Cloud Route Tech · مسار السحاب",
-        MetaDescription: "Self-service car wash solutions, built and developed in Jordan for fuel and EV charging stations.",
-        MetaDescriptionAr: "حلول غسيل سيارات ذاتية الخدمة، مصنّعة ومطوّرة في الأردن لمحطات الوقود ومحطات الشحن الكهربائي.");
+        // Search results show about 60 characters of a title and 155 of a description: what it is and
+        // where first, the brand last.
+        MetaTitle: "WASH ME Self-Service Car Wash in Jordan | Cloud Route Tech",
+        MetaTitleAr: "اغسلني | غسيل سيارات ذاتي الخدمة في الأردن – مسار السحاب",
+        MetaDescription: "Self-service car wash machines made in Jordan for fuel and EV charging stations. Wash your car 24/7, or add WASH ME to your station with no purchase cost.",
+        MetaDescriptionAr: "ماكينات غسيل سيارات ذاتية الخدمة بصناعة أردنية لمحطات الوقود والشحن الكهربائي. اغسل سيارتك على مدار الساعة، أو أضف اغسلني لمحطتك دون تكلفة شراء.");
 
     /// <summary>Finds a text by key.</summary>
     /// <param name="key">The key.</param>

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO.Compression;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using System.Threading.RateLimiting;
@@ -8,6 +9,7 @@ using CarWash.Hub.Infrastructure;
 using CarWash.Hub.Persistence;
 using CarWash.Hub.Site.Hosting;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.Rewrite;
 using Microsoft.Extensions.WebEncoders;
 using Microsoft.Extensions.Options;
@@ -47,6 +49,9 @@ try
     builder.Services.AddOptions<SiteRateLimitingOptions>().Bind(builder.Configuration.GetSection(SiteRateLimitingOptions.SectionName)).ValidateDataAnnotations().ValidateOnStart();
     builder.Services.AddOptions<SiteContactOptions>().Bind(builder.Configuration.GetSection(SiteContactOptions.SectionName)).ValidateDataAnnotations().ValidateOnStart();
 
+    builder.Services.AddSingleton<IndexNowNotifier>();
+    builder.Services.AddHostedService(services => services.GetRequiredService<IndexNowNotifier>());
+    builder.Services.AddHttpClient(IndexNowNotifier.ClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
     builder.Services.AddSingleton<CachedSiteContent>();
     builder.Services.AddSingleton<SiteMediaCache>();
     builder.Services.AddSingleton<PreviewContent>();
@@ -61,6 +66,27 @@ try
         options.Cookie.HttpOnly = true;
         options.SuppressXFrameOptionsHeader = true; // sent by SiteSecurityHeadersMiddleware for every response
     });
+
+    // Pages, robots, the sitemap and llms.txt go out compressed (about 130 KB of HTML becomes ~19 KB);
+    // CSS, JavaScript and fonts are already served pre-compressed by MapStaticAssets and are skipped.
+    // BREACH needs a secret that repeats in every response next to input the attacker controls.
+    // Neither holds here: the antiforgery and timing tokens are encrypted afresh for each response
+    // (a random IV every time), and no page echoes anything from the request - the no-JavaScript
+    // contact outcome is a whitelisted word mapped to fixed text, and the 404 page does not print the
+    // path. SiteTests guards the second point. IIS's own compression stays off (web.config).
+    builder.Services.AddResponseCompression(options =>
+    {
+        options.EnableForHttps = true;
+        options.Providers.Add<BrotliCompressionProvider>();
+        options.Providers.Add<GzipCompressionProvider>();
+        options.MimeTypes = [.. ResponseCompressionDefaults.MimeTypes, "text/markdown", "application/manifest+json"];
+    });
+    // Brotli "Optimal" (about 2 ms a page) beats gzip and Brotli "Fastest" by a third; "SmallestSize" takes 100 times longer.
+    builder.Services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
+    builder.Services.Configure<GzipCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
+
+    // HTTP moves to HTTPS for good (308), so search engines keep only the HTTPS address.
+    builder.Services.AddHttpsRedirection(options => options.RedirectStatusCode = StatusCodes.Status308PermanentRedirect);
 
     builder.Services.AddRazorPages(options =>
     {
@@ -120,7 +146,7 @@ try
             var settings = context.RequestServices.GetRequiredService<IOptionsMonitor<SiteRateLimitingOptions>>().CurrentValue;
             var path = context.Request.Path;
             if (!settings.Enabled || path.StartsWithSegments("/css") || path.StartsWithSegments("/js") || path.StartsWithSegments("/fonts")
-                || path.StartsWithSegments("/health") || Path.HasExtension(path.Value) && !path.StartsWithSegments("/media") && !path.StartsWithSegments("/sitemap.xml"))
+                || path.StartsWithSegments("/health") || Path.HasExtension(path.Value) && !path.StartsWithSegments("/media") && !path.StartsWithSegments("/sitemap.xml") && !path.StartsWithSegments("/llms.txt"))
             {
                 return RateLimitPartition.GetNoLimiter("static");
             }
@@ -154,6 +180,9 @@ try
     // 2. Security headers on every response, error pages too.
     app.UseMiddleware<SiteSecurityHeadersMiddleware>();
 
+    // 2b. Compression wraps everything after it, error pages included.
+    app.UseResponseCompression();
+
     // 3. Errors: never a stack trace in production; status codes get the site's own page.
     if (app.Environment.IsDevelopment())
     {
@@ -167,8 +196,9 @@ try
 
     app.UseStatusCodePagesWithReExecute("/error/{0}");
 
-    // 4. One address: www.cloudroute-jo.com moves to cloudroute-jo.com for good.
-    app.UseRewriter(new RewriteOptions().AddRedirectToNonWwwPermanent());
+    // 4. One address: www.cloudroute-jo.com moves to cloudroute-jo.com for good, and the home page's
+    //    other spellings (/Index, /en/, /EN) move to / and /en.
+    app.UseRewriter(new RewriteOptions().AddRedirectToNonWwwPermanent().Add(new SiteCanonicalPathRule()));
 
     app.UseRouting();
     app.UseRateLimiter();

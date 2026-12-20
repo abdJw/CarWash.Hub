@@ -1,5 +1,6 @@
 // Cloud Route Tech public site. Plain JavaScript, no dependencies, no inline handlers - the page's
-// content security policy allows scripts from this file only.
+// content security policy runs scripts from this file only (the page's JSON-LD block is data that
+// browsers never run).
 //
 // It does what the design template's script did on the page: switch language without losing the
 // reader's place, filter, search and pick stations on the map and the list, and send the contact
@@ -11,7 +12,7 @@
   var SKY = '#2EA8E6';
 
   // ---- Language switch: go to the other language at the section being read. ----
-  var sectionIds = ['about', 'washme', 'system', 'stations', 'partners', 'contact'];
+  var sectionIds = ['about', 'washme', 'system', 'stations', 'partners', 'faq', 'contact'];
 
   function currentSection() {
     var line = window.innerHeight * 0.3;

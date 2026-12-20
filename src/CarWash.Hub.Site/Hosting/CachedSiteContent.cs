@@ -11,8 +11,9 @@ namespace CarWash.Hub.Site.Hosting;
 /// </remarks>
 /// <param name="scopeFactory">Creates a scope per database read.</param>
 /// <param name="clock">The current time.</param>
+/// <param name="indexNow">Told about each new version, for search engines.</param>
 /// <param name="logger">Logger.</param>
-public sealed class CachedSiteContent(IServiceScopeFactory scopeFactory, IDateTimeProvider clock, ILogger<CachedSiteContent> logger) : IDisposable
+public sealed class CachedSiteContent(IServiceScopeFactory scopeFactory, IDateTimeProvider clock, IndexNowNotifier indexNow, ILogger<CachedSiteContent> logger) : IDisposable
 {
     /// <summary>How long the held copy is trusted before the version is checked again.</summary>
     public static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(30);
@@ -49,8 +50,16 @@ public sealed class CachedSiteContent(IServiceScopeFactory scopeFactory, IDateTi
             }
             else if (_current?.Version != version)
             {
+                var previous = _current;
                 _current = await service.GetPublicationAsync(version.Value, cancellationToken).ConfigureAwait(false) ?? _current;
                 logger.LogInformation("Serving published version {Version}", _current?.Version);
+
+                // A publish is news for search engines; a restart is not, unless the publish just happened.
+                if (_current is not null && _current.Version == version
+                    && (previous is not null || clock.UtcNow - _current.PublishedAt < IndexNowNotifier.FreshPublication))
+                {
+                    indexNow.Notify(_current.Version);
+                }
             }
 
             _checkedAt = clock.UtcNow;

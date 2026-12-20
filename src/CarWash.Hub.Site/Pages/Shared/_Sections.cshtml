@@ -3,6 +3,7 @@
     var pv = Model.Page;
 }
 <partial name="Sections/_Header" model="Model" />
+<main>
 <partial name="Sections/_Hero" model="Model" />
 @if (pv.Shows("marquee")){<partial name="Sections/_Marquee" model="Model" />}
 @if (pv.Shows("banner")){<partial name="Sections/_Banner" model="Model" />}
@@ -11,5 +12,7 @@
 @if (pv.Shows("system")){<partial name="Sections/_System" model="Model" />}
 @if (pv.Shows("stations")){<partial name="Sections/_Stations" model="Model" />}
 @if (pv.Shows("partners")){<partial name="Sections/_Partners" model="Model" />}
+@if (pv.Shows("faq")){<partial name="Sections/_Faq" model="Model" />}
 @if (pv.Shows("contact")){<partial name="Sections/_Contact" model="Model" />}
+</main>
 <partial name="Sections/_Footer" model="Model" />

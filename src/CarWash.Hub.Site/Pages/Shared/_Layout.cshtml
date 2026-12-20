@@ -1,7 +1,7 @@
 @{
     var site = (SiteRenderModel)ViewData["Site"]!;
     var pv = site.Page;
-    var banner = pv.Image("banner");
+    var share = pv.ShareImage;
     var indexable = !pv.IsPreview && ViewData["NoIndex"] is not true;
 }
 <!DOCTYPE html>
@@ -14,27 +14,46 @@
 <meta name="theme-color" content="#071628">
 @if (indexable)
 {
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="@site.CanonicalUrl">
 <link rel="alternate" hreflang="ar" href="@(site.Origin)/">
 <link rel="alternate" hreflang="en" href="@(site.Origin)/en">
 <link rel="alternate" hreflang="x-default" href="@(site.Origin)/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Cloud Route Tech">
+<meta property="og:site_name" content="@pv.TextIn("footer.name", arabic: false)">
 <meta property="og:title" content="@pv.MetaTitle">
 <meta property="og:description" content="@pv.MetaDescription">
 <meta property="og:url" content="@site.CanonicalUrl">
 <meta property="og:locale" content="@(pv.IsArabic ? "ar_JO" : "en_US")">
-@if (banner is not null){<meta property="og:image" content="@(site.Origin + banner.Url)">}
+<meta property="og:locale:alternate" content="@(pv.IsArabic ? "en_US" : "ar_JO")">
+@if (share is not null)
+{
+<meta property="og:image" content="@(site.Origin + share.Url)">
+@if (pv.ShareImageType is { } shareType){<meta property="og:image:type" content="@shareType">}
+<meta property="og:image:width" content="@share.Width">
+<meta property="og:image:height" content="@share.Height">
+<meta property="og:image:alt" content="@share.Alt">
+<meta name="twitter:image" content="@(site.Origin + share.Url)">
+<meta name="twitter:image:alt" content="@share.Alt">
+}
 <meta name="twitter:card" content="summary_large_image">
+@* Data for search engines and AI assistants. Browsers never run a JSON-LD block, so the
+   content security policy (scripts from site.js only) is untouched. "<!script" keeps the script
+   tag helper away, which would write the type as "application/ld&#x2B;json". *@
+<!script type="application/ld+json">@Html.Raw(SiteStructuredData.Build(pv, site.Origin, site.CanonicalUrl, site.PublishedAt))</!script>
 }
 else
 {
 <meta name="robots" content="noindex, nofollow">
 }
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="@(pv.IsArabic ? "/fonts/alexandria-arabic.woff2" : "/fonts/alexandria-latin.woff2")" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="@(pv.IsArabic ? "/fonts/plex-400-arabic.woff2" : "/fonts/plex-400-latin.woff2")" as="font" type="font/woff2" crossorigin>
+@* The menu and the hero's top line use the 500 weight: loaded late, the Arabic face reflowed the hero (layout shift). *@
+@if (pv.IsArabic){<link rel="preload" href="/fonts/plex-500-arabic.woff2" as="font" type="font/woff2" crossorigin>}
 <link rel="stylesheet" href="~/css/site.css">
 </head>
 <body>

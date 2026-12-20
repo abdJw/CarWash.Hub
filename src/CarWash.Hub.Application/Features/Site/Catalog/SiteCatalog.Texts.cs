@@ -51,6 +51,7 @@ public static partial class SiteCatalog
         L("common.errorBody", "Error page: text", "صفحة الخطأ: النص", "Please try again in a moment, or call us.", "حاول مرة أخرى بعد قليل، أو اتصل بنا.", 300),
         L("common.comingSoonTitle", "Before first publish: title", "قبل أول نشر: العنوان", "Our site is on its way", "موقعنا في الطريق", 120),
         L("common.backHome", "Link back home", "رابط العودة للرئيسية", "Back to the home page", "العودة إلى الصفحة الرئيسية", 80),
+        L("common.shareImageAlt", "Sharing picture description", "وصف صورة المشاركة", "WASH ME self-service car wash by Cloud Route Tech, made in Jordan", "ماكينة اغسلني للغسيل الذاتي من مسار السحاب، صناعة أردنية", 160),
 
         // Banner
         L("banner.imageAlt", "Banner description", "وصف البانر", "WASH ME self-service wash machine", "ماكينة اغسلني للغسيل الذاتي", 160),
@@ -141,7 +142,11 @@ public static partial class SiteCatalog
         L("partners.joinTitle", "Join box: title", "صندوق الانضمام: العنوان", "Make your station part of the WASH ME network", "لتكن محطتك جزءاً من شبكة اغسلني", 120),
         L("partners.joinButton", "Join box: button", "صندوق الانضمام: الزر", "Request a partnership", "اطلب شراكة", 40),
 
-        // 06 Contact
+        // 06 Frequently asked questions (not in the design template; shown only while it has questions)
+        L("faq.kicker", "Section label", "اسم القسم", "FAQ", "الأسئلة الشائعة", 60),
+        L("faq.title", "Title", "العنوان", "Questions drivers and station owners ask", "أسئلة يطرحها السائقون وأصحاب المحطات", 160),
+
+        // 07 Contact
         L("contact.kicker", "Section label", "اسم القسم", "Contact", "تواصل معنا", 60),
         L("contact.title", "Title", "العنوان", "Partner with WASH ME and be part of the future of car washing.", "كن شريكاً لاغسلني، وكن جزءاً من مستقبل غسيل السيارات.", 160),
         P("contact.body", "Text", "النص", "Get in touch to learn about our self-service wash solutions, the smart management system and the partnership options available.", "تواصل معنا للتعرف على حلول الغسيل الذاتي ونظام الإدارة الذكي وخيارات الشراكة المتاحة.", 400),

@@ -153,3 +153,14 @@ input::placeholder{color:#7F98AA}
 
 /* Keyboard focus on links and buttons (the fields keep the template's own focus underline). */
 a:focus-visible,button:focus-visible{outline:2px solid #F5B81C;outline-offset:2px}
+
+/* The hero headline and photo slide up like the rest but do not fade in: a page's largest text or
+   picture only counts as shown (Largest Contentful Paint) once it is visible, and the fade delayed
+   that by up to three seconds on phones. */
+.rise-in{animation:rise-in .9s cubic-bezier(.2,.7,.2,1) both}@keyframes rise-in{from{transform:translateY(48px)}}
+
+/* Frequently asked questions: native <details>, the template's palette, a plus that turns into a cross. */
+.faq summary{list-style:none}.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover h3{color:#7CCBF2}
+.faq .faq-ic{flex-shrink:0;transition:rotate .25s}.faq[open] .faq-ic{rotate:45deg}
+.faq summary:focus-visible{outline:2px solid #F5B81C;outline-offset:4px}
