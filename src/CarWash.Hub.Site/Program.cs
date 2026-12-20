@@ -173,6 +173,10 @@ try
     // MIDDLEWARE ORDER IS LOAD-BEARING.
     // =======================================================================================
 
+    // 0. One log line per crawler request (search engines, AI assistants, link previews), with the
+    //    final status - so redirects, 404s and rate-limit answers to crawlers are visible too.
+    app.UseCrawlerVisitLog();
+
     // 1. The language comes from the URL, before anything that writes text - the error pages and
     //    the rate limiter's answer included - so all of it is in the page's language.
     app.UseSiteLanguage();
