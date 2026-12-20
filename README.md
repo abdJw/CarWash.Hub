@@ -18,6 +18,11 @@ Machine engineers should read [docs/machine-integration-guide.md](docs/machine-i
 this README is for developers working on the API. The live address, its DNS record and how to renew
 its certificate are in [docs/live-domain.md](docs/live-domain.md).
 
+**Public website:** `src/CarWash.Hub.Site` is the Cloud Route Tech website (Arabic at `/`, English at
+`/en`), a separate host that serves what Super Admins publish from the dashboard's "Public site"
+pages and stores its contact-form messages. How it is built, configured, secured and deployed is in
+[docs/public-site.md](docs/public-site.md).
+
 ---
 
 ## Quick start

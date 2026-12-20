@@ -91,6 +91,7 @@ public abstract class LivePageBase : ComponentBase, IAsyncDisposable
     {
         Live.MachineActivity -= OnMachineActivityAsync;
         Live.AlertsChanged -= OnAlertsChangedAsync;
+        Live.ContactRequestsChanged -= OnContactRequestsChangedAsync;
         await _disposed.CancelAsync();
         _disposed.Dispose();
         GC.SuppressFinalize(this);
@@ -138,11 +139,17 @@ public abstract class LivePageBase : ComponentBase, IAsyncDisposable
     /// <returns><see langword="true"/> to reload.</returns>
     protected virtual bool IsRelevant(AlertsChangedEvent alerts) => false;
 
+    /// <summary>Whether a change to the contact requests should refresh this page. Off by default.</summary>
+    /// <param name="contacts">What changed.</param>
+    /// <returns>True to refresh.</returns>
+    protected virtual bool IsRelevant(ContactRequestsChangedEvent contacts) => false;
+
     /// <inheritdoc />
     protected override async Task OnInitializedAsync()
     {
         Live.MachineActivity += OnMachineActivityAsync;
         Live.AlertsChanged += OnAlertsChangedAsync;
+        Live.ContactRequestsChanged += OnContactRequestsChangedAsync;
         await RefreshAsync();
         _ = TickAsync();
     }
@@ -184,6 +191,9 @@ public abstract class LivePageBase : ComponentBase, IAsyncDisposable
 
     private Task OnAlertsChangedAsync(AlertsChangedEvent alerts) =>
         PageToken.IsCancellationRequested || !IsRelevant(alerts) ? Task.CompletedTask : InvokeAsync(ScheduleRefresh);
+
+    private Task OnContactRequestsChangedAsync(ContactRequestsChangedEvent contacts) =>
+        PageToken.IsCancellationRequested || !IsRelevant(contacts) ? Task.CompletedTask : InvokeAsync(ScheduleRefresh);
 
     private void ScheduleRefresh()
     {

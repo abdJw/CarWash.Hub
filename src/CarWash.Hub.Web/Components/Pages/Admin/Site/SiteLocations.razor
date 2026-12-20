@@ -1,0 +1,263 @@
+@* The public site's locations - its own list and map, separate from the gas stations the machines
+   report to - with their order, the archive, and the governorates they are grouped by. *@
+@page "/admin/site/locations"
+@using CarWash.Hub.Web.Components.Admin.Site
+@inherits LivePageBase
+@inject ISnackbar Snackbar
+
+<PageTitle>@L[DashboardText.SiteLocationsTitle] · @L[DashboardText.AppName]</PageTitle>
+
+<header class="cw-page-head">
+    <h1 class="cw-h1">@L[DashboardText.SiteLocationsTitle]</h1>
+    <div class="cw-head-actions">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.AddLocationAlt" Disabled="_busy" OnClick="() => EditAsync(null)">@L[DashboardText.SiteLocationAdd]</MudButton>
+    </div>
+</header>
+
+<SiteTabs />
+<p class="cw-muted">@L[DashboardText.SiteLocationsHint]</p>
+
+@if (_locations is null)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else
+{
+    <MudTabs Elevation="0" Rounded="true" ApplyEffectsToContainer="true" TabPanelsClass="pt-4">
+        <MudTabPanel Text="@L[DashboardText.NavSiteLocations]">
+            @if (_locations.Count == 0)
+            {
+                <div class="cw-empty"><MudIcon Icon="@Icons.Material.Rounded.WrongLocation" Size="Size.Large" /><p>@L[DashboardText.SiteLocationsEmpty]</p></div>
+            }
+            else
+            {
+                <div class="cw-admin-list">
+                    @for (var index = 0; index < _locations.Count; index++)
+                    {
+                        var location = _locations[index];
+                        var first = index == 0;
+                        var last = index == _locations.Count - 1;
+                        <article class="cw-admin-item @(location.IsPublished ? null : "is-inactive")">
+                            <div class="cw-admin-item-main">
+                                <div class="cw-admin-item-title">
+                                    <span class="cw-code-chip">@((index + 1).ToString("00", CultureInfo.InvariantCulture))</span>
+                                    <strong><bdi>@(IsArabic ? location.NameAr : location.Name)</bdi></strong>
+                                    <span class="cw-status @StatusClass(location.Status)">@StatusLabel(location.Status)</span>
+                                    @if (!location.IsPublished)
+                                    {
+                                        <span class="cw-status cw-status--muted">@L[DashboardText.SiteLocationHidden]</span>
+                                    }
+                                </div>
+                                <div class="cw-admin-item-meta">
+                                    <span><MudIcon Icon="@Icons.Material.Rounded.Map" Size="Size.Small" /> @GovernorateName(location.GovernorateId)</span>
+                                    <span><MudIcon Icon="@Icons.Material.Rounded.Place" Size="Size.Small" /> <bdi>@(IsArabic ? location.AreaAr : location.Area)</bdi></span>
+                                </div>
+                            </div>
+                            <div class="cw-admin-item-actions">
+                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.ArrowUpward" aria-label="@L[DashboardText.SiteMoveUp]" Disabled="@(_busy || first)" OnClick="() => MoveAsync(location.Id, true)" />
+                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.ArrowDownward" aria-label="@L[DashboardText.SiteMoveDown]" Disabled="@(_busy || last)" OnClick="() => MoveAsync(location.Id, false)" />
+                                <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Edit" Disabled="_busy" OnClick="() => EditAsync(location)">@L[DashboardText.CommonEdit]</MudButton>
+                                <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Inventory2" Disabled="_busy" OnClick="() => ArchiveAsync(location)">@L[DashboardText.SiteLocationArchive]</MudButton>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </MudTabPanel>
+
+        <MudTabPanel Text="@L[DashboardText.SiteGovernoratesTitle]">
+            <div class="cw-head-actions mb-3">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.Add" Disabled="_busy" OnClick="() => EditGovernorateAsync(null)">@L[DashboardText.SiteGovernorateAdd]</MudButton>
+            </div>
+            <div class="cw-admin-list">
+                @for (var index = 0; index < _governorates.Count; index++)
+                {
+                    var governorate = _governorates[index];
+                    var first = index == 0;
+                    var last = index == _governorates.Count - 1;
+                    <article class="cw-admin-item @(governorate.IsVisible ? null : "is-inactive")">
+                        <div class="cw-admin-item-main">
+                            <div class="cw-admin-item-title">
+                                <span class="cw-code-chip">@governorate.Slug</span>
+                                <strong>@(IsArabic ? governorate.NameAr : governorate.Name)</strong>
+                                @if (!governorate.IsVisible)
+                                {
+                                    <span class="cw-status cw-status--muted">@L[DashboardText.SiteListHidden]</span>
+                                }
+                            </div>
+                            <div class="cw-admin-item-meta"><span>@L[DashboardText.SiteGovernorateLocations, governorate.LocationCount]</span></div>
+                        </div>
+                        <div class="cw-admin-item-actions">
+                            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.ArrowUpward" aria-label="@L[DashboardText.SiteMoveUp]" Disabled="@(_busy || first)" OnClick="() => MoveGovernorateAsync(governorate.Id, true)" />
+                            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.ArrowDownward" aria-label="@L[DashboardText.SiteMoveDown]" Disabled="@(_busy || last)" OnClick="() => MoveGovernorateAsync(governorate.Id, false)" />
+                            <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Edit" Disabled="_busy" OnClick="() => EditGovernorateAsync(governorate)">@L[DashboardText.CommonEdit]</MudButton>
+                            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Delete" aria-label="@L[DashboardText.SiteDelete]" Disabled="@(_busy || governorate.LocationCount > 0)" OnClick="() => DeleteGovernorateAsync(governorate)" />
+                        </div>
+                    </article>
+                }
+            </div>
+        </MudTabPanel>
+
+        <MudTabPanel Text="@L[DashboardText.SiteLocationsArchived]" BadgeData="@(_archived.Count > 0 ? _archived.Count : null)">
+            @if (_archived.Count == 0)
+            {
+                <div class="cw-empty"><MudIcon Icon="@Icons.Material.Rounded.Inventory2" Size="Size.Large" /><p>@L[DashboardText.SiteLocationsArchiveEmpty]</p></div>
+            }
+            else
+            {
+                <div class="cw-admin-list">
+                    @foreach (var location in _archived)
+                    {
+                        <article class="cw-admin-item is-inactive">
+                            <div class="cw-admin-item-main">
+                                <div class="cw-admin-item-title"><strong><bdi>@(IsArabic ? location.NameAr : location.Name)</bdi></strong></div>
+                                <div class="cw-admin-item-meta">
+                                    <span>@GovernorateName(location.GovernorateId)</span>
+                                    @if (location.DeletedAt is { } at)
+                                    {
+                                        <span>@Format.DateTime(at)</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="cw-admin-item-actions">
+                                <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Restore" Disabled="_busy" OnClick="() => RestoreAsync(location.Id)">@L[DashboardText.SiteLocationRestore]</MudButton>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </MudTabPanel>
+    </MudTabs>
+}
+
+@code {
+    private static readonly DialogOptions WideDialog = new()
+    {
+        MaxWidth = MaxWidth.Medium,
+        FullWidth = true,
+        CloseButton = true,
+        CloseOnEscapeKey = true,
+        BackdropClick = false,
+    };
+
+    private IReadOnlyList<SiteLocationDto>? _locations;
+    private IReadOnlyList<SiteLocationDto> _archived = [];
+    private IReadOnlyList<SiteGovernorateDto> _governorates = [];
+    private bool _busy;
+
+    private static bool IsArabic => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+
+    protected override bool IsRelevant(MachineActivityEvent activity) => false;
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken)
+    {
+        _governorates = await Runner.QueryAsync<ISiteLocationAdminService, IReadOnlyList<SiteGovernorateDto>>((service, token) => service.ListGovernoratesAsync(token), cancellationToken);
+        _locations = await Runner.QueryAsync<ISiteLocationAdminService, IReadOnlyList<SiteLocationDto>>((service, token) => service.ListLocationsAsync(false, token), cancellationToken);
+        _archived = await Runner.QueryAsync<ISiteLocationAdminService, IReadOnlyList<SiteLocationDto>>((service, token) => service.ListLocationsAsync(true, token), cancellationToken);
+    }
+
+    private string GovernorateName(Guid? id) =>
+        id is { } value && _governorates.FirstOrDefault(g => g.Id == value) is { } g ? (IsArabic ? g.NameAr : g.Name) : L[DashboardText.SiteNoGovernorate];
+
+    private string StatusLabel(SiteLocationStatus status) => status switch
+    {
+        SiteLocationStatus.New => L[DashboardText.SiteLocationStatusNew],
+        SiteLocationStatus.ComingSoon => L[DashboardText.SiteLocationStatusSoon],
+        _ => L[DashboardText.SiteLocationStatusLive],
+    };
+
+    private static string StatusClass(SiteLocationStatus status) => status switch
+    {
+        SiteLocationStatus.New => "cw-status--good",
+        SiteLocationStatus.ComingSoon => "cw-status--warning",
+        _ => "cw-status--neutral",
+    };
+
+    private IReadOnlyList<(decimal X, decimal Y)> PinsExcept(Guid? id) =>
+        [.. (_locations ?? []).Where(l => l.Id != id).Select(l => (l.MapX, l.MapY))];
+
+    private async Task EditAsync(SiteLocationDto? location)
+    {
+        var dialog = await Dialogs.ShowAsync<SiteLocationDialog>(
+            location is null ? L[DashboardText.SiteLocationNew] : L[DashboardText.SiteLocationEdit],
+            new DialogParameters<SiteLocationDialog>
+            {
+                { d => d.Location, location },
+                { d => d.Governorates, _governorates },
+                { d => d.Pins, PinsExcept(location?.Id) },
+            },
+            WideDialog);
+        if (await dialog.Result is { Canceled: false })
+        {
+            await RefreshAsync();
+        }
+    }
+
+    private async Task EditGovernorateAsync(SiteGovernorateDto? governorate)
+    {
+        var dialog = await Dialogs.ShowAsync<SiteGovernorateDialog>(
+            governorate is null ? L[DashboardText.SiteGovernorateNew] : L[DashboardText.SiteGovernorateEdit],
+            new DialogParameters<SiteGovernorateDialog>
+            {
+                { d => d.Governorate, governorate },
+                { d => d.All, _governorates },
+                { d => d.Pins, PinsExcept(null) },
+            },
+            AdminDialogs.Options);
+        if (await dialog.Result is { Canceled: false })
+        {
+            await RefreshAsync();
+        }
+    }
+
+    private Task MoveAsync(Guid id, bool up) => CommandAsync(service => service.MoveLocationAsync(id, up), announce: false);
+
+    private Task MoveGovernorateAsync(Guid id, bool up) => CommandAsync(service => service.MoveGovernorateAsync(id, up), announce: false);
+
+    private Task RestoreAsync(Guid id) => CommandAsync(service => service.RestoreLocationAsync(id));
+
+    private async Task ArchiveAsync(SiteLocationDto location)
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync(
+            L[DashboardText.SiteLocationArchiveTitle], L[DashboardText.SiteLocationArchiveText],
+            yesText: L[DashboardText.SiteLocationArchive], cancelText: L[DashboardText.CommonCancel]);
+        if (confirmed == true)
+        {
+            await CommandAsync(service => service.ArchiveLocationAsync(location.Id, location.RowVersion));
+        }
+    }
+
+    private async Task DeleteGovernorateAsync(SiteGovernorateDto governorate)
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync(
+            L[DashboardText.SiteGovernorateDeleteTitle], L[DashboardText.SiteGovernorateDeleteText],
+            yesText: L[DashboardText.SiteDelete], cancelText: L[DashboardText.CommonCancel]);
+        if (confirmed == true)
+        {
+            await CommandAsync(service => service.DeleteGovernorateAsync(governorate.Id, governorate.RowVersion));
+        }
+    }
+
+    private async Task CommandAsync(Func<ISiteLocationAdminService, Task> command, bool announce = true)
+    {
+        _busy = true;
+        try
+        {
+            var result = await Runner.CommandAsync<ISiteLocationAdminService>((service, _) => command(service), PageToken);
+            if (!result.Succeeded)
+            {
+                Snackbar.Add(result.Message ?? string.Join(" ", result.Errors?.SelectMany(e => e.Value) ?? []), Severity.Error);
+            }
+            else if (announce)
+            {
+                Snackbar.Add(L[DashboardText.CommonSaved], Severity.Success);
+            }
+
+            await RefreshAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

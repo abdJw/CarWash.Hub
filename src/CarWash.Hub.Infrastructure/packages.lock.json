@@ -2,6 +2,20 @@
   "version": 2,
   "dependencies": {
     "net10.0": {
+      "MailKit": {
+        "type": "Direct",
+        "requested": "[5.1.1, )",
+        "resolved": "5.1.1",
+        "contentHash": "vcOmgTo5AFVOWpUt356YU+eUcg7s+3xecSgMDegLJaXeQ8L68QWxQFAS+kPNvDZddMjoGhWuWSPxlGDCDLsNrg==",
+        "dependencies": {
+          "MimeKit.Core": "5.1.1"
+        }
+      },
+      "MimeKit.Core": {
+        "type": "Transitive",
+        "resolved": "5.1.1",
+        "contentHash": "qxMi1kECCCG07Z/Yogvc1TXRNTJvpDhV2j4blHmpm4Ddjsacj6iKqb6WopMBf14zOCpCjPWDi0GciAp8MCj9tw=="
+      },
       "carwash.hub.application": {
         "type": "Project",
         "dependencies": {

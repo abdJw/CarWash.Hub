@@ -1,0 +1,83 @@
+@* How many contact requests from the public site are still new - next to its menu entry. The
+   drawer's copy also announces a new one with a toast and the chime; the phone bar's copy only
+   counts. Super Admins only: the layout shows it to no one else.
+
+   Lives in the layout, outside the page's error boundary, so every piece of work is caught. *@
+@using CarWash.Hub.Application.Features.Site
+@using Microsoft.Extensions.Logging
+@implements IDisposable
+@inject DashboardOperationRunner Runner
+@inject LiveUpdates Live
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@inject IStringLocalizer<DashboardResource> L
+@inject ILogger<ContactRequestBadge> Logger
+
+@if (_unread > 0)
+{
+    <span class="cw-status cw-status--warning ms-2" aria-label="@L[DashboardText.ContactBadgeLabel, DashboardFormat.Number(_unread)]">@DashboardFormat.Number(_unread)</span>
+}
+
+@code {
+    private int _unread;
+    private long? _latestSeen;
+
+    /// <summary>Gets or sets whether this copy announces new requests.</summary>
+    [Parameter]
+    public bool Announce { get; set; }
+
+    /// <inheritdoc />
+    public void Dispose() => Live.ContactRequestsChanged -= OnChangedAsync;
+
+    protected override void OnInitialized() => Live.ContactRequestsChanged += OnChangedAsync;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            _unread = await Runner.QueryAsync<IContactRequestService, int>((service, token) => service.GetUnreadCountAsync(token));
+            StateHasChanged();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogDebug(exception, "The contact request count could not be read");
+        }
+    }
+
+    private Task OnChangedAsync(ContactRequestsChangedEvent change) => InvokeAsync(async () =>
+    {
+        try
+        {
+            var arrived = _latestSeen is { } seen && change.LatestId > seen;
+            _latestSeen = Math.Max(_latestSeen ?? 0, change.LatestId);
+            _unread = change.UnreadCount;
+            StateHasChanged();
+
+            if (Announce && arrived && change.UnreadCount > 0)
+            {
+                Snackbar.Add(L[DashboardText.ContactNewToast], Severity.Info, options =>
+                {
+                    options.Icon = Icons.Material.Rounded.MarkEmailUnread;
+                    options.VisibleStateDuration = 12_000;
+                    options.Action = L[DashboardText.ContactOpenAction];
+                    options.OnClick = _ =>
+                    {
+                        Navigation.NavigateTo($"admin/contact-requests/{change.LatestId}");
+                        return Task.CompletedTask;
+                    };
+                });
+                await JS.InvokeAsync<bool>("carwashHub.sound.playContact", change.LatestId);
+            }
+        }
+        catch (Exception exception)
+        {
+            Logger.LogDebug(exception, "The contact request badge could not update");
+        }
+    });
+}

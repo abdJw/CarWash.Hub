@@ -1,0 +1,11 @@
+@* The site CMS's own navigation: one row of links across its pages. *@
+@inject IStringLocalizer<DashboardResource> L
+
+<nav class="cw-site-tabs" aria-label="@L[DashboardText.NavSite]">
+    <NavLink href="admin/site" Match="NavLinkMatch.All" ActiveClass="active">@L[DashboardText.NavSiteOverview]</NavLink>
+    <NavLink href="admin/site/content" ActiveClass="active">@L[DashboardText.NavSiteContent]</NavLink>
+    <NavLink href="admin/site/locations" ActiveClass="active">@L[DashboardText.NavSiteLocations]</NavLink>
+    <NavLink href="admin/site/images" ActiveClass="active">@L[DashboardText.NavSiteImages]</NavLink>
+    <NavLink href="admin/site/settings" ActiveClass="active">@L[DashboardText.NavSiteSettings]</NavLink>
+    <NavLink href="admin/contact-requests" ActiveClass="active">@L[DashboardText.NavContactRequests]</NavLink>
+</nav>

@@ -1,0 +1,227 @@
+@* The public site at a glance: what is live, whether the draft differs, what still reads like a
+   placeholder, a preview of the draft, publishing, and the history with restore. *@
+@page "/admin/site"
+@using CarWash.Hub.Web.Components.Admin.Site
+@inherits LivePageBase
+@inject IOptions<SiteLinkOptions> SiteLinks
+@inject ISnackbar Snackbar
+
+<PageTitle>@L[DashboardText.SiteOverviewTitle] · @L[DashboardText.AppName]</PageTitle>
+
+<header class="cw-page-head">
+    <h1 class="cw-h1">@L[DashboardText.SiteOverviewTitle]</h1>
+    @if (SiteLinks.Value.BaseUrl is { } site)
+    {
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.OpenInNew" Href="@site" Target="_blank" rel="noopener noreferrer">@L[DashboardText.SiteOpenLive]</MudButton>
+    }
+</header>
+
+<SiteTabs />
+
+@if (_status is null)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else
+{
+    <section class="cw-card">
+        <div class="cw-card-head">
+            <h2 class="cw-card-title">
+                @if (_status.LiveVersion is { } live)
+                {
+                    @L[DashboardText.SiteLiveVersion, live]
+                }
+                else
+                {
+                    @L[DashboardText.SiteNothingPublished]
+                }
+            </h2>
+            <span class="cw-status @(_status.DraftChanged ? "cw-status--warning" : "cw-status--good")">
+                @(_status.DraftChanged ? L[DashboardText.SiteDraftChanged] : L[DashboardText.SiteDraftSame])
+            </span>
+        </div>
+        @if (_status.PublishedAt is { } at)
+        {
+            <p class="cw-muted">@L[DashboardText.SitePublishedBy, Format.DateTime(at), _status.PublishedBy ?? L[DashboardText.SiteBySystem]]</p>
+        }
+        @if (!string.IsNullOrEmpty(_status.Note))
+        {
+            <p class="cw-site-message">@_status.Note</p>
+        }
+        <div class="cw-head-actions mt-3">
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.Visibility" Disabled="_busy" OnClick="PreviewAsync">@L[DashboardText.SitePreview]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Publish" Disabled="_busy" OnClick="PublishAsync">@L[DashboardText.SitePublish]</MudButton>
+        </div>
+        @if (_previewUrl is not null)
+        {
+            <MudAlert Severity="Severity.Info" Dense="true" Class="mt-3">
+                @L[DashboardText.SitePreviewHint]
+                <MudLink Href="@_previewUrl" Target="_blank" rel="noopener noreferrer" Class="ms-1"><strong>@L[DashboardText.SitePreviewOpen]</strong></MudLink>
+            </MudAlert>
+        }
+        else if (_previewMissingBase)
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-3">@L[DashboardText.SitePreviewNoBase]</MudAlert>
+        }
+    </section>
+
+    <section class="cw-section">
+        <div class="cw-section-head">
+            <h2 class="cw-section-title"><MudIcon Icon="@Icons.Material.Rounded.EditNote" />@L[DashboardText.SitePlaceholdersTitle]</h2>
+        </div>
+        <div class="cw-card">
+            @if (_status.Placeholders.Count == 0)
+            {
+                <p class="cw-muted">@L[DashboardText.SitePlaceholdersNone]</p>
+            }
+            else
+            {
+                <p class="cw-muted">@L[DashboardText.SitePlaceholdersHint]</p>
+                <ul class="cw-site-list">
+                    @foreach (var placeholder in _status.Placeholders)
+                    {
+                        <li>
+                            <div class="cw-site-list-main">
+                                <strong>@AreaName(placeholder.Area) · @placeholder.Label</strong>
+                                <bdi class="cw-muted">@placeholder.Value</bdi>
+                            </div>
+                            <MudButton Size="Size.Small" Variant="Variant.Text" Href="@AreaLink(placeholder.Area)">@L[DashboardText.CommonEdit]</MudButton>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+
+    <section class="cw-section">
+        <div class="cw-section-head">
+            <h2 class="cw-section-title"><MudIcon Icon="@Icons.Material.Rounded.History" />@L[DashboardText.SiteHistoryTitle]</h2>
+        </div>
+        <div class="cw-card">
+            <ul class="cw-site-list">
+                @foreach (var publication in _history)
+                {
+                    <li>
+                        <div class="cw-site-list-main">
+                            <strong>
+                                @L[DashboardText.SiteVersion, publication.Version]
+                                @if (publication.IsLive)
+                                {
+                                    <span class="cw-status cw-status--good ms-2">@L[DashboardText.SiteLiveChip]</span>
+                                }
+                            </strong>
+                            <span class="cw-muted">@L[DashboardText.SitePublishedBy, Format.DateTime(publication.PublishedAt), publication.PublishedBy ?? L[DashboardText.SiteBySystem]]</span>
+                            @if (publication.RestoredFromVersion is { } from)
+                            {
+                                <span class="cw-muted">@L[DashboardText.SiteRestoredFrom, from]</span>
+                            }
+                            @if (!string.IsNullOrEmpty(publication.Note))
+                            {
+                                <span class="cw-site-message">@publication.Note</span>
+                            }
+                        </div>
+                        @if (!publication.IsLive)
+                        {
+                            <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.Restore" Disabled="_busy" OnClick="() => RestoreAsync(publication.Version)">@L[DashboardText.SiteRestore]</MudButton>
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
+    </section>
+}
+
+@code {
+    private SitePublishingStatusDto? _status;
+    private IReadOnlyList<SitePublicationDto> _history = [];
+    private string? _previewUrl;
+    private bool _previewMissingBase;
+    private bool _busy;
+
+    private static bool IsArabic => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+
+    // Nothing here moves with the machines.
+    protected override bool IsRelevant(MachineActivityEvent activity) => false;
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken)
+    {
+        _status = await Runner.QueryAsync<ISitePublishingService, SitePublishingStatusDto>((service, token) => service.GetStatusAsync(token), cancellationToken);
+        _history = await Runner.QueryAsync<ISitePublishingService, IReadOnlyList<SitePublicationDto>>((service, token) => service.ListPublicationsAsync(30, token), cancellationToken);
+    }
+
+    private string AreaName(string area) => area switch
+    {
+        "locations" => L[DashboardText.NavSiteLocations],
+        "settings" => L[DashboardText.NavSiteSettings],
+        _ => SiteCatalog.FindSection(area) is { } section ? (IsArabic ? section.LabelAr : section.Label) : area,
+    };
+
+    private static string AreaLink(string area) => area switch
+    {
+        "locations" => "admin/site/locations",
+        "settings" => "admin/site/settings",
+        _ => "admin/site/content?section=" + Uri.EscapeDataString(area),
+    };
+
+    private async Task PreviewAsync()
+    {
+        _busy = true;
+        try
+        {
+            if (SiteLinks.Value.BaseUrl is not { } site)
+            {
+                _previewMissingBase = true;
+                return;
+            }
+
+            var token = await Runner.QueryAsync<ISitePublishingService, SitePreviewTokenDto>((service, ct) => service.CreatePreviewTokenAsync(ct), PageToken);
+            _previewUrl = site + (IsArabic ? string.Empty : "/en") + "/preview/" + Uri.EscapeDataString(token.Token);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task PublishAsync()
+    {
+        var dialog = await Dialogs.ShowAsync<SitePublishDialog>(L[DashboardText.SitePublishTitle], AdminDialogs.Options);
+        if (await dialog.Result is { Canceled: false })
+        {
+            _previewUrl = null;
+            await RefreshAsync();
+        }
+    }
+
+    private async Task RestoreAsync(int version)
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync(
+            L[DashboardText.SiteRestoreTitle, version], L[DashboardText.SiteRestoreText, version],
+            yesText: L[DashboardText.SiteRestore], cancelText: L[DashboardText.CommonCancel]);
+        if (confirmed != true)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var restoredAs = 0;
+            var result = await Runner.CommandAsync<ISitePublishingService>(async (service, token) => restoredAs = await service.RestoreAsync(version, token), PageToken);
+            if (result.Succeeded)
+            {
+                Snackbar.Add(L[DashboardText.SiteRestored, version, restoredAs], Severity.Success);
+                _previewUrl = null;
+                await RefreshAsync();
+            }
+            else
+            {
+                Snackbar.Add(result.Message ?? L[DashboardText.ErrorBoundary], Severity.Error);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

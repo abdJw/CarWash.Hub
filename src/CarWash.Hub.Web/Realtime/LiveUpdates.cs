@@ -31,6 +31,12 @@ public sealed class LiveUpdates : IDisposable
     /// </summary>
     public event Func<AlertsChangedEvent, Task>? AlertsChanged;
 
+    /// <summary>
+    /// Raised when a contact request arrived from the public site, or an admin changed one. Only
+    /// Super Admin views listen; the event carries the newest id and the unread count, nothing personal.
+    /// </summary>
+    public event Func<ContactRequestsChangedEvent, Task>? ContactRequestsChanged;
+
     /// <summary>Gets when the last event arrived, in UTC.</summary>
     public DateTimeOffset? LastEventAt { get; private set; }
 
@@ -48,6 +54,9 @@ public sealed class LiveUpdates : IDisposable
                 break;
             case AlertsChangedEvent alerts:
                 await RaiseAsync(AlertsChanged, alerts).ConfigureAwait(false);
+                break;
+            case ContactRequestsChangedEvent contacts:
+                await RaiseAsync(ContactRequestsChanged, contacts).ConfigureAwait(false);
                 break;
         }
     }

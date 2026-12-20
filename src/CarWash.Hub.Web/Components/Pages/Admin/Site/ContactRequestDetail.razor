@@ -1,0 +1,145 @@
+@* One contact request in full: who, how to reach them, what they wrote; its status and the admin's
+   note; deleting it for good. Opening a new one marks it read. *@
+@page "/admin/contact-requests/{Id:long}"
+@using CarWash.Hub.Application.Exceptions
+@using CarWash.Hub.Web.Components.Admin.Site
+@inject DashboardOperationRunner Runner
+@inject IStringLocalizer<DashboardResource> L
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+@inject DashboardFormat Format
+
+<PageTitle>@L[DashboardText.ContactDetailTitle, Id] · @L[DashboardText.AppName]</PageTitle>
+
+<MudButton Href="admin/contact-requests" Variant="Variant.Text" Size="Size.Small" Class="cw-back"
+           StartIcon="@(IsArabic ? Icons.Material.Rounded.ArrowForward : Icons.Material.Rounded.ArrowBack)">
+    @L[DashboardText.ContactBack]
+</MudButton>
+
+<header class="cw-page-head">
+    <h1 class="cw-h1">@L[DashboardText.ContactDetailTitle, Id]</h1>
+</header>
+
+@if (_missing)
+{
+    <div class="cw-empty"><MudIcon Icon="@Icons.Material.Rounded.SearchOff" Size="Size.Large" /><p>@L[DashboardText.ContactNotFound]</p></div>
+}
+else if (_request is null)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else
+{
+    <section class="cw-card">
+        <div class="cw-card-head">
+            <h2 class="cw-card-title"><bdi>@_request.Name</bdi></h2>
+            <span class="cw-status @ContactRequestText.StatusClass(_request.Status)">@ContactRequestText.Status(L, _request.Status)</span>
+        </div>
+        <div class="cw-head-actions mb-3">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Call" Href="@($"tel:+{_request.PhoneDigits}")">@L[DashboardText.ContactCall] <span class="cw-ltr ms-1">@_request.Phone</span></MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.Chat" Href="@($"https://wa.me/{_request.PhoneDigits}")" Target="_blank" rel="noopener noreferrer">@L[DashboardText.ContactWhatsApp]</MudButton>
+        </div>
+        <div class="cw-facts">
+            <span><MudIcon Icon="@Icons.Material.Rounded.Label" Size="Size.Small" /> <bdi>@_request.TopicText</bdi></span>
+            <span><MudIcon Icon="@Icons.Material.Rounded.Schedule" Size="Size.Small" /> @L[DashboardText.ContactReceived, Format.DateTime(_request.CreatedAt)]</span>
+            <span><MudIcon Icon="@Icons.Material.Rounded.Translate" Size="Size.Small" /> @L[DashboardText.ContactPageLanguage, _request.Language == "en" ? L[DashboardText.SiteEnglish] : L[DashboardText.SiteArabic]]</span>
+            <span><MudIcon Icon="@Icons.Material.Rounded.Email" Size="Size.Small" /> @(_request.EmailSentAt is { } sent ? L[DashboardText.ContactEmailed, Format.DateTime(sent)] : L[DashboardText.ContactNotEmailed])</span>
+            <span class="cw-ltr cw-muted cw-small">@L[DashboardText.ContactAddress, _request.IpAddress]</span>
+        </div>
+        <p class="cw-site-message"><bdi>@(_request.Message ?? L[DashboardText.ContactNoMessage])</bdi></p>
+    </section>
+
+    <section class="cw-card mt-4">
+        <div class="cw-form">
+            <MudSelect T="ContactRequestStatus" @bind-Value="_status" Label="@L[DashboardText.ContactStatusLabel]" Variant="Variant.Outlined">
+                @foreach (var status in Enum.GetValues<ContactRequestStatus>())
+                {
+                    <MudSelectItem T="ContactRequestStatus" Value="status">@ContactRequestText.Status(L, status)</MudSelectItem>
+                }
+            </MudSelect>
+            <MudTextField @bind-Value="_note" Label="@L[DashboardText.ContactNote]" Variant="Variant.Outlined" Lines="3" MaxLength="1000" Counter="1000" Immediate="true" />
+            @if (_message is not null)
+            {
+                <MudAlert Severity="Severity.Error" Dense="true">@_message</MudAlert>
+            }
+        </div>
+        <div class="cw-head-actions mt-3">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Save" Disabled="_busy" OnClick="SaveAsync">@L[DashboardText.CommonSave]</MudButton>
+            <MudButton Variant="Variant.Text" Color="Color.Error" StartIcon="@Icons.Material.Rounded.DeleteForever" Disabled="_busy" OnClick="DeleteAsync">@L[DashboardText.ContactDelete]</MudButton>
+        </div>
+    </section>
+}
+
+@code {
+    private ContactRequestDto? _request;
+    private ContactRequestStatus _status;
+    private string? _note;
+    private string? _message;
+    private bool _missing;
+    private bool _busy;
+
+    private static bool IsArabic => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+
+    /// <summary>Gets or sets the request's id.</summary>
+    [Parameter]
+    public long Id { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            _request = await Runner.QueryAsync<IContactRequestService, ContactRequestDto>((service, token) => service.GetAsync(Id, token));
+            (_status, _note, _missing) = (_request.Status, _request.AdminNote, false);
+        }
+        catch (NotFoundException)
+        {
+            _missing = true;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        _message = null;
+        try
+        {
+            var result = await Runner.CommandAsync<IContactRequestService>((service, token) => service.UpdateAsync(Id, _status, _note, token));
+            if (result.Succeeded)
+            {
+                Snackbar.Add(L[DashboardText.CommonSaved], Severity.Success);
+                await OnParametersSetAsync();
+            }
+            else
+            {
+                _message = result.Message ?? string.Join(" ", result.Errors?.SelectMany(e => e.Value) ?? []);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync(
+            L[DashboardText.ContactDeleteTitle], L[DashboardText.ContactDeleteText],
+            yesText: L[DashboardText.ContactDelete], cancelText: L[DashboardText.CommonCancel]);
+        if (confirmed != true)
+        {
+            return;
+        }
+
+        var result = await Runner.CommandAsync<IContactRequestService>((service, token) => service.DeleteAsync(Id, token));
+        if (result.Succeeded)
+        {
+            Snackbar.Add(L[DashboardText.ContactDeleted], Severity.Success);
+            Navigation.NavigateTo("admin/contact-requests");
+        }
+        else
+        {
+            _message = result.Message;
+        }
+    }
+}

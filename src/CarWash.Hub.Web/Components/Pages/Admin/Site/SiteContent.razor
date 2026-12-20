@@ -1,0 +1,340 @@
+@* Every word of the public site, section by section: the texts side by side in Arabic and English,
+   the section's lists, and whether the section shows at all. Everything is saved to the draft;
+   nothing reaches the site until it is published.
+
+   Not a live page: a timed reload would throw away what the admin is typing. *@
+@page "/admin/site/content"
+@using CarWash.Hub.Web.Components.Admin.Site
+@inject DashboardOperationRunner Runner
+@inject IStringLocalizer<DashboardResource> L
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+
+<PageTitle>@L[DashboardText.SiteContentTitle] · @L[DashboardText.AppName]</PageTitle>
+
+<header class="cw-page-head">
+    <h1 class="cw-h1">@L[DashboardText.SiteContentTitle]</h1>
+</header>
+
+<SiteTabs />
+<p class="cw-muted">@L[DashboardText.SiteContentHint]</p>
+
+@if (_editor is null)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else
+{
+    <div class="cw-site-chips" role="tablist">
+        @foreach (var item in _editor.Sections.Where(s => s.Texts.Count > 0 || s.Lists.Count > 0 || s.CanHide))
+        {
+            var key = item.Key;
+            <MudButton Size="Size.Small" Variant="@(key == _selected ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" role="tab"
+                       aria-selected="@(key == _selected ? "true" : "false")" OnClick="() => Select(key)">
+                @(IsArabic ? item.LabelAr : item.Label)
+                @if (!item.IsVisible)
+                {
+                    <MudIcon Icon="@Icons.Material.Rounded.VisibilityOff" Size="Size.Small" Class="ms-1" />
+                }
+            </MudButton>
+        }
+    </div>
+
+    @if (Current is { } section)
+    {
+        <section class="cw-card">
+            <div class="cw-card-head">
+                <h2 class="cw-card-title">@(IsArabic ? section.LabelAr : section.Label)</h2>
+                @if (section.CanHide)
+                {
+                    <MudSwitch T="bool" Value="section.IsVisible" ValueChanged="visible => SetVisibleAsync(section, visible)" Label="@L[DashboardText.SiteSectionVisible]" Color="Color.Primary" Disabled="_busy" />
+                }
+            </div>
+
+            @if (section.Texts.Count > 0)
+            {
+                @foreach (var text in section.Texts)
+                {
+                    var state = _texts[text.Key];
+                    var lines = text.Kind == SiteTextKind.Paragraph ? 4 : 1;
+                    <div class="cw-site-field">
+                        <span class="cw-site-field-label">@(IsArabic ? text.LabelAr : text.Label)</span>
+                        <div class="cw-site-pair">
+                            <div dir="rtl">
+                                <MudTextField @bind-Value="state.Arabic" Label="@L[DashboardText.SiteArabic]" Variant="Variant.Outlined" Lines="lines" Sizing="@(lines > 1 ? InputSizing.Auto : InputSizing.Fixed)"
+                                              MaxLength="text.MaxLength" Counter="text.MaxLength" Immediate="true" />
+                            </div>
+                            <div dir="ltr">
+                                <MudTextField @bind-Value="state.English" Label="@L[DashboardText.SiteEnglish]" Variant="Variant.Outlined" Lines="lines" Sizing="@(lines > 1 ? InputSizing.Auto : InputSizing.Fixed)"
+                                              MaxLength="text.MaxLength" Counter="text.MaxLength" Immediate="true" />
+                            </div>
+                        </div>
+                        @if (_errors.TryGetValue(text.Key, out var errors))
+                        {
+                            <span class="mud-error-text mud-typography-caption">@string.Join(" ", errors)</span>
+                        }
+                    </div>
+                }
+                <div class="cw-head-actions mt-3">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Save" Disabled="_busy" OnClick="() => SaveTextsAsync(section)">@L[DashboardText.SiteSaveTexts]</MudButton>
+                </div>
+            }
+        </section>
+
+        @foreach (var list in section.Lists)
+        {
+            var definition = list.Definition;
+            var fixedLength = definition.MinItems == definition.MaxItems;
+            <section class="cw-card mt-4">
+                <div class="cw-card-head">
+                    <h3 class="cw-card-title">@(IsArabic ? definition.LabelAr : definition.Label)</h3>
+                    @if (!fixedLength)
+                    {
+                        <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.Add" Disabled="@(_busy || list.Items.Count >= definition.MaxItems)"
+                                   OnClick="() => EditItemAsync(definition, null, null)">@L[DashboardText.SiteListAdd]</MudButton>
+                    }
+                </div>
+                @if (fixedLength)
+                {
+                    <p class="cw-muted cw-small">@L[DashboardText.SiteListFixed, definition.MaxItems]</p>
+                }
+                <ul class="cw-site-list">
+                    @for (var index = 0; index < list.Items.Count; index++)
+                    {
+                        var item = list.Items[index];
+                        var first = index == 0;
+                        var last = index == list.Items.Count - 1;
+                        <li class="@(item.IsVisible ? null : "is-hidden")">
+                            <div class="cw-site-list-main">
+                                <strong><bdi>@(IsArabic ? item.TitleAr : item.Title)</bdi></strong>
+                                @if (Summary(definition, item) is { Length: > 0 } summary)
+                                {
+                                    <span class="cw-muted cw-small"><bdi>@summary</bdi></span>
+                                }
+                                @if (!item.IsVisible)
+                                {
+                                    <span class="cw-status cw-status--muted">@L[DashboardText.SiteListHidden]</span>
+                                }
+                                @if (definition.MaxChildren > 0)
+                                {
+                                    <ul class="cw-site-children">
+                                        @for (var c = 0; c < item.Children.Count; c++)
+                                        {
+                                            var child = item.Children[c];
+                                            var childFirst = c == 0;
+                                            var childLast = c == item.Children.Count - 1;
+                                            <li>
+                                                <span><bdi>@(IsArabic ? child.TitleAr : child.Title)</bdi></span>
+                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.ArrowUpward" aria-label="@L[DashboardText.SiteMoveUp]" Disabled="@(_busy || childFirst)" OnClick="() => MoveAsync(child.Id, true)" />
+                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.ArrowDownward" aria-label="@L[DashboardText.SiteMoveDown]" Disabled="@(_busy || childLast)" OnClick="() => MoveAsync(child.Id, false)" />
+                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Edit" aria-label="@L[DashboardText.CommonEdit]" Disabled="_busy" OnClick="() => EditItemAsync(definition, child, item.Id)" />
+                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Delete" aria-label="@L[DashboardText.SiteDelete]" Disabled="_busy" OnClick="() => DeleteAsync(child)" />
+                                            </li>
+                                        }
+                                        @if (item.Children.Count < definition.MaxChildren)
+                                        {
+                                            <li><MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Rounded.Add" Disabled="_busy" OnClick="() => EditItemAsync(definition, null, item.Id)">@L[DashboardText.SiteAddChild]</MudButton></li>
+                                        }
+                                    </ul>
+                                }
+                            </div>
+                            <div class="cw-site-list-actions">
+                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.ArrowUpward" aria-label="@L[DashboardText.SiteMoveUp]" Disabled="@(_busy || first)" OnClick="() => MoveAsync(item.Id, true)" />
+                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.ArrowDownward" aria-label="@L[DashboardText.SiteMoveDown]" Disabled="@(_busy || last)" OnClick="() => MoveAsync(item.Id, false)" />
+                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Edit" aria-label="@L[DashboardText.CommonEdit]" Disabled="_busy" OnClick="() => EditItemAsync(definition, item, null)" />
+                                @if (!fixedLength)
+                                {
+                                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Delete" aria-label="@L[DashboardText.SiteDelete]" Disabled="_busy" OnClick="() => DeleteAsync(item)" />
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+}
+
+@code {
+    private SiteEditorDto? _editor;
+    private string? _selected;
+    private bool _busy;
+    private Dictionary<string, TextState> _texts = new(StringComparer.Ordinal);
+    private IReadOnlyDictionary<string, string[]> _errors = new Dictionary<string, string[]>();
+
+    /// <summary>Gets or sets the section to open with, from the overview's links.</summary>
+    [SupplyParameterFromQuery(Name = "section")]
+    public string? InitialSection { get; set; }
+
+    private static bool IsArabic => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+
+    private SiteEditorSectionDto? Current => _editor?.Sections.FirstOrDefault(s => s.Key == _selected);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+        _selected = _editor?.Sections.Any(s => s.Key == InitialSection) == true ? InitialSection : "hero";
+    }
+
+    private async Task LoadAsync()
+    {
+        _editor = await Runner.QueryAsync<ISiteContentAdminService, SiteEditorDto>((service, token) => service.GetEditorAsync(token));
+        var texts = new Dictionary<string, TextState>(StringComparer.Ordinal);
+        foreach (var text in _editor.Sections.SelectMany(s => s.Texts))
+        {
+            // Keep what is being typed in other sections; take the saved values everywhere else.
+            texts[text.Key] = _texts.TryGetValue(text.Key, out var typed) && typed.IsDirty && typed.RowVersion == text.RowVersion
+                ? typed
+                : new TextState(text.Value, text.ValueAr, text.RowVersion);
+        }
+
+        _texts = texts;
+    }
+
+    private void Select(string key)
+    {
+        _selected = key;
+        _errors = new Dictionary<string, string[]>();
+    }
+
+    private static string Summary(SiteListDefinition definition, SiteListItemDto item)
+    {
+        var parts = new List<string>();
+        if (definition.Uses(SiteListField.Value) && !string.IsNullOrEmpty(item.Value))
+        {
+            parts.Add(item.Value);
+        }
+
+        if (definition.Uses(SiteListField.Number) && item.Number is { } number)
+        {
+            parts.Add(number.ToString("0.##", CultureInfo.InvariantCulture) + "%");
+        }
+
+        if (definition.Uses(SiteListField.Subtitle))
+        {
+            parts.Add((IsArabic ? item.SubtitleAr : item.Subtitle) ?? string.Empty);
+        }
+
+        if (definition.Uses(SiteListField.Detail))
+        {
+            parts.Add((IsArabic ? item.DetailAr : item.Detail) ?? string.Empty);
+        }
+
+        return string.Join(" · ", parts.Where(part => part.Length > 0));
+    }
+
+    private async Task SaveTextsAsync(SiteEditorSectionDto section)
+    {
+        _busy = true;
+        try
+        {
+            var request = new SaveSiteTextsRequest
+            {
+                Texts = [.. section.Texts.Select(text => new SiteTextChange(text.Key, _texts[text.Key].English, _texts[text.Key].Arabic, text.RowVersion))],
+            };
+            var result = await Runner.CommandAsync<ISiteContentAdminService>((service, token) => service.SaveTextsAsync(request, token));
+            _errors = result.Errors ?? new Dictionary<string, string[]>();
+            if (result.Succeeded)
+            {
+                Snackbar.Add(L[DashboardText.CommonSaved], Severity.Success);
+                foreach (var text in section.Texts)
+                {
+                    _texts[text.Key].IsDirty = false;
+                }
+
+                await LoadAsync();
+            }
+            else if (result.Errors is not { Count: > 0 })
+            {
+                Snackbar.Add(result.Message ?? string.Empty, Severity.Error);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private Task SetVisibleAsync(SiteEditorSectionDto section, bool visible) =>
+        CommandAsync(service => service.SetSectionVisibilityAsync(section.Key, visible, section.RowVersion));
+
+    private Task MoveAsync(Guid id, bool up) => CommandAsync(service => service.MoveListItemAsync(id, up), announce: false);
+
+    private async Task DeleteAsync(SiteListItemDto item)
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync(
+            L[DashboardText.SiteDeleteEntryTitle], L[DashboardText.SiteDeleteEntryText],
+            yesText: L[DashboardText.SiteDelete], cancelText: L[DashboardText.CommonCancel]);
+        if (confirmed == true)
+        {
+            await CommandAsync(service => service.DeleteListItemAsync(item.Id, item.RowVersion));
+        }
+    }
+
+    private async Task EditItemAsync(SiteListDefinition definition, SiteListItemDto? item, Guid? parentId)
+    {
+        var dialog = await Dialogs.ShowAsync<SiteListItemDialog>(
+            item is null ? L[DashboardText.SiteListItemNew] : L[DashboardText.SiteListItemEdit],
+            new DialogParameters<SiteListItemDialog>
+            {
+                { d => d.Definition, definition },
+                { d => d.Item, item },
+                { d => d.ParentId, parentId },
+            },
+            AdminDialogs.Options);
+
+        if (await dialog.Result is { Canceled: false })
+        {
+            await LoadAsync();
+        }
+    }
+
+    // A one-step change: run it, tell the admin, reload.
+    private async Task CommandAsync(Func<ISiteContentAdminService, Task> command, bool announce = true)
+    {
+        _busy = true;
+        try
+        {
+            var result = await Runner.CommandAsync<ISiteContentAdminService>((service, _) => command(service));
+            if (result.Succeeded)
+            {
+                if (announce)
+                {
+                    Snackbar.Add(L[DashboardText.CommonSaved], Severity.Success);
+                }
+            }
+            else
+            {
+                Snackbar.Add(result.Message ?? string.Join(" ", result.Errors?.SelectMany(e => e.Value) ?? []), Severity.Error);
+            }
+
+            await LoadAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private sealed class TextState(string english, string arabic, string rowVersion)
+    {
+        private string _english = english;
+        private string _arabic = arabic;
+
+        public string English
+        {
+            get => _english;
+            set { _english = value; IsDirty = true; }
+        }
+
+        public string Arabic
+        {
+            get => _arabic;
+            set { _arabic = value; IsDirty = true; }
+        }
+
+        public string RowVersion { get; } = rowVersion;
+
+        public bool IsDirty { get; set; }
+    }
+}

@@ -1,0 +1,37 @@
+@model SiteRenderModel
+@{
+    var pv = Model.Page;
+    var photo = pv.Image("about");
+}
+<section id="about" style="max-width: 1280px; margin: 0 auto; padding: 120px 32px 0; display: flex; flex-wrap: wrap; gap: 40px">
+<div style="flex: 0 1 220px; display: flex; flex-direction: column; gap: 6px">
+<span class="hd" style="font-size: 96px; font-weight: 900; line-height: 1; color: #2EA8E6">@pv.SectionNumber("about")</span>
+<span style="font-size: 15px; font-weight: 600; color: #8FA7B9">@Model.T("about.kicker")</span>
+</div>
+<div style="flex: 1 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+<h2 class="hd" style="margin: 0; font-size: clamp(32px, 4vw, 56px); line-height: 1.25; font-weight: 800">@Model.T("about.title")</h2>
+<p style="margin: 0; color: #B9CBD8; font-size: 19px; max-width: 780px; white-space: pre-line">@Model.T("about.body")</p>
+<div style="display: flex; flex-wrap: wrap; gap: 40px; margin-top: 20px; align-items: flex-start">
+@if (photo is not null){<img src="@photo.Url" alt="@photo.Alt" loading="lazy" decoding="async" style="flex: 1 1 300px; min-width: 0; width: 300px; aspect-ratio: 4 / 5; object-fit: cover; display: block; border-radius: 4px">}
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 36px">
+<div style="min-width: 0; border-top: 2px solid #2EA8E6; padding-top: 20px; display: flex; flex-direction: column; gap: 10px">
+<h3 class="hd" style="margin: 0; font-size: 24px; font-weight: 800">@Model.T("about.visionTitle")</h3>
+<p style="margin: 0; color: #B9CBD8; font-size: 16px; white-space: pre-line">@Model.T("about.vision")</p>
+</div>
+<div style="min-width: 0; border-top: 2px solid #F5B81C; padding-top: 20px; display: flex; flex-direction: column; gap: 10px">
+<h3 class="hd" style="margin: 0; font-size: 24px; font-weight: 800">@Model.T("about.missionTitle")</h3>
+<p style="margin: 0; color: #B9CBD8; font-size: 16px; white-space: pre-line">@Model.T("about.mission")</p>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px; margin-top: 12px">
+<span style="font-size: 14px; font-weight: 600; color: #8FA7B9">@Model.T("about.valuesTitle")</span>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 28px">
+@foreach (var value in pv.List("about.values"))
+{
+<span class="hd" style="display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 600"><svg width="14" height="14" viewBox="0 0 24 24" fill="#F5B81C" aria-hidden="true"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"></path></svg>@value.Title</span>
+}
+</div>
+</div>
+</div>
+</section>

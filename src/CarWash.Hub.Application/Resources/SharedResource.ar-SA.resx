@@ -121,4 +121,46 @@
   <data name="Field_Durations" xml:space="preserve"><value>مدد التشغيل</value></data>
   <data name="Validation_MachinesRequired" xml:space="preserve"><value>اختر جهازاً واحداً على الأقل.</value></data>
   <data name="Validation_MachinesTooMany" xml:space="preserve"><value>اختر {0} جهازاً على الأكثر في كل مرة.</value></data>
+  <data name="Site_FieldPhone" xml:space="preserve"><value>رقم الهاتف</value></data>
+  <data name="Site_FieldTopic" xml:space="preserve"><value>الموضوع</value></data>
+  <data name="Site_FieldMessage" xml:space="preserve"><value>الرسالة</value></data>
+  <data name="Site_FieldTitle" xml:space="preserve"><value>العنوان</value></data>
+  <data name="Site_FieldTitleAr" xml:space="preserve"><value>العنوان (بالعربية)</value></data>
+  <data name="Site_FieldArea" xml:space="preserve"><value>المنطقة</value></data>
+  <data name="Site_FieldAreaAr" xml:space="preserve"><value>المنطقة (بالعربية)</value></data>
+  <data name="Site_FieldMapPosition" xml:space="preserve"><value>الموقع على الخريطة</value></data>
+  <data name="Site_FieldLatitude" xml:space="preserve"><value>خط العرض</value></data>
+  <data name="Site_FieldLongitude" xml:space="preserve"><value>خط الطول</value></data>
+  <data name="Site_FieldMapUrl" xml:space="preserve"><value>رابط الاتجاهات</value></data>
+  <data name="Site_FieldHours" xml:space="preserve"><value>ساعات العمل</value></data>
+  <data name="Site_FieldSlug" xml:space="preserve"><value>المعرّف</value></data>
+  <data name="Site_FieldFacebook" xml:space="preserve"><value>رابط فيسبوك</value></data>
+  <data name="Site_FieldPhoneDisplay" xml:space="preserve"><value>الهاتف كما يظهر</value></data>
+  <data name="Site_FieldNote" xml:space="preserve"><value>الملاحظة</value></data>
+  <data name="Site_FieldPicture" xml:space="preserve"><value>الصورة</value></data>
+  <data name="Site_FieldValue" xml:space="preserve"><value>القيمة</value></data>
+  <data name="Site_FieldNumber" xml:space="preserve"><value>الرقم</value></data>
+  <data name="Site_FieldMetaTitle" xml:space="preserve"><value>عنوان الصفحة</value></data>
+  <data name="Site_FieldMetaDescription" xml:space="preserve"><value>وصف الصفحة</value></data>
+  <data name="Site_FieldGovernorate" xml:space="preserve"><value>المحافظة</value></data>
+  <data name="Site_FieldLocation" xml:space="preserve"><value>الموقع</value></data>
+  <data name="Site_FieldListItem" xml:space="preserve"><value>عنصر القائمة</value></data>
+  <data name="Site_FieldPublication" xml:space="preserve"><value>النسخة المنشورة</value></data>
+  <data name="Site_FieldContactRequest" xml:space="preserve"><value>طلب التواصل</value></data>
+  <data name="Site_FieldSection" xml:space="preserve"><value>القسم</value></data>
+  <data name="Site_FieldImageSlot" xml:space="preserve"><value>خانة الصورة</value></data>
+  <data name="Site_InvalidPhone" xml:space="preserve"><value>{0} ليس رقم هاتف صحيحاً.</value></data>
+  <data name="Site_InvalidUrl" xml:space="preserve"><value>يجب أن يكون {0} رابطاً كاملاً يبدأ بـ https://.</value></data>
+  <data name="Site_InvalidSlug" xml:space="preserve"><value>يجب أن يحتوي {0} على أحرف لاتينية صغيرة وأرقام و'-' فقط.</value></data>
+  <data name="Site_ListFull" xml:space="preserve"><value>لا يمكن أن تزيد هذه القائمة على {0} عناصر.</value></data>
+  <data name="Site_ListMinimum" xml:space="preserve"><value>تحتاج هذه القائمة إلى {0} عناصر ظاهرة على الأقل.</value></data>
+  <data name="Site_ChildrenFull" xml:space="preserve"><value>لا يمكن أن يزيد عدد النقاط في العنصر على {0}.</value></data>
+  <data name="Site_UnknownKey" xml:space="preserve"><value>لا يوجد في الموقع حقل باسم {0}.</value></data>
+  <data name="Site_CoordinatesPair" xml:space="preserve"><value>أدخل خط العرض وخط الطول معاً، أو اتركهما فارغين.</value></data>
+  <data name="Site_ImageType" xml:space="preserve"><value>ارفع صورة بصيغة PNG أو JPEG أو WebP.</value></data>
+  <data name="Site_ImageTooLarge" xml:space="preserve"><value>يجب ألا يزيد حجم الصورة على {0} ميغابايت.</value></data>
+  <data name="Site_ImageDimensions" xml:space="preserve"><value>يجب ألا يزيد عرض الصورة وارتفاعها على {0} بكسل.</value></data>
+  <data name="Site_ImageRotated" xml:space="preserve"><value>هذه الصورة محفوظة مدوّرة. افتحها واحفظها بالاتجاه الصحيح، ثم ارفعها مجدداً.</value></data>
+  <data name="Site_ImageUnreadable" xml:space="preserve"><value>تعذّرت قراءة الصورة. احفظها مجدداً بصيغة PNG أو JPEG أو WebP.</value></data>
+  <data name="Site_GovernorateInUse" xml:space="preserve"><value>لا تزال في هذه المحافظة مواقع. انقلها أو أرشفها أولاً.</value></data>
 </root>

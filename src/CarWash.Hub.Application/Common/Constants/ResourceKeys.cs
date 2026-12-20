@@ -294,4 +294,134 @@ public static class ResourceKeys
         /// <summary>This refill is already voided.</summary>
         public const string RefillAlreadyVoided = "Admin_RefillAlreadyVoided";
     }
+
+    /// <summary>The public site, its CMS and its contact form.</summary>
+    public static class Site
+    {
+        /// <summary>Field: phone number.</summary>
+        public const string FieldPhone = "Site_FieldPhone";
+
+        /// <summary>Field: topic.</summary>
+        public const string FieldTopic = "Site_FieldTopic";
+
+        /// <summary>Field: message.</summary>
+        public const string FieldMessage = "Site_FieldMessage";
+
+        /// <summary>Field: title.</summary>
+        public const string FieldTitle = "Site_FieldTitle";
+
+        /// <summary>Field: Arabic title.</summary>
+        public const string FieldTitleAr = "Site_FieldTitleAr";
+
+        /// <summary>Field: area (English).</summary>
+        public const string FieldArea = "Site_FieldArea";
+
+        /// <summary>Field: area (Arabic).</summary>
+        public const string FieldAreaAr = "Site_FieldAreaAr";
+
+        /// <summary>Field: position on the map.</summary>
+        public const string FieldMapPosition = "Site_FieldMapPosition";
+
+        /// <summary>Field: latitude.</summary>
+        public const string FieldLatitude = "Site_FieldLatitude";
+
+        /// <summary>Field: longitude.</summary>
+        public const string FieldLongitude = "Site_FieldLongitude";
+
+        /// <summary>Field: directions link.</summary>
+        public const string FieldMapUrl = "Site_FieldMapUrl";
+
+        /// <summary>Field: opening hours.</summary>
+        public const string FieldHours = "Site_FieldHours";
+
+        /// <summary>Field: identifier.</summary>
+        public const string FieldSlug = "Site_FieldSlug";
+
+        /// <summary>Field: Facebook link.</summary>
+        public const string FieldFacebook = "Site_FieldFacebook";
+
+        /// <summary>Field: phone as displayed.</summary>
+        public const string FieldPhoneDisplay = "Site_FieldPhoneDisplay";
+
+        /// <summary>Field: note.</summary>
+        public const string FieldNote = "Site_FieldNote";
+
+        /// <summary>Field: picture.</summary>
+        public const string FieldPicture = "Site_FieldPicture";
+
+        /// <summary>Field: value.</summary>
+        public const string FieldValue = "Site_FieldValue";
+
+        /// <summary>Field: number.</summary>
+        public const string FieldNumber = "Site_FieldNumber";
+
+        /// <summary>Field: page title.</summary>
+        public const string FieldMetaTitle = "Site_FieldMetaTitle";
+
+        /// <summary>Field: page description.</summary>
+        public const string FieldMetaDescription = "Site_FieldMetaDescription";
+
+        /// <summary>Thing: governorate.</summary>
+        public const string FieldGovernorate = "Site_FieldGovernorate";
+
+        /// <summary>Thing: location.</summary>
+        public const string FieldLocation = "Site_FieldLocation";
+
+        /// <summary>Thing: list entry.</summary>
+        public const string FieldListItem = "Site_FieldListItem";
+
+        /// <summary>Thing: published version.</summary>
+        public const string FieldPublication = "Site_FieldPublication";
+
+        /// <summary>Thing: contact request.</summary>
+        public const string FieldContactRequest = "Site_FieldContactRequest";
+
+        /// <summary>Thing: section.</summary>
+        public const string FieldSection = "Site_FieldSection";
+
+        /// <summary>Thing: image slot.</summary>
+        public const string FieldImageSlot = "Site_FieldImageSlot";
+
+        /// <summary>{0} is not a valid phone number.</summary>
+        public const string InvalidPhone = "Site_InvalidPhone";
+
+        /// <summary>{0} must be a full link starting with https://.</summary>
+        public const string InvalidUrl = "Site_InvalidUrl";
+
+        /// <summary>{0} may contain only lower-case Latin letters, digits and '-'.</summary>
+        public const string InvalidSlug = "Site_InvalidSlug";
+
+        /// <summary>This list can have at most {0} entries.</summary>
+        public const string ListFull = "Site_ListFull";
+
+        /// <summary>This list needs at least {0} visible entries.</summary>
+        public const string ListMinimum = "Site_ListMinimum";
+
+        /// <summary>An entry can have at most {0} points.</summary>
+        public const string ChildrenFull = "Site_ChildrenFull";
+
+        /// <summary>The site has no field called {0}.</summary>
+        public const string UnknownKey = "Site_UnknownKey";
+
+        /// <summary>Enter both the latitude and the longitude, or neither.</summary>
+        public const string CoordinatesPair = "Site_CoordinatesPair";
+
+        /// <summary>Upload a PNG, JPEG or WebP picture.</summary>
+        public const string ImageType = "Site_ImageType";
+
+        /// <summary>The picture must be at most {0} MB.</summary>
+        public const string ImageTooLarge = "Site_ImageTooLarge";
+
+        /// <summary>The picture must be at most {0} pixels wide and tall.</summary>
+        public const string ImageDimensions = "Site_ImageDimensions";
+
+        /// <summary>This photo is stored rotated: save it upright and upload it again.</summary>
+        public const string ImageRotated = "Site_ImageRotated";
+
+        /// <summary>The picture could not be read.</summary>
+        public const string ImageUnreadable = "Site_ImageUnreadable";
+
+        /// <summary>This governorate still has locations.</summary>
+        public const string GovernorateInUse = "Site_GovernorateInUse";
+    }
 }

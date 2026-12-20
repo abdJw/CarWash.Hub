@@ -1,0 +1,73 @@
+@model SiteRenderModel
+@{
+    var pv = Model.Page;
+    var machine = pv.Image("machine");
+    var emblem = pv.Image("emblem");
+}
+<section id="washme" style="margin-top: 140px; background: #F5B81C; color: #071628">
+<div style="max-width: 1280px; margin: 0 auto; padding: 104px 32px; display: flex; flex-wrap: wrap; gap: 40px">
+<div style="flex: 0 1 220px; display: flex; flex-direction: column; gap: 6px">
+<span class="hd" style="font-size: 96px; font-weight: 900; line-height: 1; color: #071628">@pv.SectionNumber("washme")</span>
+<span style="font-size: 15px; font-weight: 600; color: #3A3015">@Model.T("washme.kicker")</span>
+</div>
+<div style="flex: 1 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 48px">
+<div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: center">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<span style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700"><span style="width: 10px; height: 10px; border-radius: 50%; background: #071628"></span>@Model.T("common.liveNow")</span>
+<h2 class="hd" style="margin: 0; font-size: clamp(40px, 5vw, 72px); line-height: 1.35; font-weight: 900">@Model.T("washme.title") <span dir="ltr" style="color: #5C470F">@Model.T("washme.titleLatin")</span></h2>
+<p style="margin: 0; font-size: 19px; color: #2A2410; max-width: 680px; white-space: pre-line">@Model.T("washme.desc")</p>
+</div>
+@if (machine is not null){<img src="@machine.Url" alt="@machine.Alt" loading="lazy" decoding="async" style="flex: 1 1 300px; min-width: 0; width: 300px; aspect-ratio: 1200 / 1119; object-fit: cover; display: block; border-radius: 4px; box-shadow: 14px 14px 0 #071628">}
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 48px">
+<div style="flex: 3 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 40px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 28px">
+@foreach (var feature in pv.List("washme.features"))
+{
+<div style="display: flex; align-items: flex-start; gap: 12px; font-weight: 600; font-size: 16px; line-height: 1.5"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#071628" stroke-width="2.4" aria-hidden="true" style="flex-shrink: 0"><path d="M4 12.5l5 5L20 6.5"></path></svg>@feature.Title</div>
+}
+</div>
+<div style="display: flex; flex-direction: column; gap: 18px">
+<h3 class="hd" style="margin: 0; font-size: 22px; font-weight: 800">@Model.T("washme.stepsTitle")</h3>
+<div style="position: relative">
+<span class="grow" style="position: absolute; top: 23px; inset-inline: 12.5%; height: 2px; background: #071628; transform-origin: @pv.Origin"></span>
+<div style="position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+@foreach (var step in pv.Steps)
+{
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 0 8px">
+<span class="hd" style="width: 46px; height: 46px; border-radius: 50%; background: #071628; color: #F5B81C; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center">@step.Number</span>
+<span class="hd" style="font-weight: 800; font-size: 16px; line-height: 1.35">@step.Label</span>
+<span style="font-size: 14px; line-height: 1.45; color: #3A3015">@step.Description</span>
+</div>
+}
+</div>
+</div>
+</div>
+</div>
+<div style="flex: 2 1 300px; min-width: 0; background: #071628; color: #F2F6F9; border-radius: 4px; padding: 32px; display: flex; flex-direction: column; gap: 6px; align-self: flex-start">
+<div style="display: flex; align-items: center; gap: 16px; margin-bottom: 4px">@if (emblem is not null){<img class="flip" src="@emblem.Url" alt="" width="@emblem.Width" height="@emblem.Height" loading="lazy" decoding="async" style="width: 54px; height: auto; flex-shrink: 0">}<h3 class="hd" style="margin: 0; font-size: 22px; font-weight: 800">@Model.T("washme.pricesTitle")</h3></div>
+<p style="margin: 0 0 12px; font-size: 14px; color: #B9CBD8">@Model.T("washme.pricesSub")</p>
+@foreach (var price in pv.List("washme.prices"))
+{
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid #1B3B57">
+<span style="display: flex; flex-direction: column; line-height: 1.35"><span style="font-weight: 600; font-size: 16px">@price.Title</span><span dir="ltr" style="font-size: 13px; color: #8FA7B9; text-align: start">@price.Subtitle</span></span>
+<span style="display: flex; align-items: baseline; gap: 6px; white-space: nowrap"><span class="hd" style="font-size: 34px; font-weight: 900; color: #F5B81C">@price.Value</span><span style="font-size: 13px; color: #B9CBD8">@Model.T("washme.currency")</span></span>
+</div>
+}
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: center; border-top: 2px solid #071628; padding-top: 36px">
+<span class="hd" style="font-size: clamp(52px, 6vw, 84px); font-weight: 900; line-height: 1">@Model.T("washme.soonBig")</span>
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 32px">
+@foreach (var upcoming in pv.Upcoming)
+{
+<span style="display: flex; align-items: center; gap: 10px"><span class="spin" style="width: 22px; height: 22px; border-radius: 50%; border: 2px dashed #071628; box-sizing: border-box"></span><span class="hd" style="font-size: 20px; font-weight: 800">@upcoming.Title</span><span style="font-size: 14px; font-weight: 700; color: #3A3015">@upcoming.Badge</span></span>
+}
+</div>
+<p style="margin: 0; font-size: 16px; color: #2A2410; white-space: pre-line">@Model.T("washme.upcomingDesc")</p>
+</div>
+</div>
+</div>
+</div>
+</section>

@@ -1,0 +1,80 @@
+@* A governorate of the public site: its names, its identifier, and where its name sits on the map. *@
+@inherits AdminDialogBase
+
+<MudDialog>
+    <DialogContent>
+        @if (Message is not null)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@Message</MudAlert>
+        }
+        <div class="cw-form">
+            <div class="cw-site-pair">
+                <div dir="rtl"><MudTextField @bind-Value="_nameAr" Label="@L[DashboardText.SiteFieldNameAr]" Variant="Variant.Outlined" MaxLength="100"
+                                             Error="@HasError(nameof(SaveSiteGovernorateRequest.NameAr))" ErrorText="@ErrorOf(nameof(SaveSiteGovernorateRequest.NameAr))" /></div>
+                <div dir="ltr"><MudTextField @bind-Value="_name" Label="@L[DashboardText.SiteFieldNameEn]" Variant="Variant.Outlined" MaxLength="100"
+                                             Error="@HasError(nameof(SaveSiteGovernorateRequest.Name))" ErrorText="@ErrorOf(nameof(SaveSiteGovernorateRequest.Name))" /></div>
+            </div>
+            <MudTextField @bind-Value="_slug" Label="@L[DashboardText.SiteFieldSlug]" Variant="Variant.Outlined" MaxLength="32" Class="cw-ltr-input"
+                          Error="@HasError(nameof(SaveSiteGovernorateRequest.Slug))" ErrorText="@ErrorOf(nameof(SaveSiteGovernorateRequest.Slug))" />
+            <SiteMapPicker X="_x" Y="_y" ShowPoint="false" Pins="Pins" Labels="MapLabels" Hint="@L[DashboardText.SiteMapLabelHint]" OnPick="Pick" />
+            <MudSwitch @bind-Value="_visible" Label="@L[DashboardText.SiteListVisible]" Color="Color.Primary" />
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">@L[DashboardText.CommonCancel]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Saving" OnClick="SubmitAsync">@L[DashboardText.CommonSave]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    /// <summary>Gets or sets the governorate to edit; null to add one.</summary>
+    [Parameter]
+    public SiteGovernorateDto? Governorate { get; set; }
+
+    /// <summary>Gets or sets every governorate, for the other names on the map.</summary>
+    [Parameter]
+    public IReadOnlyList<SiteGovernorateDto> All { get; set; } = [];
+
+    /// <summary>Gets or sets the locations, as context on the map.</summary>
+    [Parameter]
+    public IReadOnlyList<(decimal X, decimal Y)> Pins { get; set; } = [];
+
+    private string _slug = string.Empty;
+    private string _name = string.Empty;
+    private string _nameAr = string.Empty;
+    private decimal _x = 50;
+    private decimal _y = 50;
+    private bool _visible = true;
+
+    private static bool IsArabic => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+
+    private IReadOnlyList<(decimal X, decimal Y, string Text, bool IsCurrent)> MapLabels =>
+    [
+        .. All.Where(g => g.Id != Governorate?.Id).Select(g => (g.MapLabelX, g.MapLabelY, IsArabic ? g.NameAr : g.Name, false)),
+        (_x, _y, (IsArabic ? _nameAr : _name) is { Length: > 0 } text ? text : "•", true),
+    ];
+
+    protected override void OnInitialized()
+    {
+        if (Governorate is { } g)
+        {
+            (_slug, _name, _nameAr, _x, _y, _visible) = (g.Slug, g.Name, g.NameAr, g.MapLabelX, g.MapLabelY, g.IsVisible);
+        }
+    }
+
+    private void Pick((decimal X, decimal Y) point) => (_x, _y) = point;
+
+    private Task SubmitAsync() => SaveAsync<ISiteLocationAdminService>((service, token) => service.SaveGovernorateAsync(
+        new SaveSiteGovernorateRequest
+        {
+            Id = Governorate?.Id,
+            Slug = _slug,
+            Name = _name,
+            NameAr = _nameAr,
+            MapLabelX = _x,
+            MapLabelY = _y,
+            IsVisible = _visible,
+            RowVersion = Governorate?.RowVersion,
+        },
+        token));
+}

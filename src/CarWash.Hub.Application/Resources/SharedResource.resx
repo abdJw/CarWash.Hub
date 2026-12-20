@@ -121,4 +121,46 @@
   <data name="Field_Durations" xml:space="preserve"><value>Run times</value></data>
   <data name="Validation_MachinesRequired" xml:space="preserve"><value>Choose at least one machine.</value></data>
   <data name="Validation_MachinesTooMany" xml:space="preserve"><value>Choose at most {0} machines at a time.</value></data>
+  <data name="Site_FieldPhone" xml:space="preserve"><value>Phone number</value></data>
+  <data name="Site_FieldTopic" xml:space="preserve"><value>Topic</value></data>
+  <data name="Site_FieldMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="Site_FieldTitle" xml:space="preserve"><value>Title</value></data>
+  <data name="Site_FieldTitleAr" xml:space="preserve"><value>Title (Arabic)</value></data>
+  <data name="Site_FieldArea" xml:space="preserve"><value>Area</value></data>
+  <data name="Site_FieldAreaAr" xml:space="preserve"><value>Area (Arabic)</value></data>
+  <data name="Site_FieldMapPosition" xml:space="preserve"><value>Position on the map</value></data>
+  <data name="Site_FieldLatitude" xml:space="preserve"><value>Latitude</value></data>
+  <data name="Site_FieldLongitude" xml:space="preserve"><value>Longitude</value></data>
+  <data name="Site_FieldMapUrl" xml:space="preserve"><value>Directions link</value></data>
+  <data name="Site_FieldHours" xml:space="preserve"><value>Opening hours</value></data>
+  <data name="Site_FieldSlug" xml:space="preserve"><value>Identifier</value></data>
+  <data name="Site_FieldFacebook" xml:space="preserve"><value>Facebook link</value></data>
+  <data name="Site_FieldPhoneDisplay" xml:space="preserve"><value>Phone as shown</value></data>
+  <data name="Site_FieldNote" xml:space="preserve"><value>Note</value></data>
+  <data name="Site_FieldPicture" xml:space="preserve"><value>Picture</value></data>
+  <data name="Site_FieldValue" xml:space="preserve"><value>Value</value></data>
+  <data name="Site_FieldNumber" xml:space="preserve"><value>Number</value></data>
+  <data name="Site_FieldMetaTitle" xml:space="preserve"><value>Page title</value></data>
+  <data name="Site_FieldMetaDescription" xml:space="preserve"><value>Page description</value></data>
+  <data name="Site_FieldGovernorate" xml:space="preserve"><value>Governorate</value></data>
+  <data name="Site_FieldLocation" xml:space="preserve"><value>Location</value></data>
+  <data name="Site_FieldListItem" xml:space="preserve"><value>List entry</value></data>
+  <data name="Site_FieldPublication" xml:space="preserve"><value>Published version</value></data>
+  <data name="Site_FieldContactRequest" xml:space="preserve"><value>Contact request</value></data>
+  <data name="Site_FieldSection" xml:space="preserve"><value>Section</value></data>
+  <data name="Site_FieldImageSlot" xml:space="preserve"><value>Image slot</value></data>
+  <data name="Site_InvalidPhone" xml:space="preserve"><value>{0} is not a valid phone number.</value></data>
+  <data name="Site_InvalidUrl" xml:space="preserve"><value>{0} must be a full link starting with https://.</value></data>
+  <data name="Site_InvalidSlug" xml:space="preserve"><value>{0} may contain only lower-case Latin letters, digits and '-'.</value></data>
+  <data name="Site_ListFull" xml:space="preserve"><value>This list can have at most {0} entries.</value></data>
+  <data name="Site_ListMinimum" xml:space="preserve"><value>This list needs at least {0} visible entries.</value></data>
+  <data name="Site_ChildrenFull" xml:space="preserve"><value>An entry can have at most {0} points.</value></data>
+  <data name="Site_UnknownKey" xml:space="preserve"><value>The site has no field called {0}.</value></data>
+  <data name="Site_CoordinatesPair" xml:space="preserve"><value>Enter both the latitude and the longitude, or neither.</value></data>
+  <data name="Site_ImageType" xml:space="preserve"><value>Upload a PNG, JPEG or WebP picture.</value></data>
+  <data name="Site_ImageTooLarge" xml:space="preserve"><value>The picture must be at most {0} MB.</value></data>
+  <data name="Site_ImageDimensions" xml:space="preserve"><value>The picture must be at most {0} pixels wide and tall.</value></data>
+  <data name="Site_ImageRotated" xml:space="preserve"><value>This photo is stored rotated. Open it, save it upright, then upload it again.</value></data>
+  <data name="Site_ImageUnreadable" xml:space="preserve"><value>The picture could not be read. Save it again as PNG, JPEG or WebP.</value></data>
+  <data name="Site_GovernorateInUse" xml:space="preserve"><value>This governorate still has locations. Move or archive them first.</value></data>
 </root>

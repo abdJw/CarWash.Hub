@@ -6,6 +6,7 @@ using CarWash.Hub.Web.Auth;
 using CarWash.Hub.Web.Circuits;
 using CarWash.Hub.Web.Formatting;
 using CarWash.Hub.Web.Realtime;
+using CarWash.Hub.Web.Site;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -61,6 +62,12 @@ public static class DashboardServiceCollectionExtensions
         });
 
         AddSignIn(services, configuration);
+
+        // The public site's address, for the CMS's preview links.
+        services.AddOptions<SiteLinkOptions>()
+            .Bind(configuration.GetSection(SiteLinkOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         services.AddSingleton<DashboardEventBus>();
         services.Replace(ServiceDescriptor.Singleton<IDashboardEventPublisher>(provider => provider.GetRequiredService<DashboardEventBus>()));

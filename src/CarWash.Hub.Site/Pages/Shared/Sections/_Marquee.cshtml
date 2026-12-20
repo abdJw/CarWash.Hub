@@ -1,0 +1,9 @@
+@model SiteRenderModel
+<div aria-hidden="true" dir="ltr" style="margin-top: 64px; background: #F5B81C; color: #071628; overflow: hidden; padding: 18px 0; transform: rotate(-1.2deg); width: 104%; margin-inline-start: -2%">
+<div class="marq" style="display: flex; width: max-content">
+@foreach (var phrase in Model.Page.Marquee)
+{
+<span class="hd" style="display: flex; align-items: center; gap: 28px; padding-inline-end: 28px; font-size: 30px; font-weight: 900; white-space: nowrap">@phrase<svg width="22" height="22" viewBox="0 0 24 24" fill="#071628"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"></path></svg></span>
+}
+</div>
+</div>

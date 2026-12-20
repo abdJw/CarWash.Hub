@@ -1,6 +1,7 @@
 using CarWash.Hub.Web.Auth;
 using CarWash.Hub.Web.Components;
 using CarWash.Hub.Web.Reports;
+using CarWash.Hub.Web.Site;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -85,6 +86,7 @@ public static class DashboardEndpointExtensions
 
         endpoints.MapAccountEndpoints();
         endpoints.MapFinanceExport();
+        endpoints.MapSiteMedia();
 
         return endpoints;
     }

@@ -1,3 +1,4 @@
+using CarWash.Hub.Application.Common.Options;
 using CarWash.Hub.Application.Features.Alerts;
 using CarWash.Hub.Application.Features.Auth;
 using CarWash.Hub.Application.Features.Catalog;
@@ -10,6 +11,7 @@ using CarWash.Hub.Application.Features.Machines;
 using CarWash.Hub.Application.Features.Pricing;
 using CarWash.Hub.Application.Features.Processing;
 using CarWash.Hub.Application.Features.Refills;
+using CarWash.Hub.Application.Features.Site;
 using CarWash.Hub.Application.Features.Stations;
 using CarWash.Hub.Application.Features.Usage;
 using CarWash.Hub.Application.Features.Users;
@@ -57,6 +59,15 @@ public static class DependencyInjection
         services.AddScoped<IMachineAdminService, MachineAdminService>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
+
+        // The public site: its CMS (Super Admins), what the site reads, and the contact form. The
+        // contact caps are bound by the site host; elsewhere they keep their defaults.
+        services.AddScoped<ISiteContentAdminService, SiteContentAdminService>();
+        services.AddScoped<ISiteLocationAdminService, SiteLocationAdminService>();
+        services.AddScoped<ISitePublishingService, SitePublishingService>();
+        services.AddScoped<ISitePublicContentService, SitePublicContentService>();
+        services.AddScoped<IContactRequestService, ContactRequestService>();
+        services.AddOptions<SiteContactOptions>();
 
         // Message processing. The parser is pure and stateless; the processor is scoped because
         // the worker runs each batch in a scope of its own, with its own unit of work.

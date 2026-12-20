@@ -1,0 +1,18 @@
+@model SiteRenderModel
+@{
+    var pv = Model.Page;
+    var logo = pv.Image("logo");
+}
+<header style="position: sticky; top: 0; z-index: 20; background: rgba(7,22,40,0.9); backdrop-filter: blur(12px); border-bottom: 1px solid #12304A">
+<nav style="max-width: 1280px; margin: 0 auto; padding: 12px 32px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap">
+<a href="#top" aria-label="Cloud Route Tech" style="display: block; line-height: 0">@if (logo is not null){<img src="@logo.Url" alt="Cloud Route Tech" width="@logo.Width" height="@logo.Height" style="width: 118px; height: auto; display: block">}</a>
+<div style="display: flex; gap: 24px; flex-wrap: wrap; margin-inline-start: auto; font-size: 15px; font-weight: 500">
+@if (pv.Shows("about")){<a class="ul" href="#about" style="color: #D3E0EA; text-decoration: none">@Model.T("header.navAbout")</a>}
+@if (pv.Shows("washme")){<a class="ul" href="#washme" style="color: #D3E0EA; text-decoration: none">@Model.T("header.navWashMe")</a>}
+@if (pv.Shows("stations")){<a class="ul" href="#stations" style="color: #D3E0EA; text-decoration: none">@Model.T("header.navStations")</a>}
+@if (pv.Shows("partners")){<a class="ul" href="#partners" style="color: #D3E0EA; text-decoration: none">@Model.T("header.navPartners")</a>}
+@if (pv.Shows("contact")){<a class="ul" href="#contact" style="color: #D3E0EA; text-decoration: none">@Model.T("header.navContact")</a>}
+</div>
+<form method="get" action="@Model.OtherLanguageHref" style="display: contents"><button class="btn" type="submit" data-lang-switch="@Model.OtherLanguageHref" aria-label="@Model.T("header.switchLabel")" style="min-height: 44px; min-width: 88px; padding: 0 16px; border-radius: 4px; border: 1.5px solid #F2F6F9; background: transparent; color: #F2F6F9; font: 600 15px 'Alexandria', 'IBM Plex Sans Arabic', sans-serif; cursor: pointer">@Model.T("header.switch")</button></form>
+</nav>
+</header>

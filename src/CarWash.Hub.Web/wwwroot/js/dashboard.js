@@ -68,6 +68,25 @@
                 write(playedKey, String(alertId));
                 if (!audio || audio.state !== "running") { return false; }
                 try { chime(); return true; } catch { return false; }
+            },
+            // The same, for contact requests from the public site: their ids are their own.
+            playContact: function (requestId) {
+                if (read(soundKey) === "off") { return false; }
+                const key = playedKey + ".contact";
+                const last = Number(read(key) || 0);
+                if (requestId <= last) { return false; }
+                write(key, String(requestId));
+                if (!audio || audio.state !== "running") { return false; }
+                try { chime(); return true; } catch { return false; }
+            }
+        },
+        // The site CMS's map: where a click landed, in percent of the map's width and height.
+        site: {
+            mapPoint: function (element, clientX, clientY) {
+                const box = element.getBoundingClientRect();
+                const x = Math.min(100, Math.max(0, (clientX - box.left) / box.width * 100));
+                const y = Math.min(100, Math.max(0, (clientY - box.top) / box.height * 100));
+                return [Math.round(x * 100) / 100, Math.round(y * 100) / 100];
             }
         },
         theme: {

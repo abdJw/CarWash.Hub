@@ -25,11 +25,13 @@ namespace CarWash.Hub.Persistence.Seeding;
 /// <param name="context">The database context.</param>
 /// <param name="options">Startup configuration.</param>
 /// <param name="passwordHasher">Hashes the first Super Admin's password.</param>
+/// <param name="siteSeeder">Seeds the public site's content and first publication.</param>
 /// <param name="logger">Logger.</param>
 public sealed class DbInitializer(
     ApplicationDbContext context,
     IOptions<SeedOptions> options,
     IPasswordHasher passwordHasher,
+    SiteContentSeeder siteSeeder,
     ILogger<DbInitializer> logger) : IDbInitializer
 {
     // The services the machines are known to send today. Refill tracking is on for the first three:
@@ -80,6 +82,10 @@ public sealed class DbInitializer(
 
             await SeedServicesAsync(cancellationToken).ConfigureAwait(false);
             await SeedAdminAsync(cancellationToken).ConfigureAwait(false);
+
+            // After the steps above, with the tracker cleared: it saves step by step on its own.
+            context.ChangeTracker.Clear();
+            await siteSeeder.SeedAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {

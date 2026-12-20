@@ -36,6 +36,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The design template's six pictures, seeded into site.media on first start. -->
+    <EmbeddedResource Include="Seeding\SiteSeed\*.jpg;Seeding\SiteSeed\*.webp" LogicalName="SiteSeed.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Design-time only: required by `dotnet ef migrations`, never shipped. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>

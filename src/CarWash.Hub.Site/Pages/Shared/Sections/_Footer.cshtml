@@ -1,0 +1,75 @@
+@model SiteRenderModel
+@{
+    var pv = Model.Page;
+    var logo = pv.Image("logo");
+}
+<footer style="position: relative; background: #04101E; border-top: 1px solid #12304A">
+<svg width="100%" height="24" viewBox="0 0 1000 24" preserveAspectRatio="none" fill="none" aria-hidden="true" style="position: absolute; top: -12px; left: 0; transform: @pv.Flip">
+<path d="M0 12H1000" stroke="#12304A" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+<path class="light" pathLength="100" d="M0 12H1000" stroke="#F5B81C" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>
+<div style="max-width: 1280px; margin: 0 auto; padding: 88px 32px 56px; display: flex; flex-wrap: wrap; gap: 56px 48px">
+<div style="flex: 2 1 340px; min-width: 0; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+<div style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<a href="#top" aria-label="Cloud Route Tech" style="align-self: flex-start; display: block; line-height: 0">@if (logo is not null){<img src="@logo.Url" alt="Cloud Route Tech" width="@logo.Width" height="@logo.Height" loading="lazy" decoding="async" style="width: 190px; height: auto; display: block">}</a>
+<p class="hd" style="margin: 0; font-size: 20px; font-weight: 800; color: #F2F6F9; line-height: 1.4">@Model.T("footer.name")</p>
+<p style="margin: 0; font-size: 15px; color: #8FA7B9; max-width: 340px; white-space: pre-line">@Model.T("footer.desc")</p>
+</div>
+<div role="img" aria-label="@Model.T("footer.sealLabel")" style="position: relative; width: 200px; height: 186px; flex-shrink: 0">
+<svg width="200" height="186" viewBox="0 0 200 186" fill="none" aria-hidden="true" style="position: absolute; inset: 0; overflow: visible">
+<defs>
+<linearGradient id="crtGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD866"></stop><stop offset=".5" stop-color="#F5B81C"></stop><stop offset="1" stop-color="#B9800A"></stop></linearGradient>
+<clipPath id="crtSealClip"><circle cx="100" cy="88" r="86"></circle></clipPath>
+<clipPath id="crtTailL"><polygon points="34,128 8,128 16,146.0 8,164 34,164"></polygon></clipPath>
+<clipPath id="crtTailR"><polygon points="166,128 192,128 184,146.0 192,164 166,164"></polygon></clipPath>
+<clipPath id="crtBanner"><rect x="28" y="118" width="144" height="36" rx="1"></rect></clipPath>
+<path id="crtArcTop" d="M42,88 A58,58 0 0 1 158,88"></path>
+</defs>
+<g class="spin" style="transform-origin: 100px 88px; animation-duration: 40s"><polygon points="100.0,2.0 106.8,10.3 114.9,3.3 120.2,12.7 129.4,7.2 133.0,17.3 143.0,13.5 144.7,24.1 155.3,22.1 155.2,32.8 165.9,32.7 163.9,43.3 174.5,45.0 170.7,55.0 180.8,58.6 175.3,67.8 184.7,73.1 177.7,81.2 186.0,88.0 177.7,94.8 184.7,102.9 175.3,108.2 180.8,117.4 170.7,121.0 174.5,131.0 163.9,132.7 165.9,143.3 155.2,143.2 155.3,153.9 144.7,151.9 143.0,162.5 133.0,158.7 129.4,168.8 120.2,163.3 114.9,172.7 106.8,165.7 100.0,174.0 93.2,165.7 85.1,172.7 79.8,163.3 70.6,168.8 67.0,158.7 57.0,162.5 55.3,151.9 44.7,153.9 44.8,143.2 34.1,143.3 36.1,132.7 25.5,131.0 29.3,121.0 19.2,117.4 24.7,108.2 15.3,102.9 22.3,94.8 14.0,88.0 22.3,81.2 15.3,73.1 24.7,67.8 19.2,58.6 29.3,55.0 25.5,45.0 36.1,43.3 34.1,32.7 44.8,32.8 44.7,22.1 55.3,24.1 57.0,13.5 67.0,17.3 70.6,7.2 79.8,12.7 85.1,3.3 93.2,10.3" fill="url(#crtGold)"></polygon></g>
+<circle cx="100" cy="88" r="72" fill="#071628"></circle>
+<circle cx="100" cy="88" r="68" stroke="#F5B81C" stroke-width="1.2"></circle>
+<text fill="#F5B81C" font-family="Alexandria, sans-serif" font-size="12.5" font-weight="800" letter-spacing="2.2" text-anchor="middle"><textPath href="#crtArcTop" startOffset="50%">MADE IN JORDAN</textPath></text>
+<text x="100" y="84" fill="#F2F6F9" font-family="Alexandria, sans-serif" font-size="24" font-weight="900" text-anchor="middle">100%</text>
+<text x="100" y="105" fill="#F5B81C" font-family="IBM Plex Sans Arabic, Alexandria, sans-serif" font-size="13" font-weight="700" text-anchor="middle">صناعة أردنية</text>
+<g clip-path="url(#crtSealClip)"><rect class="shine" x="-70" y="-20" width="34" height="210" fill="#FFFFFF" opacity="0.18" transform="rotate(20 100 88)"></rect></g>
+<g clip-path="url(#crtTailL)"><rect x="8" y="128" width="26" height="12.00" fill="#000000"></rect><rect x="8" y="140.00" width="26" height="12.00" fill="#E4E9EE"></rect><rect x="8" y="152.00" width="26" height="12.10" fill="#005C2E"></rect></g>
+<g clip-path="url(#crtTailR)"><rect x="166" y="128" width="26" height="12.00" fill="#000000"></rect><rect x="166" y="140.00" width="26" height="12.00" fill="#E4E9EE"></rect><rect x="166" y="152.00" width="26" height="12.10" fill="#005C2E"></rect></g>
+<polygon points="28,154 34,154 34,164" fill="#2A2A2A"></polygon>
+<polygon points="172,154 166,154 166,164" fill="#003D1F"></polygon>
+<g clip-path="url(#crtBanner)"><rect x="28" y="118" width="144" height="12.00" fill="#000000"></rect><rect x="28" y="130.00" width="144" height="12.00" fill="#FFFFFF"></rect><rect x="28" y="142.00" width="144" height="12.10" fill="#007A3D"></rect><polygon points="28,118 28,154 88.5,136.0" fill="#CE1126"></polygon><polygon points="43.1,129.9 44.3,133.6 47.9,132.2 45.8,135.4 49.1,137.4 45.2,137.7 45.8,141.5 43.1,138.7 40.5,141.5 41.0,137.7 37.2,137.4 40.5,135.4 38.3,132.2 41.9,133.6" fill="#FFFFFF"></polygon></g>
+<rect x="28" y="118" width="144" height="36" stroke="#F5B81C" stroke-width="1.2" fill="none"></rect>
+</svg>
+</div>
+</div>
+<nav aria-label="@Model.T("footer.linksTitle")" style="flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 13px; font-weight: 700; color: #5F7A8F; letter-spacing: 0.04em">@Model.T("footer.linksTitle")</span>
+@if (pv.Shows("about")){<a class="ul" href="#about" style="align-self: flex-start; color: #D3E0EA; text-decoration: none">@Model.T("header.navAbout")</a>}
+@if (pv.Shows("washme")){<a class="ul" href="#washme" style="align-self: flex-start; color: #D3E0EA; text-decoration: none">@Model.T("header.navWashMe")</a>}
+@if (pv.Shows("system")){<a class="ul" href="#system" style="align-self: flex-start; color: #D3E0EA; text-decoration: none">@Model.T("system.kicker")</a>}
+@if (pv.Shows("stations")){<a class="ul" href="#stations" style="align-self: flex-start; color: #D3E0EA; text-decoration: none">@Model.T("header.navStations")</a>}
+@if (pv.Shows("partners")){<a class="ul" href="#partners" style="align-self: flex-start; color: #D3E0EA; text-decoration: none">@Model.T("header.navPartners")</a>}
+</nav>
+<div style="flex: 1 1 170px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 13px; font-weight: 700; color: #5F7A8F; letter-spacing: 0.04em">@Model.T("footer.networkTitle")</span>
+@foreach (var city in pv.Governorates)
+{
+<a class="arw" href="#stations" data-filter-link="@city.Slug" style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #12304A; color: #F2F6F9; text-decoration: none"><span class="hd" style="font-size: 18px; font-weight: 800">@city.Name</span><span style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #8FA7B9">@city.CountLabel<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2EA8E6" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+}
+<span style="font-size: 13px; color: #8FA7B9">@Model.T("footer.more")</span>
+</div>
+<div style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 13px; font-weight: 700; color: #5F7A8F; letter-spacing: 0.04em">@Model.T("footer.contactTitle")</span>
+<a class="hd ul" href="tel:@(pv.Settings.PhoneE164)" dir="ltr" style="align-self: flex-start; font-size: 26px; font-weight: 900; color: #F5B81C; text-decoration: none">@pv.Settings.PhoneDisplay</a>
+<a class="ul" href="@pv.Settings.FacebookUrl" rel="noopener" style="align-self: flex-start; color: #D3E0EA; text-decoration: none">@Model.T("contact.facebookLabel")</a>
+<a class="ul" href="mailto:@(pv.Settings.Email)" style="align-self: flex-start; color: #D3E0EA; text-decoration: none">@Model.T("contact.emailLabel")</a>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #6EE7A8; font-weight: 600"><span class="blink" style="width: 8px; height: 8px; border-radius: 50%; background: #34D399"></span>@Model.T("footer.available")</span>
+</div>
+</div>
+<div style="border-top: 1px solid #12304A">
+<div style="max-width: 1280px; margin: 0 auto; padding: 20px 32px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; color: #8FA7B9; font-size: 13px">
+<span>@Model.T("footer.rights")</span>
+<span>@Model.T("footer.madeIn")</span>
+<a class="btn" href="#top" style="min-height: 44px; padding: 0 16px; border-radius: 4px; border: 1px solid #2B4A66; color: #F2F6F9; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>@Model.T("footer.top")</a>
+</div>
+</div>
+</footer>

@@ -537,4 +537,155 @@
   <data name="Move_Assign" xml:space="preserve"><value>تخصيص</value></data>
   <data name="Move_CountNew" xml:space="preserve"><value>الأجهزة المراد تخصيصها: {0}</value></data>
   <data name="Move_NoStations" xml:space="preserve"><value>لا توجد محطة فعّالة أخرى. أضف محطة من صفحة المحطات أولاً.</value></data>
+  <data name="Nav_Site" xml:space="preserve"><value>الموقع العام</value></data>
+  <data name="Nav_SiteOverview" xml:space="preserve"><value>النظرة العامة والنشر</value></data>
+  <data name="Nav_SiteContent" xml:space="preserve"><value>المحتوى</value></data>
+  <data name="Nav_SiteLocations" xml:space="preserve"><value>المواقع</value></data>
+  <data name="Nav_SiteImages" xml:space="preserve"><value>الصور</value></data>
+  <data name="Nav_SiteSettings" xml:space="preserve"><value>التواصل ومحركات البحث</value></data>
+  <data name="Nav_ContactRequests" xml:space="preserve"><value>طلبات التواصل</value></data>
+  <data name="Admin_SiteHint" xml:space="preserve"><value>الموقع العام: المحتوى والمواقع والنشر</value></data>
+  <data name="Admin_ContactHint" xml:space="preserve"><value>الرسائل المرسلة عبر الموقع</value></data>
+  <data name="Site_OverviewTitle" xml:space="preserve"><value>الموقع العام</value></data>
+  <data name="Site_LiveVersion" xml:space="preserve"><value>المنشور الآن: النسخة {0}</value></data>
+  <data name="Site_NothingPublished" xml:space="preserve"><value>لم يُنشر شيء بعد.</value></data>
+  <data name="Site_PublishedBy" xml:space="preserve"><value>نُشرت {0} بواسطة {1}</value></data>
+  <data name="Site_PublishedAt" xml:space="preserve"><value>نُشرت {0}</value></data>
+  <data name="Site_DraftChanged" xml:space="preserve"><value>في المسودة تعديلات لم تُنشر بعد.</value></data>
+  <data name="Site_DraftSame" xml:space="preserve"><value>المسودة مطابقة للموقع المنشور.</value></data>
+  <data name="Site_Preview" xml:space="preserve"><value>معاينة المسودة</value></data>
+  <data name="Site_PreviewOpen" xml:space="preserve"><value>افتح المعاينة</value></data>
+  <data name="Site_PreviewHint" xml:space="preserve"><value>يعرض الرابط المسودة لا الموقع المنشور، ويعمل لمدة 30 دقيقة.</value></data>
+  <data name="Site_PreviewNoBase" xml:space="preserve"><value>اضبط Site:PublicBaseUrl في الإعدادات لفتح المعاينة.</value></data>
+  <data name="Site_Publish" xml:space="preserve"><value>نشر</value></data>
+  <data name="Site_PublishTitle" xml:space="preserve"><value>نشر المسودة</value></data>
+  <data name="Site_PublishNote" xml:space="preserve"><value>ملاحظة (اختيارية)</value></data>
+  <data name="Site_PublishConfirm" xml:space="preserve"><value>سيعرض الموقع العام المسودة خلال دقيقة.</value></data>
+  <data name="Site_Published" xml:space="preserve"><value>نُشرت النسخة {0}.</value></data>
+  <data name="Site_PlaceholdersTitle" xml:space="preserve"><value>ما زال بحاجة إلى تعبئة</value></data>
+  <data name="Site_PlaceholdersHint" xml:space="preserve"><value>هذه القيم ما زالت تبدو كعبارات القالب المؤقتة.</value></data>
+  <data name="Site_PlaceholdersNone" xml:space="preserve"><value>لم تبقَ عبارات مؤقتة.</value></data>
+  <data name="Site_HistoryTitle" xml:space="preserve"><value>النسخ المنشورة</value></data>
+  <data name="Site_Version" xml:space="preserve"><value>النسخة {0}</value></data>
+  <data name="Site_LiveChip" xml:space="preserve"><value>المنشورة</value></data>
+  <data name="Site_RestoredFrom" xml:space="preserve"><value>مستعادة من النسخة {0}</value></data>
+  <data name="Site_Restore" xml:space="preserve"><value>استعادة</value></data>
+  <data name="Site_RestoreTitle" xml:space="preserve"><value>استعادة النسخة {0}؟</value></data>
+  <data name="Site_RestoreText" xml:space="preserve"><value>ستُستبدل المسودة بالنسخة {0}، ثم تُنشر كنسخة جديدة.</value></data>
+  <data name="Site_Restored" xml:space="preserve"><value>عادت النسخة {0} للنشر كنسخة {1}.</value></data>
+  <data name="Site_OpenLive" xml:space="preserve"><value>افتح الموقع المنشور</value></data>
+  <data name="Site_BySystem" xml:space="preserve"><value>قالب التصميم</value></data>
+  <data name="Site_ContentTitle" xml:space="preserve"><value>محتوى الموقع</value></data>
+  <data name="Site_ContentHint" xml:space="preserve"><value>تُحفظ التعديلات في المسودة. انشرها من صفحة النظرة العامة.</value></data>
+  <data name="Site_SectionVisible" xml:space="preserve"><value>إظهار هذا القسم</value></data>
+  <data name="Site_SaveTexts" xml:space="preserve"><value>حفظ النصوص</value></data>
+  <data name="Site_Arabic" xml:space="preserve"><value>العربية</value></data>
+  <data name="Site_English" xml:space="preserve"><value>الإنجليزية</value></data>
+  <data name="Site_TextsTitle" xml:space="preserve"><value>النصوص</value></data>
+  <data name="Site_ListAdd" xml:space="preserve"><value>إضافة</value></data>
+  <data name="Site_ListItemNew" xml:space="preserve"><value>عنصر جديد</value></data>
+  <data name="Site_ListItemEdit" xml:space="preserve"><value>تعديل العنصر</value></data>
+  <data name="Site_ListHidden" xml:space="preserve"><value>مخفي</value></data>
+  <data name="Site_ListFixed" xml:space="preserve"><value>تحتوي هذه القائمة دائماً على {0} عناصر.</value></data>
+  <data name="Site_ListVisible" xml:space="preserve"><value>ظاهر في الموقع</value></data>
+  <data name="Site_DeleteEntryTitle" xml:space="preserve"><value>حذف هذا العنصر؟</value></data>
+  <data name="Site_DeleteEntryText" xml:space="preserve"><value>سيُحذف من المسودة.</value></data>
+  <data name="Site_Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Site_MoveUp" xml:space="preserve"><value>نقل للأعلى</value></data>
+  <data name="Site_MoveDown" xml:space="preserve"><value>نقل للأسفل</value></data>
+  <data name="Site_AddChild" xml:space="preserve"><value>إضافة نقطة</value></data>
+  <data name="Site_StatusLive" xml:space="preserve"><value>متوفر الآن</value></data>
+  <data name="Site_StatusSoon" xml:space="preserve"><value>قريباً</value></data>
+  <data name="Site_StatusOnTheWay" xml:space="preserve"><value>في الطريق</value></data>
+  <data name="Site_OtherLanguageNote" xml:space="preserve"><value>تعرض صفحة اللغة الأخرى الحقل الآخر.</value></data>
+  <data name="Site_LocationsTitle" xml:space="preserve"><value>المواقع على الموقع العام</value></data>
+  <data name="Site_LocationsHint" xml:space="preserve"><value>هذه قائمة الموقع العام وخريطته، منفصلة عن المحطات التي ترسل إليها الأجهزة.</value></data>
+  <data name="Site_LocationAdd" xml:space="preserve"><value>إضافة موقع</value></data>
+  <data name="Site_LocationNew" xml:space="preserve"><value>موقع جديد</value></data>
+  <data name="Site_LocationEdit" xml:space="preserve"><value>تعديل الموقع</value></data>
+  <data name="Site_LocationStatusLive" xml:space="preserve"><value>تعمل</value></data>
+  <data name="Site_LocationStatusNew" xml:space="preserve"><value>جديدة</value></data>
+  <data name="Site_LocationStatusSoon" xml:space="preserve"><value>قريباً</value></data>
+  <data name="Site_LocationHidden" xml:space="preserve"><value>غير ظاهر</value></data>
+  <data name="Site_LocationArchive" xml:space="preserve"><value>أرشفة</value></data>
+  <data name="Site_LocationArchiveTitle" xml:space="preserve"><value>أرشفة هذا الموقع؟</value></data>
+  <data name="Site_LocationArchiveText" xml:space="preserve"><value>سيُزال من المسودة، ويمكن إعادته من الأرشيف.</value></data>
+  <data name="Site_LocationsArchived" xml:space="preserve"><value>الأرشيف</value></data>
+  <data name="Site_LocationRestore" xml:space="preserve"><value>استعادة</value></data>
+  <data name="Site_LocationsArchiveEmpty" xml:space="preserve"><value>لا توجد مواقع مؤرشفة.</value></data>
+  <data name="Site_LocationsEmpty" xml:space="preserve"><value>لا توجد مواقع بعد.</value></data>
+  <data name="Site_MapHint" xml:space="preserve"><value>انقر على الخريطة لوضع الدبوس.</value></data>
+  <data name="Site_FieldGovernorateLabel" xml:space="preserve"><value>المحافظة</value></data>
+  <data name="Site_NoGovernorate" xml:space="preserve"><value>غير محددة بعد</value></data>
+  <data name="Site_FieldStatusLabel" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Site_FieldNameEn" xml:space="preserve"><value>الاسم (بالإنجليزية)</value></data>
+  <data name="Site_FieldNameAr" xml:space="preserve"><value>الاسم (بالعربية)</value></data>
+  <data name="Site_FieldAreaEn" xml:space="preserve"><value>المنطقة أو الشارع (بالإنجليزية)</value></data>
+  <data name="Site_FieldAreaArLabel" xml:space="preserve"><value>المنطقة أو الشارع (بالعربية)</value></data>
+  <data name="Site_FieldHoursEn" xml:space="preserve"><value>ساعات العمل بالإنجليزية (فارغ: النص الافتراضي)</value></data>
+  <data name="Site_FieldHoursAr" xml:space="preserve"><value>ساعات العمل بالعربية (فارغ: النص الافتراضي)</value></data>
+  <data name="Site_FieldLatitudeLabel" xml:space="preserve"><value>خط العرض (اختياري)</value></data>
+  <data name="Site_FieldLongitudeLabel" xml:space="preserve"><value>خط الطول (اختياري)</value></data>
+  <data name="Site_FieldMapUrlLabel" xml:space="preserve"><value>رابط الاتجاهات (اختياري، https://)</value></data>
+  <data name="Site_FieldPublished" xml:space="preserve"><value>إظهار في الموقع</value></data>
+  <data name="Site_DirectionsPreview" xml:space="preserve"><value>زر "الاتجاهات" يفتح</value></data>
+  <data name="Site_GovernoratesTitle" xml:space="preserve"><value>المحافظات</value></data>
+  <data name="Site_GovernorateAdd" xml:space="preserve"><value>إضافة محافظة</value></data>
+  <data name="Site_GovernorateNew" xml:space="preserve"><value>محافظة جديدة</value></data>
+  <data name="Site_GovernorateEdit" xml:space="preserve"><value>تعديل المحافظة</value></data>
+  <data name="Site_FieldSlugLabel" xml:space="preserve"><value>المعرّف (أحرف لاتينية صغيرة، مثل zarqa)</value></data>
+  <data name="Site_GovernorateLocations" xml:space="preserve"><value>{0} موقع</value></data>
+  <data name="Site_GovernorateDeleteTitle" xml:space="preserve"><value>حذف هذه المحافظة؟</value></data>
+  <data name="Site_GovernorateDeleteText" xml:space="preserve"><value>سيختفي زر التصفية واسمها على الخريطة ورابطها في التذييل.</value></data>
+  <data name="Site_MapLabelHint" xml:space="preserve"><value>انقر على الخريطة لوضع اسمها.</value></data>
+  <data name="Site_ImagesTitle" xml:space="preserve"><value>صور الموقع</value></data>
+  <data name="Site_ImagesHint" xml:space="preserve"><value>PNG أو JPEG أو WebP حتى 3 ميغابايت. تُزال بيانات الموقع الجغرافي من الصور. تُعدَّل أوصاف الصور مع المحتوى.</value></data>
+  <data name="Site_ImageReplace" xml:space="preserve"><value>استبدال</value></data>
+  <data name="Site_ImageReplaced" xml:space="preserve"><value>استُبدلت الصورة في المسودة.</value></data>
+  <data name="Site_ImageEmpty" xml:space="preserve"><value>لا توجد صورة</value></data>
+  <data name="Site_ImageSize" xml:space="preserve"><value>{0} × {1} بكسل · {2} كيلوبايت</value></data>
+  <data name="Site_SettingsTitle" xml:space="preserve"><value>بيانات التواصل ومحركات البحث</value></data>
+  <data name="Site_SettingsContact" xml:space="preserve"><value>بيانات التواصل</value></data>
+  <data name="Site_SettingsSeo" xml:space="preserve"><value>محركات البحث والمشاركة</value></data>
+  <data name="Site_FieldPhoneE164" xml:space="preserve"><value>الهاتف للاتصال (دولي، مثل +962790383666)</value></data>
+  <data name="Site_FieldPhoneDisplayLabel" xml:space="preserve"><value>الهاتف كما يظهر (محلي)</value></data>
+  <data name="Site_FieldPhoneDisplayIntl" xml:space="preserve"><value>الهاتف كما يظهر (دولي)</value></data>
+  <data name="Site_FieldEmailLabel" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Site_FieldFacebookLabel" xml:space="preserve"><value>رابط صفحة فيسبوك</value></data>
+  <data name="Site_FieldMetaTitleEn" xml:space="preserve"><value>عنوان الصفحة (بالإنجليزية)</value></data>
+  <data name="Site_FieldMetaTitleAr" xml:space="preserve"><value>عنوان الصفحة (بالعربية)</value></data>
+  <data name="Site_FieldMetaDescriptionEn" xml:space="preserve"><value>وصف الصفحة (بالإنجليزية)</value></data>
+  <data name="Site_FieldMetaDescriptionAr" xml:space="preserve"><value>وصف الصفحة (بالعربية)</value></data>
+  <data name="Contact_Title" xml:space="preserve"><value>طلبات التواصل</value></data>
+  <data name="Contact_Empty" xml:space="preserve"><value>لا توجد طلبات هنا.</value></data>
+  <data name="Contact_Search" xml:space="preserve"><value>ابحث بالاسم أو الهاتف أو الرسالة</value></data>
+  <data name="Contact_All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Contact_StatusNew" xml:space="preserve"><value>جديد</value></data>
+  <data name="Contact_StatusRead" xml:space="preserve"><value>مقروء</value></data>
+  <data name="Contact_StatusReplied" xml:space="preserve"><value>تم الرد</value></data>
+  <data name="Contact_StatusArchived" xml:space="preserve"><value>مؤرشف</value></data>
+  <data name="Contact_StatusSpam" xml:space="preserve"><value>مزعج</value></data>
+  <data name="Contact_LoadMore" xml:space="preserve"><value>عرض المزيد</value></data>
+  <data name="Contact_DetailTitle" xml:space="preserve"><value>طلب التواصل رقم {0}</value></data>
+  <data name="Contact_Call" xml:space="preserve"><value>اتصال</value></data>
+  <data name="Contact_WhatsApp" xml:space="preserve"><value>واتساب</value></data>
+  <data name="Contact_Received" xml:space="preserve"><value>وصل {0}</value></data>
+  <data name="Contact_PageLanguage" xml:space="preserve"><value>لغة الصفحة: {0}</value></data>
+  <data name="Contact_Emailed" xml:space="preserve"><value>أُرسل بالبريد {0}</value></data>
+  <data name="Contact_NotEmailed" xml:space="preserve"><value>لم يُرسل بريد</value></data>
+  <data name="Contact_Note" xml:space="preserve"><value>ملاحظة (للإدارة فقط)</value></data>
+  <data name="Contact_StatusLabel" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Contact_Delete" xml:space="preserve"><value>حذف نهائي</value></data>
+  <data name="Contact_DeleteTitle" xml:space="preserve"><value>حذف هذا الطلب نهائياً؟</value></data>
+  <data name="Contact_DeleteText" xml:space="preserve"><value>لا يمكن استرجاعه بعد الحذف.</value></data>
+  <data name="Contact_Deleted" xml:space="preserve"><value>حُذف الطلب.</value></data>
+  <data name="Contact_NoMessage" xml:space="preserve"><value>(بدون رسالة)</value></data>
+  <data name="Contact_BadgeLabel" xml:space="preserve"><value>طلبات التواصل: {0} جديدة</value></data>
+  <data name="Contact_NewToast" xml:space="preserve"><value>طلب تواصل جديد من الموقع</value></data>
+  <data name="Contact_OpenAction" xml:space="preserve"><value>فتح</value></data>
+  <data name="Contact_Back" xml:space="preserve"><value>كل الطلبات</value></data>
+  <data name="Contact_Address" xml:space="preserve"><value>العنوان {0}</value></data>
+  <data name="Contact_NotFound" xml:space="preserve"><value>هذا الطلب لم يعد موجوداً.</value></data>
+  <data name="Site_ImageTooBig" xml:space="preserve"><value>يجب ألا يزيد حجم الصورة على 3 ميغابايت.</value></data>
+  <data name="Site_ImageAltWhere" xml:space="preserve"><value>يُعدَّل وصفها لقارئ الشاشة من صفحة المحتوى.</value></data>
 </root>

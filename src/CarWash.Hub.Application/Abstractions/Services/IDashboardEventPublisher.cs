@@ -44,6 +44,13 @@ public sealed record MachineActivityEvent(
 /// </remarks>
 public sealed record AlertsChangedEvent(DateTimeOffset At, IReadOnlyCollection<Guid> MachineIds) : DashboardEvent(At);
 
+/// <summary>A contact request arrived from the public site, or an admin changed one.</summary>
+/// <param name="At">When it was noticed.</param>
+/// <param name="LatestId">The newest request's id.</param>
+/// <param name="UnreadCount">How many are still new.</param>
+/// <remarks>Layer: Application. Shown only to Super Admins.</remarks>
+public sealed record ContactRequestsChangedEvent(DateTimeOffset At, long LatestId, int UnreadCount) : DashboardEvent(At);
+
 /// <summary>A publisher with no subscribers, for hosts without a dashboard.</summary>
 /// <remarks>Layer: Application.</remarks>
 public sealed class NullDashboardEventPublisher : IDashboardEventPublisher

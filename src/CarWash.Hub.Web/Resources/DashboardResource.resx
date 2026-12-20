@@ -537,4 +537,155 @@
   <data name="Move_Assign" xml:space="preserve"><value>Assign</value></data>
   <data name="Move_CountNew" xml:space="preserve"><value>Machines to assign: {0}</value></data>
   <data name="Move_NoStations" xml:space="preserve"><value>There is no other active station. Add one on the Stations page first.</value></data>
+  <data name="Nav_Site" xml:space="preserve"><value>Public site</value></data>
+  <data name="Nav_SiteOverview" xml:space="preserve"><value>Overview and publishing</value></data>
+  <data name="Nav_SiteContent" xml:space="preserve"><value>Content</value></data>
+  <data name="Nav_SiteLocations" xml:space="preserve"><value>Locations</value></data>
+  <data name="Nav_SiteImages" xml:space="preserve"><value>Images</value></data>
+  <data name="Nav_SiteSettings" xml:space="preserve"><value>Contact and search</value></data>
+  <data name="Nav_ContactRequests" xml:space="preserve"><value>Contact requests</value></data>
+  <data name="Admin_SiteHint" xml:space="preserve"><value>The public website: content, locations, publishing</value></data>
+  <data name="Admin_ContactHint" xml:space="preserve"><value>Messages sent through the website</value></data>
+  <data name="Site_OverviewTitle" xml:space="preserve"><value>Public site</value></data>
+  <data name="Site_LiveVersion" xml:space="preserve"><value>Live: version {0}</value></data>
+  <data name="Site_NothingPublished" xml:space="preserve"><value>Nothing has been published yet.</value></data>
+  <data name="Site_PublishedBy" xml:space="preserve"><value>Published {0} by {1}</value></data>
+  <data name="Site_PublishedAt" xml:space="preserve"><value>Published {0}</value></data>
+  <data name="Site_DraftChanged" xml:space="preserve"><value>The draft has changes that are not published yet.</value></data>
+  <data name="Site_DraftSame" xml:space="preserve"><value>The draft matches the live site.</value></data>
+  <data name="Site_Preview" xml:space="preserve"><value>Preview the draft</value></data>
+  <data name="Site_PreviewOpen" xml:space="preserve"><value>Open the preview</value></data>
+  <data name="Site_PreviewHint" xml:space="preserve"><value>The link shows the draft, not the live site, and works for 30 minutes.</value></data>
+  <data name="Site_PreviewNoBase" xml:space="preserve"><value>Set Site:PublicBaseUrl in the configuration to open previews.</value></data>
+  <data name="Site_Publish" xml:space="preserve"><value>Publish</value></data>
+  <data name="Site_PublishTitle" xml:space="preserve"><value>Publish the draft</value></data>
+  <data name="Site_PublishNote" xml:space="preserve"><value>Note (optional)</value></data>
+  <data name="Site_PublishConfirm" xml:space="preserve"><value>The public site will show the draft within a minute.</value></data>
+  <data name="Site_Published" xml:space="preserve"><value>Version {0} published.</value></data>
+  <data name="Site_PlaceholdersTitle" xml:space="preserve"><value>Still to fill in</value></data>
+  <data name="Site_PlaceholdersHint" xml:space="preserve"><value>These values still read like the template's placeholders.</value></data>
+  <data name="Site_PlaceholdersNone" xml:space="preserve"><value>No placeholders left.</value></data>
+  <data name="Site_HistoryTitle" xml:space="preserve"><value>Published versions</value></data>
+  <data name="Site_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Site_LiveChip" xml:space="preserve"><value>Live</value></data>
+  <data name="Site_RestoredFrom" xml:space="preserve"><value>Restored from version {0}</value></data>
+  <data name="Site_Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Site_RestoreTitle" xml:space="preserve"><value>Restore version {0}?</value></data>
+  <data name="Site_RestoreText" xml:space="preserve"><value>The draft will be replaced with version {0}, which is then published as a new version.</value></data>
+  <data name="Site_Restored" xml:space="preserve"><value>Version {0} is live again, as version {1}.</value></data>
+  <data name="Site_OpenLive" xml:space="preserve"><value>Open the live site</value></data>
+  <data name="Site_BySystem" xml:space="preserve"><value>the design template</value></data>
+  <data name="Site_ContentTitle" xml:space="preserve"><value>Site content</value></data>
+  <data name="Site_ContentHint" xml:space="preserve"><value>Changes are saved to the draft. Publish them from the overview.</value></data>
+  <data name="Site_SectionVisible" xml:space="preserve"><value>Show this section</value></data>
+  <data name="Site_SaveTexts" xml:space="preserve"><value>Save texts</value></data>
+  <data name="Site_Arabic" xml:space="preserve"><value>Arabic</value></data>
+  <data name="Site_English" xml:space="preserve"><value>English</value></data>
+  <data name="Site_TextsTitle" xml:space="preserve"><value>Texts</value></data>
+  <data name="Site_ListAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="Site_ListItemNew" xml:space="preserve"><value>New entry</value></data>
+  <data name="Site_ListItemEdit" xml:space="preserve"><value>Edit entry</value></data>
+  <data name="Site_ListHidden" xml:space="preserve"><value>Hidden</value></data>
+  <data name="Site_ListFixed" xml:space="preserve"><value>This list always has {0} entries.</value></data>
+  <data name="Site_ListVisible" xml:space="preserve"><value>Shown on the site</value></data>
+  <data name="Site_DeleteEntryTitle" xml:space="preserve"><value>Delete this entry?</value></data>
+  <data name="Site_DeleteEntryText" xml:space="preserve"><value>It will be removed from the draft.</value></data>
+  <data name="Site_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Site_MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="Site_MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="Site_AddChild" xml:space="preserve"><value>Add point</value></data>
+  <data name="Site_StatusLive" xml:space="preserve"><value>Available now</value></data>
+  <data name="Site_StatusSoon" xml:space="preserve"><value>Coming soon</value></data>
+  <data name="Site_StatusOnTheWay" xml:space="preserve"><value>On the way</value></data>
+  <data name="Site_OtherLanguageNote" xml:space="preserve"><value>The page in the other language shows the other field.</value></data>
+  <data name="Site_LocationsTitle" xml:space="preserve"><value>Locations on the site</value></data>
+  <data name="Site_LocationsHint" xml:space="preserve"><value>These are the public list and map, separate from the stations the machines report to.</value></data>
+  <data name="Site_LocationAdd" xml:space="preserve"><value>Add location</value></data>
+  <data name="Site_LocationNew" xml:space="preserve"><value>New location</value></data>
+  <data name="Site_LocationEdit" xml:space="preserve"><value>Edit location</value></data>
+  <data name="Site_LocationStatusLive" xml:space="preserve"><value>Open</value></data>
+  <data name="Site_LocationStatusNew" xml:space="preserve"><value>New</value></data>
+  <data name="Site_LocationStatusSoon" xml:space="preserve"><value>Coming soon</value></data>
+  <data name="Site_LocationHidden" xml:space="preserve"><value>Not shown</value></data>
+  <data name="Site_LocationArchive" xml:space="preserve"><value>Archive</value></data>
+  <data name="Site_LocationArchiveTitle" xml:space="preserve"><value>Archive this location?</value></data>
+  <data name="Site_LocationArchiveText" xml:space="preserve"><value>It leaves the draft. You can bring it back from the archive.</value></data>
+  <data name="Site_LocationsArchived" xml:space="preserve"><value>Archive</value></data>
+  <data name="Site_LocationRestore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Site_LocationsArchiveEmpty" xml:space="preserve"><value>No archived locations.</value></data>
+  <data name="Site_LocationsEmpty" xml:space="preserve"><value>No locations yet.</value></data>
+  <data name="Site_MapHint" xml:space="preserve"><value>Click the map to place the pin.</value></data>
+  <data name="Site_FieldGovernorateLabel" xml:space="preserve"><value>Governorate</value></data>
+  <data name="Site_NoGovernorate" xml:space="preserve"><value>Not decided yet</value></data>
+  <data name="Site_FieldStatusLabel" xml:space="preserve"><value>Status</value></data>
+  <data name="Site_FieldNameEn" xml:space="preserve"><value>Name (English)</value></data>
+  <data name="Site_FieldNameAr" xml:space="preserve"><value>Name (Arabic)</value></data>
+  <data name="Site_FieldAreaEn" xml:space="preserve"><value>Area or street (English)</value></data>
+  <data name="Site_FieldAreaArLabel" xml:space="preserve"><value>Area or street (Arabic)</value></data>
+  <data name="Site_FieldHoursEn" xml:space="preserve"><value>Hours in English (empty: the default wording)</value></data>
+  <data name="Site_FieldHoursAr" xml:space="preserve"><value>Hours in Arabic (empty: the default wording)</value></data>
+  <data name="Site_FieldLatitudeLabel" xml:space="preserve"><value>Latitude (optional)</value></data>
+  <data name="Site_FieldLongitudeLabel" xml:space="preserve"><value>Longitude (optional)</value></data>
+  <data name="Site_FieldMapUrlLabel" xml:space="preserve"><value>Directions link (optional, https://)</value></data>
+  <data name="Site_FieldPublished" xml:space="preserve"><value>Show on the site</value></data>
+  <data name="Site_DirectionsPreview" xml:space="preserve"><value>"Get directions" opens</value></data>
+  <data name="Site_GovernoratesTitle" xml:space="preserve"><value>Governorates</value></data>
+  <data name="Site_GovernorateAdd" xml:space="preserve"><value>Add governorate</value></data>
+  <data name="Site_GovernorateNew" xml:space="preserve"><value>New governorate</value></data>
+  <data name="Site_GovernorateEdit" xml:space="preserve"><value>Edit governorate</value></data>
+  <data name="Site_FieldSlugLabel" xml:space="preserve"><value>Identifier (lower-case Latin, e.g. zarqa)</value></data>
+  <data name="Site_GovernorateLocations" xml:space="preserve"><value>{0} location(s)</value></data>
+  <data name="Site_GovernorateDeleteTitle" xml:space="preserve"><value>Delete this governorate?</value></data>
+  <data name="Site_GovernorateDeleteText" xml:space="preserve"><value>Its filter, map label and footer link disappear from the site.</value></data>
+  <data name="Site_MapLabelHint" xml:space="preserve"><value>Click the map to place its name.</value></data>
+  <data name="Site_ImagesTitle" xml:space="preserve"><value>Site images</value></data>
+  <data name="Site_ImagesHint" xml:space="preserve"><value>PNG, JPEG or WebP, up to 3 MB. Location data is removed from photos. Descriptions are edited with the content.</value></data>
+  <data name="Site_ImageReplace" xml:space="preserve"><value>Replace</value></data>
+  <data name="Site_ImageReplaced" xml:space="preserve"><value>Picture replaced in the draft.</value></data>
+  <data name="Site_ImageEmpty" xml:space="preserve"><value>No picture</value></data>
+  <data name="Site_ImageSize" xml:space="preserve"><value>{0} × {1} px · {2} KB</value></data>
+  <data name="Site_SettingsTitle" xml:space="preserve"><value>Contact details and search engines</value></data>
+  <data name="Site_SettingsContact" xml:space="preserve"><value>Contact details</value></data>
+  <data name="Site_SettingsSeo" xml:space="preserve"><value>Search engines and sharing</value></data>
+  <data name="Site_FieldPhoneE164" xml:space="preserve"><value>Phone for calls (international, e.g. +962790383666)</value></data>
+  <data name="Site_FieldPhoneDisplayLabel" xml:space="preserve"><value>Phone as shown (local)</value></data>
+  <data name="Site_FieldPhoneDisplayIntl" xml:space="preserve"><value>Phone as shown (international)</value></data>
+  <data name="Site_FieldEmailLabel" xml:space="preserve"><value>E-mail address</value></data>
+  <data name="Site_FieldFacebookLabel" xml:space="preserve"><value>Facebook page link</value></data>
+  <data name="Site_FieldMetaTitleEn" xml:space="preserve"><value>Page title (English)</value></data>
+  <data name="Site_FieldMetaTitleAr" xml:space="preserve"><value>Page title (Arabic)</value></data>
+  <data name="Site_FieldMetaDescriptionEn" xml:space="preserve"><value>Page description (English)</value></data>
+  <data name="Site_FieldMetaDescriptionAr" xml:space="preserve"><value>Page description (Arabic)</value></data>
+  <data name="Contact_Title" xml:space="preserve"><value>Contact requests</value></data>
+  <data name="Contact_Empty" xml:space="preserve"><value>No requests here.</value></data>
+  <data name="Contact_Search" xml:space="preserve"><value>Search name, phone or message</value></data>
+  <data name="Contact_All" xml:space="preserve"><value>All</value></data>
+  <data name="Contact_StatusNew" xml:space="preserve"><value>New</value></data>
+  <data name="Contact_StatusRead" xml:space="preserve"><value>Read</value></data>
+  <data name="Contact_StatusReplied" xml:space="preserve"><value>Replied</value></data>
+  <data name="Contact_StatusArchived" xml:space="preserve"><value>Archived</value></data>
+  <data name="Contact_StatusSpam" xml:space="preserve"><value>Spam</value></data>
+  <data name="Contact_LoadMore" xml:space="preserve"><value>Show more</value></data>
+  <data name="Contact_DetailTitle" xml:space="preserve"><value>Contact request #{0}</value></data>
+  <data name="Contact_Call" xml:space="preserve"><value>Call</value></data>
+  <data name="Contact_WhatsApp" xml:space="preserve"><value>WhatsApp</value></data>
+  <data name="Contact_Received" xml:space="preserve"><value>Received {0}</value></data>
+  <data name="Contact_PageLanguage" xml:space="preserve"><value>Page language: {0}</value></data>
+  <data name="Contact_Emailed" xml:space="preserve"><value>E-mailed {0}</value></data>
+  <data name="Contact_NotEmailed" xml:space="preserve"><value>No e-mail sent</value></data>
+  <data name="Contact_Note" xml:space="preserve"><value>Note (only admins see it)</value></data>
+  <data name="Contact_StatusLabel" xml:space="preserve"><value>Status</value></data>
+  <data name="Contact_Delete" xml:space="preserve"><value>Delete for good</value></data>
+  <data name="Contact_DeleteTitle" xml:space="preserve"><value>Delete this request for good?</value></data>
+  <data name="Contact_DeleteText" xml:space="preserve"><value>It cannot be brought back.</value></data>
+  <data name="Contact_Deleted" xml:space="preserve"><value>Request deleted.</value></data>
+  <data name="Contact_NoMessage" xml:space="preserve"><value>(no message)</value></data>
+  <data name="Contact_BadgeLabel" xml:space="preserve"><value>Contact requests: {0} new</value></data>
+  <data name="Contact_NewToast" xml:space="preserve"><value>New contact request from the website</value></data>
+  <data name="Contact_OpenAction" xml:space="preserve"><value>Open</value></data>
+  <data name="Contact_Back" xml:space="preserve"><value>All requests</value></data>
+  <data name="Contact_Address" xml:space="preserve"><value>Address {0}</value></data>
+  <data name="Contact_NotFound" xml:space="preserve"><value>This request no longer exists.</value></data>
+  <data name="Site_ImageTooBig" xml:space="preserve"><value>The picture must be at most 3 MB.</value></data>
+  <data name="Site_ImageAltWhere" xml:space="preserve"><value>Its description for screen readers is edited under Content.</value></data>
 </root>

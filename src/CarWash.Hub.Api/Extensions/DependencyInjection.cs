@@ -45,11 +45,7 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        // The Application layer declares the SharedResource marker and owns the .resx files but
-        // references only abstractions; the concrete localization services live in the ASP.NET Core
-        // shared framework, available here. ResourcesPath names the folder inside the Application
-        // assembly where the .resx files are embedded.
-        services.AddLocalization(options => options.ResourcesPath = "Resources");
+        // String localization (the SharedResource .resx files) is registered by AddInfrastructure.
 
         services.AddControllers(mvc =>
         {

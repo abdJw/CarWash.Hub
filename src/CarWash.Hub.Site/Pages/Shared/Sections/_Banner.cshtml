@@ -1,0 +1,9 @@
+@model SiteRenderModel
+@{
+    var pv = Model.Page;
+    var banner = pv.Image("banner");
+}
+<section style="max-width: 1280px; margin: 0 auto; padding: 88px 32px 0">
+@if (banner is not null){<img src="@banner.Url" alt="@banner.Alt" width="@banner.Width" height="@banner.Height" loading="lazy" decoding="async" style="width: 100%; height: auto; aspect-ratio: 820 / 360; object-fit: cover; display: block; border-radius: 4px">}
+<div style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 14px; font-size: 14px; color: #8FA7B9"><span>@Model.T("banner.caption")</span><a class="ul" href="tel:@(pv.Settings.PhoneE164)" dir="ltr" style="color: #F2F6F9; text-decoration: none; font-weight: 600">@pv.Settings.PhoneDisplayIntl</a></div>
+</section>

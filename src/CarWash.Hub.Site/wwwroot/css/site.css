@@ -1,0 +1,155 @@
+/*
+  Cloud Route Tech public site.
+
+  The rules after the font faces are the design template's own stylesheet, copied as it is: every
+  keyframe animation (rise, draw, light, flow, ripple, spin, marq, bub, grow, up, blink, flip, shine)
+  and the link, arrow, button, row, field and table rules. The page's markup carries the rest of
+  the design in its style attributes, exactly as the template does.
+
+  Fonts are served from this site (SIL Open Font License, see /fonts/OFL.txt): no third-party request.
+*/
+
+/* Alexandria, arabic (variable: one file serves every weight) */
+@font-face {
+  font-family: 'Alexandria';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/alexandria-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* Alexandria, latin (variable: one file serves every weight) */
+@font-face {
+  font-family: 'Alexandria';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/alexandria-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* IBM Plex Sans Arabic 400, arabic */
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/plex-400-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* IBM Plex Sans Arabic 400, latin */
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/plex-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* IBM Plex Sans Arabic 500, arabic */
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/plex-500-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* IBM Plex Sans Arabic 500, latin */
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/plex-500-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* IBM Plex Sans Arabic 600, arabic */
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/plex-600-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* IBM Plex Sans Arabic 600, latin */
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/plex-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* IBM Plex Sans Arabic 700, arabic */
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/plex-700-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* IBM Plex Sans Arabic 700, latin */
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/plex-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---- The design template's stylesheet ---- */
+body{margin:0;background:#071628}
+a{color:#2EA8E6}a:hover{color:#7CCBF2}
+.hd{font-family:'Alexandria','IBM Plex Sans Arabic',sans-serif;letter-spacing:-0.02em}
+.rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}@keyframes rise{from{transform:translateY(48px);opacity:0}}
+.draw{stroke-dasharray:100;animation:draw 2.6s cubic-bezier(.6,0,.2,1) .4s both}@keyframes draw{from{stroke-dashoffset:100}}
+.light{stroke-dasharray:4 96;animation:run 7s linear infinite}@keyframes run{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.flow{animation:flow 2.5s linear infinite}@keyframes flow{to{stroke-dashoffset:-36}}
+.ripple{animation:ripple 2.6s ease-out infinite}@keyframes ripple{from{transform:scale(.7);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.spin{animation:spin 14s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.marq{animation:marq 36s linear infinite}@keyframes marq{to{transform:translateX(-50%)}}
+.bub{animation:bub 8s ease-in infinite}@keyframes bub{from{transform:translateY(0);opacity:0}25%{opacity:.8}to{transform:translateY(-260px);opacity:0}}
+.grow{animation:grow 1.6s cubic-bezier(.6,0,.2,1) .5s both}@keyframes grow{from{transform:scaleX(0)}}
+.up{transform-origin:bottom;animation:up 1.4s cubic-bezier(.6,0,.2,1) both}@keyframes up{from{transform:scaleY(0)}}
+.blink{animation:blink 2.4s ease-in-out infinite}@keyframes blink{50%{opacity:.35}}
+.flip{animation:flip 5s linear infinite}@keyframes flip{to{transform:rotateY(360deg)}}
+.shine{animation:shine 4.5s ease-in-out infinite}@keyframes shine{0%,55%{transform:rotate(20deg) translateX(0)}100%{transform:rotate(20deg) translateX(260px)}}
+.ul{background:linear-gradient(currentColor,currentColor) no-repeat 50% 100%/0 2px;transition:background-size .3s}.ul:hover{background-size:100% 2px}
+.arw .ic{transition:translate .25s}.arw:hover .ic{translate:5px 0}[dir=rtl] .ic{scale:-1 1}[dir=rtl] .arw:hover .ic{translate:-5px 0}
+.btn{transition:background .2s,color .2s}.row{transition:background .2s}.row:hover{background:#0E2A42}
+.fld{border:0;border-bottom:1.5px solid #2B4A66;background:transparent;color:#F2F6F9;font:400 17px 'IBM Plex Sans Arabic',sans-serif;padding:10px 0;outline:none}.fld:focus{border-bottom-color:#2EA8E6}
+input::placeholder{color:#7F98AA}
+.tb{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;border:1.5px solid #071628;border-radius:4px}.tb th,.tb td{padding:14px 18px;border-bottom:1px solid #C9D5DF;text-align:start}.tb tbody tr:last-child th,.tb tbody tr:last-child td{border-bottom:0}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- Additions the template did not need: invisible until used ---- */
+
+/* The script shows and hides elements with the hidden attribute; their inline display must not win. */
+[hidden]{display:none!important}
+
+/* The contact form's trap field: out of sight and out of the tab order; only scripts fill it in. */
+.hp{position:absolute!important;inset-inline-start:-10000px;width:1px;height:1px;overflow:hidden}
+
+/* Field messages and the form's status line, in the template's palette. */
+.fld-error{margin-top:6px;font-size:13px;font-weight:500;color:#FF8A80}
+.contact-status{margin:0;font-size:15px;font-weight:600;color:#6EE7A8}
+.contact-status.is-error{color:#FF8A80}
+.fld[aria-invalid=true]{border-bottom-color:#FF8A80}
+
+/* Draft preview: a fixed strip that says so. */
+.preview-strip{position:fixed;inset-inline:0;bottom:0;z-index:50;padding:10px 16px;background:#F5B81C;color:#071628;font:700 14px 'IBM Plex Sans Arabic','Alexandria',sans-serif;text-align:center}
+
+/* Keyboard focus on links and buttons (the fields keep the template's own focus underline). */
+a:focus-visible,button:focus-visible{outline:2px solid #F5B81C;outline-offset:2px}

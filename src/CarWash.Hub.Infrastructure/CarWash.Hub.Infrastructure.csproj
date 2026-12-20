@@ -20,4 +20,9 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- SMTP, for the contact-request notification e-mail. -->
+    <PackageReference Include="MailKit" />
+  </ItemGroup>
+
 </Project>

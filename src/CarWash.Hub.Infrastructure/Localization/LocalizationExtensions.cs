@@ -4,6 +4,7 @@ using CarWash.Hub.Application.Common.Options;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
 namespace CarWash.Hub.Infrastructure.Localization;
@@ -51,7 +52,7 @@ public static class LocalizationExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        services.AddScoped<ILocalizationService, LocalizationService>();
+        services.TryAddScoped<ILocalizationService, LocalizationService>();
 
         services.AddOptions<RequestLocalizationOptions>().Configure<IOptions<DashboardOptions>>((options, dashboard) =>
         {

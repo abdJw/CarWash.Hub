@@ -1,0 +1,133 @@
+@* The public site's contact details - the phone, e-mail and Facebook links it shows everywhere -
+   and the title and description search engines and link previews use. *@
+@page "/admin/site/settings"
+@using CarWash.Hub.Web.Components.Admin.Site
+@inject DashboardOperationRunner Runner
+@inject IStringLocalizer<DashboardResource> L
+@inject ISnackbar Snackbar
+
+<PageTitle>@L[DashboardText.SiteSettingsTitle] · @L[DashboardText.AppName]</PageTitle>
+
+<header class="cw-page-head">
+    <h1 class="cw-h1">@L[DashboardText.SiteSettingsTitle]</h1>
+</header>
+
+<SiteTabs />
+<p class="cw-muted">@L[DashboardText.SiteContentHint]</p>
+
+@if (_loaded)
+{
+    <section class="cw-card">
+        <h2 class="cw-card-title">@L[DashboardText.SiteSettingsContact]</h2>
+        <div class="cw-form">
+            <div class="cw-site-pair">
+                <MudTextField @bind-Value="_phoneE164" Label="@L[DashboardText.SiteFieldPhoneE164]" Variant="Variant.Outlined" MaxLength="20" Class="cw-ltr-input" InputType="InputType.Telephone"
+                              Error="@HasError(nameof(SaveSiteSettingsRequest.PhoneE164))" ErrorText="@ErrorOf(nameof(SaveSiteSettingsRequest.PhoneE164))" />
+                <MudTextField @bind-Value="_email" Label="@L[DashboardText.SiteFieldEmail]" Variant="Variant.Outlined" MaxLength="254" Class="cw-ltr-input" InputType="InputType.Email"
+                              Error="@HasError(nameof(SaveSiteSettingsRequest.Email))" ErrorText="@ErrorOf(nameof(SaveSiteSettingsRequest.Email))" />
+                <MudTextField @bind-Value="_phoneDisplay" Label="@L[DashboardText.SiteFieldPhoneDisplay]" Variant="Variant.Outlined" MaxLength="32" Class="cw-ltr-input"
+                              Error="@HasError(nameof(SaveSiteSettingsRequest.PhoneDisplay))" ErrorText="@ErrorOf(nameof(SaveSiteSettingsRequest.PhoneDisplay))" />
+                <MudTextField @bind-Value="_phoneDisplayIntl" Label="@L[DashboardText.SiteFieldPhoneDisplayIntl]" Variant="Variant.Outlined" MaxLength="32" Class="cw-ltr-input"
+                              Error="@HasError(nameof(SaveSiteSettingsRequest.PhoneDisplayIntl))" ErrorText="@ErrorOf(nameof(SaveSiteSettingsRequest.PhoneDisplayIntl))" />
+            </div>
+            <MudTextField @bind-Value="_facebook" Label="@L[DashboardText.SiteFieldFacebook]" Variant="Variant.Outlined" MaxLength="500" Class="cw-ltr-input" InputType="InputType.Url"
+                          Error="@HasError(nameof(SaveSiteSettingsRequest.FacebookUrl))" ErrorText="@ErrorOf(nameof(SaveSiteSettingsRequest.FacebookUrl))" />
+        </div>
+    </section>
+
+    <section class="cw-card mt-4">
+        <h2 class="cw-card-title">@L[DashboardText.SiteSettingsSeo]</h2>
+        <div class="cw-form">
+            <div class="cw-site-pair">
+                <div dir="rtl"><MudTextField @bind-Value="_metaTitleAr" Label="@L[DashboardText.SiteFieldMetaTitleAr]" Variant="Variant.Outlined" MaxLength="120" Counter="120" Immediate="true"
+                                             Error="@HasError(nameof(SaveSiteSettingsRequest.MetaTitleAr))" ErrorText="@ErrorOf(nameof(SaveSiteSettingsRequest.MetaTitleAr))" /></div>
+                <div dir="ltr"><MudTextField @bind-Value="_metaTitle" Label="@L[DashboardText.SiteFieldMetaTitleEn]" Variant="Variant.Outlined" MaxLength="120" Counter="120" Immediate="true"
+                                             Error="@HasError(nameof(SaveSiteSettingsRequest.MetaTitle))" ErrorText="@ErrorOf(nameof(SaveSiteSettingsRequest.MetaTitle))" /></div>
+                <div dir="rtl"><MudTextField @bind-Value="_metaDescriptionAr" Label="@L[DashboardText.SiteFieldMetaDescriptionAr]" Variant="Variant.Outlined" MaxLength="300" Counter="300" Lines="3" Immediate="true"
+                                             Error="@HasError(nameof(SaveSiteSettingsRequest.MetaDescriptionAr))" ErrorText="@ErrorOf(nameof(SaveSiteSettingsRequest.MetaDescriptionAr))" /></div>
+                <div dir="ltr"><MudTextField @bind-Value="_metaDescription" Label="@L[DashboardText.SiteFieldMetaDescriptionEn]" Variant="Variant.Outlined" MaxLength="300" Counter="300" Lines="3" Immediate="true"
+                                             Error="@HasError(nameof(SaveSiteSettingsRequest.MetaDescription))" ErrorText="@ErrorOf(nameof(SaveSiteSettingsRequest.MetaDescription))" /></div>
+            </div>
+        </div>
+    </section>
+
+    @if (_message is not null)
+    {
+        <MudAlert Severity="Severity.Error" Dense="true" Class="mt-3">@_message</MudAlert>
+    }
+    <div class="cw-head-actions mt-4">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Save" Disabled="_saving" OnClick="SaveAsync">@L[DashboardText.CommonSave]</MudButton>
+    </div>
+}
+else
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+
+@code {
+    private bool _loaded;
+    private bool _saving;
+    private string? _message;
+    private IReadOnlyDictionary<string, string[]> _errors = new Dictionary<string, string[]>();
+    private string _phoneE164 = string.Empty;
+    private string _phoneDisplay = string.Empty;
+    private string _phoneDisplayIntl = string.Empty;
+    private string _email = string.Empty;
+    private string _facebook = string.Empty;
+    private string _metaTitle = string.Empty;
+    private string _metaTitleAr = string.Empty;
+    private string _metaDescription = string.Empty;
+    private string _metaDescriptionAr = string.Empty;
+    private string _rowVersion = string.Empty;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private string? ErrorOf(string field) => _errors.TryGetValue(field, out var messages) ? string.Join(' ', messages) : null;
+
+    private bool HasError(string field) => ErrorOf(field) is not null;
+
+    private async Task LoadAsync()
+    {
+        var s = (await Runner.QueryAsync<ISiteContentAdminService, SiteEditorDto>((service, token) => service.GetEditorAsync(token))).Settings;
+        (_phoneE164, _phoneDisplay, _phoneDisplayIntl, _email, _facebook) = (s.PhoneE164, s.PhoneDisplay, s.PhoneDisplayIntl, s.Email, s.FacebookUrl);
+        (_metaTitle, _metaTitleAr, _metaDescription, _metaDescriptionAr, _rowVersion) = (s.MetaTitle, s.MetaTitleAr, s.MetaDescription, s.MetaDescriptionAr, s.RowVersion);
+        _loaded = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        _message = null;
+        try
+        {
+            var request = new SaveSiteSettingsRequest
+            {
+                PhoneE164 = _phoneE164,
+                PhoneDisplay = _phoneDisplay,
+                PhoneDisplayIntl = _phoneDisplayIntl,
+                Email = _email,
+                FacebookUrl = _facebook,
+                MetaTitle = _metaTitle,
+                MetaTitleAr = _metaTitleAr,
+                MetaDescription = _metaDescription,
+                MetaDescriptionAr = _metaDescriptionAr,
+                RowVersion = _rowVersion,
+            };
+            var result = await Runner.CommandAsync<ISiteContentAdminService>((service, token) => service.SaveSettingsAsync(request, token));
+            _errors = result.Errors ?? new Dictionary<string, string[]>();
+            if (result.Succeeded)
+            {
+                Snackbar.Add(L[DashboardText.CommonSaved], Severity.Success);
+                await LoadAsync();
+            }
+            else if (result.Errors is not { Count: > 0 })
+            {
+                _message = result.Message;
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

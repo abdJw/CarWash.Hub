@@ -1,0 +1,50 @@
+@{
+    var site = (SiteRenderModel)ViewData["Site"]!;
+    var pv = site.Page;
+    var banner = pv.Image("banner");
+    var indexable = !pv.IsPreview && ViewData["NoIndex"] is not true;
+}
+<!DOCTYPE html>
+<html lang="@site.Lang" dir="@pv.Dir">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@(ViewData["Title"] as string ?? pv.MetaTitle)</title>
+<meta name="description" content="@pv.MetaDescription">
+<meta name="theme-color" content="#071628">
+@if (indexable)
+{
+<link rel="canonical" href="@site.CanonicalUrl">
+<link rel="alternate" hreflang="ar" href="@(site.Origin)/">
+<link rel="alternate" hreflang="en" href="@(site.Origin)/en">
+<link rel="alternate" hreflang="x-default" href="@(site.Origin)/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cloud Route Tech">
+<meta property="og:title" content="@pv.MetaTitle">
+<meta property="og:description" content="@pv.MetaDescription">
+<meta property="og:url" content="@site.CanonicalUrl">
+<meta property="og:locale" content="@(pv.IsArabic ? "ar_JO" : "en_US")">
+@if (banner is not null){<meta property="og:image" content="@(site.Origin + banner.Url)">}
+<meta name="twitter:card" content="summary_large_image">
+}
+else
+{
+<meta name="robots" content="noindex, nofollow">
+}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="@(pv.IsArabic ? "/fonts/alexandria-arabic.woff2" : "/fonts/alexandria-latin.woff2")" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="@(pv.IsArabic ? "/fonts/plex-400-arabic.woff2" : "/fonts/plex-400-latin.woff2")" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="~/css/site.css">
+</head>
+<body>
+@* The template's page wrapper. "overflow: clip" (after the "hidden" older browsers fall back to)
+   clips the tilted, over-wide marquee like the template does, without becoming a scroll container,
+   so the sticky header really sticks. *@
+<div dir="@pv.Dir" lang="@site.Lang" style="width: 100%; background: #071628; color: #F2F6F9; font-family: 'IBM Plex Sans Arabic', 'Alexandria', sans-serif; font-size: 17px; line-height: 1.7; overflow: hidden; overflow: clip">
+@RenderBody()
+</div>
+@if (pv.IsPreview){<div class="preview-strip" role="status">@pv.T("common.previewBanner")</div>}
+<script src="~/js/site.js" defer></script>
+</body>
+</html>

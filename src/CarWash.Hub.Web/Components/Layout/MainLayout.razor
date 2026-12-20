@@ -89,6 +89,14 @@
                             <MudNavLink Href="admin/services" Icon="@Icons.Material.Rounded.Tune">@L[DashboardText.NavServices]</MudNavLink>
                             <MudNavLink Href="admin/archive" Icon="@Icons.Material.Rounded.Inventory2">@L[DashboardText.NavArchive]</MudNavLink>
                         </MudNavGroup>
+                        <MudNavGroup Title="@L[DashboardText.NavSite]" Icon="@Icons.Material.Rounded.Language" Expanded="true">
+                            <MudNavLink Href="admin/site" Match="NavLinkMatch.All" Icon="@Icons.Material.Rounded.Publish">@L[DashboardText.NavSiteOverview]</MudNavLink>
+                            <MudNavLink Href="admin/site/content" Icon="@Icons.Material.Rounded.EditNote">@L[DashboardText.NavSiteContent]</MudNavLink>
+                            <MudNavLink Href="admin/site/locations" Icon="@Icons.Material.Rounded.Map">@L[DashboardText.NavSiteLocations]</MudNavLink>
+                            <MudNavLink Href="admin/site/images" Icon="@Icons.Material.Rounded.Image">@L[DashboardText.NavSiteImages]</MudNavLink>
+                            <MudNavLink Href="admin/site/settings" Icon="@Icons.Material.Rounded.ContactPhone">@L[DashboardText.NavSiteSettings]</MudNavLink>
+                            <MudNavLink Href="admin/contact-requests" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Rounded.Mail">@L[DashboardText.NavContactRequests]<ContactRequestBadge Announce="true" /></MudNavLink>
+                        </MudNavGroup>
                     }
                 </MudNavMenu>
             </MudDrawer>
@@ -129,7 +137,7 @@
             {
                 <NavLink href="admin" Match="NavLinkMatch.Prefix" ActiveClass="active">
                     <MudIcon Icon="@Icons.Material.Rounded.AdminPanelSettings" />
-                    <span>@L[DashboardText.NavAdmin]</span>
+                    <span>@L[DashboardText.NavAdmin]<ContactRequestBadge /></span>
                 </NavLink>
             }
         </nav>

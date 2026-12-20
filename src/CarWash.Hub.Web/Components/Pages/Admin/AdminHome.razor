@@ -1,6 +1,7 @@
 @page "/admin"
 @using CarWash.Hub.Application.Features.Catalog
 @using CarWash.Hub.Application.Features.Machines
+@using CarWash.Hub.Application.Features.Site
 @using CarWash.Hub.Application.Features.Stations
 @using CarWash.Hub.Application.Features.Users
 @inherits LivePageBase
@@ -34,6 +35,8 @@
     private int? _users;
     private int? _servicesToReview;
     private int? _archived;
+    private int? _newContacts;
+    private bool _siteDraftChanged;
 
     private IEnumerable<(string Href, string Icon, string Title, string Hint, int? Count, bool Attention)> Sections =>
     [
@@ -42,6 +45,8 @@
         ("admin/users", Icons.Material.Rounded.Group, L[DashboardText.NavUsers], L[DashboardText.AdminUsersHint], _users, false),
         ("admin/services", Icons.Material.Rounded.Tune, L[DashboardText.NavServices], L[DashboardText.AdminServicesHint], _servicesToReview, _servicesToReview > 0),
         ("admin/archive", Icons.Material.Rounded.Inventory2, L[DashboardText.NavArchive], L[DashboardText.AdminArchiveHint], _archived, false),
+        ("admin/site", Icons.Material.Rounded.Language, L[DashboardText.NavSite], L[DashboardText.AdminSiteHint], null, _siteDraftChanged),
+        ("admin/contact-requests", Icons.Material.Rounded.Mail, L[DashboardText.NavContactRequests], L[DashboardText.AdminContactHint], _newContacts, _newContacts > 0),
     ];
 
     protected override async Task LoadAsync(CancellationToken cancellationToken)
@@ -52,5 +57,7 @@
         _servicesToReview = (await Runner.QueryAsync<IServiceCatalogService, IReadOnlyList<ServiceDefinitionDto>>((service, token) => service.ListAsync(token), cancellationToken))
             .Count(service => !service.IsConfigured);
         _archived = (await Runner.QueryAsync<IMachineAdminService, IReadOnlyList<ArchivedMachineDto>>((service, token) => service.ListArchivedAsync(token), cancellationToken)).Count;
+        _newContacts = await Runner.QueryAsync<IContactRequestService, int>((service, token) => service.GetUnreadCountAsync(token), cancellationToken);
+        _siteDraftChanged = (await Runner.QueryAsync<ISitePublishingService, SitePublishingStatusDto>((service, token) => service.GetStatusAsync(token), cancellationToken)).DraftChanged;
     }
 }

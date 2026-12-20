@@ -1,0 +1,123 @@
+@* The public site's pictures, slot by slot. A replacement is checked (type from its bytes, size),
+   cleaned of photo metadata, stored once, and goes into the draft. *@
+@page "/admin/site/images"
+@using CarWash.Hub.Domain.Entities.Site
+@using CarWash.Hub.Web.Components.Admin.Site
+@inherits LivePageBase
+@inject ISnackbar Snackbar
+
+<PageTitle>@L[DashboardText.SiteImagesTitle] · @L[DashboardText.AppName]</PageTitle>
+
+<header class="cw-page-head">
+    <h1 class="cw-h1">@L[DashboardText.SiteImagesTitle]</h1>
+</header>
+
+<SiteTabs />
+<p class="cw-muted">@L[DashboardText.SiteImagesHint]</p>
+
+@if (_images is null)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else
+{
+    <div class="cw-site-images">
+        @foreach (var image in _images)
+        {
+            var slot = image;
+            <section class="cw-card">
+                <h2 class="cw-card-title">@(IsArabic ? slot.LabelAr : slot.Label)</h2>
+                <div class="cw-site-thumb">
+                    @if (slot.MediaId is { } mediaId)
+                    {
+                        <img src="@SiteMediaEndpoints.Url(mediaId)" alt="" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span class="cw-muted">@L[DashboardText.SiteImageEmpty]</span>
+                    }
+                </div>
+                @if (slot.MediaId is not null)
+                {
+                    <p class="cw-muted cw-small cw-ltr">@L[DashboardText.SiteImageSize, slot.Width, slot.Height, Math.Max(1, slot.Length / 1024)] · @slot.ContentType</p>
+                }
+                @if (slot.AltTextKey is not null)
+                {
+                    <p class="cw-muted cw-small">@L[DashboardText.SiteImageAltWhere]</p>
+                }
+                @if (_errors.TryGetValue(slot.Slot, out var error))
+                {
+                    <MudAlert Severity="Severity.Error" Dense="true" Class="mb-2">@error</MudAlert>
+                }
+                <MudFileUpload T="IBrowserFile" Accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" FilesChanged="file => UploadAsync(slot, file)" Disabled="_busy">
+                    <CustomContent>
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.Upload" Disabled="_busy" OnClick="@context.OpenFilePickerAsync">@L[DashboardText.SiteImageReplace]</MudButton>
+                    </CustomContent>
+                </MudFileUpload>
+            </section>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<SiteImageDto>? _images;
+    private Dictionary<string, string> _errors = new(StringComparer.Ordinal);
+    private bool _busy;
+
+    private static bool IsArabic => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+
+    protected override bool IsRelevant(MachineActivityEvent activity) => false;
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken) =>
+        _images = (await Runner.QueryAsync<ISiteContentAdminService, SiteEditorDto>((service, token) => service.GetEditorAsync(token), cancellationToken)).Images;
+
+    private async Task UploadAsync(SiteImageDto slot, IBrowserFile? file)
+    {
+        if (file is null)
+        {
+            return;
+        }
+
+        _errors.Remove(slot.Slot);
+        if (file.Size > SiteMedia.MaxBytes)
+        {
+            _errors[slot.Slot] = L[DashboardText.SiteImageTooBig];
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            // Read fully before the command runs: the browser stream belongs to this circuit, not
+            // to the operation's own scope.
+            byte[] data;
+            await using (var stream = file.OpenReadStream(SiteMedia.MaxBytes, PageToken))
+            using (var buffer = new MemoryStream())
+            {
+                await stream.CopyToAsync(buffer, PageToken);
+                data = buffer.ToArray();
+            }
+
+            var request = new UploadSiteImageRequest { Slot = slot.Slot, FileName = file.Name, Data = data, RowVersion = slot.RowVersion };
+            var result = await Runner.CommandAsync<ISiteContentAdminService>((service, token) => service.UploadImageAsync(request, token), PageToken);
+            if (result.Succeeded)
+            {
+                Snackbar.Add(L[DashboardText.SiteImageReplaced], Severity.Success);
+            }
+            else
+            {
+                _errors[slot.Slot] = result.Errors?.SelectMany(e => e.Value).FirstOrDefault() ?? result.Message ?? string.Empty;
+            }
+
+            await RefreshAsync();
+        }
+        catch (IOException)
+        {
+            _errors[slot.Slot] = L[DashboardText.SiteImageTooBig];
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

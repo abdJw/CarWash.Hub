@@ -1,0 +1,10 @@
+@page
+@model IndexModel
+@if (Model.IsComingSoon)
+{
+    <partial name="_Message" model='new SiteMessageModel(Model.Site, Model.Site.T("common.comingSoonTitle"), Model.Site.T("footer.desc"))' />
+}
+else
+{
+    <partial name="_Sections" model="Model.Site" />
+}

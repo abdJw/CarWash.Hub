@@ -1,0 +1,117 @@
+@* Messages from the public site's contact form, newest first: by status, searchable, with a
+   "show more" button. A new request appears here on its own within seconds. *@
+@page "/admin/contact-requests"
+@using CarWash.Hub.Web.Components.Admin.Site
+@inherits LivePageBase
+
+<PageTitle>@L[DashboardText.ContactTitle] · @L[DashboardText.AppName]</PageTitle>
+
+<header class="cw-page-head">
+    <h1 class="cw-h1">@L[DashboardText.ContactTitle]</h1>
+</header>
+
+<SiteTabs />
+
+<div class="cw-filters cw-filters--wrap">
+    <div class="cw-segmented" role="group" aria-label="@L[DashboardText.ContactStatusLabel]">
+        @foreach (var (status, label) in Filters)
+        {
+            var value = status;
+            <button type="button" class="@(value == _status ? "is-selected" : null)" aria-pressed="@(value == _status ? "true" : "false")" @onclick="() => FilterAsync(value)">
+                @label @if (Count(value) is { } count && count > 0) {<span class="cw-count">@DashboardFormat.Number(count)</span>}
+            </button>
+        }
+    </div>
+    <MudTextField T="string" Value="_search" ValueChanged="SearchAsync" Placeholder="@L[DashboardText.ContactSearch]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Search" Clearable="true" DebounceInterval="400" Class="cw-search" />
+</div>
+
+@if (_list is null)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else if (_list.Items.Count == 0)
+{
+    <div class="cw-empty"><MudIcon Icon="@Icons.Material.Rounded.MarkEmailRead" Size="Size.Large" /><p>@L[DashboardText.ContactEmpty]</p></div>
+}
+else
+{
+    <div class="cw-admin-list">
+        @foreach (var request in _list.Items)
+        {
+            <article class="cw-admin-item @(request.Status == ContactRequestStatus.New ? "cw-contact-unread" : null)">
+                <div class="cw-admin-item-main">
+                    <div class="cw-admin-item-title">
+                        <span class="cw-status @StatusClass(request.Status)">@StatusLabel(request.Status)</span>
+                        <a class="cw-station-link" href="admin/contact-requests/@request.Id"><strong><bdi>@request.Name</bdi></strong></a>
+                        <span class="cw-ltr cw-muted">@request.Phone</span>
+                    </div>
+                    <div class="cw-admin-item-meta">
+                        <span><MudIcon Icon="@Icons.Material.Rounded.Label" Size="Size.Small" /> <bdi>@request.TopicText</bdi></span>
+                        <span><MudIcon Icon="@Icons.Material.Rounded.Schedule" Size="Size.Small" /> @Format.DateTime(request.CreatedAt)</span>
+                    </div>
+                    <p class="cw-site-message cw-muted"><bdi>@(request.Preview ?? L[DashboardText.ContactNoMessage])</bdi></p>
+                </div>
+                <div class="cw-admin-item-actions">
+                    <MudButton Variant="Variant.Outlined" Size="Size.Small" Href="@($"admin/contact-requests/{request.Id}")">@L[DashboardText.ContactOpenAction]</MudButton>
+                </div>
+            </article>
+        }
+    </div>
+    @if (_list.HasMore)
+    {
+        <div class="cw-load-more"><MudButton Variant="Variant.Outlined" OnClick="MoreAsync">@L[DashboardText.ContactLoadMore]</MudButton></div>
+    }
+}
+
+@code {
+    private const int PageSize = 50;
+
+    private ContactRequestListDto? _list;
+    private ContactRequestStatus? _status;
+    private string? _search;
+    private int _take = PageSize;
+
+    private IEnumerable<(ContactRequestStatus? Status, string Label)> Filters =>
+    [
+        (null, L[DashboardText.ContactAll]),
+        (ContactRequestStatus.New, L[DashboardText.ContactStatusNew]),
+        (ContactRequestStatus.Read, L[DashboardText.ContactStatusRead]),
+        (ContactRequestStatus.Replied, L[DashboardText.ContactStatusReplied]),
+        (ContactRequestStatus.Archived, L[DashboardText.ContactStatusArchived]),
+        (ContactRequestStatus.Spam, L[DashboardText.ContactStatusSpam]),
+    ];
+
+    protected override bool IsRelevant(MachineActivityEvent activity) => false;
+
+    protected override bool IsRelevant(ContactRequestsChangedEvent contacts) => true;
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken) =>
+        _list = await Runner.QueryAsync<IContactRequestService, ContactRequestListDto>(
+            (service, token) => service.ListAsync(new ContactRequestQuery { Status = _status, Search = _search, Take = _take }, token), cancellationToken);
+
+    private int? Count(ContactRequestStatus? status) =>
+        status is { } value ? _list?.Counts.GetValueOrDefault(value) : null;
+
+    private Task FilterAsync(ContactRequestStatus? status)
+    {
+        (_status, _take) = (status, PageSize);
+        return RefreshAsync();
+    }
+
+    private Task SearchAsync(string? search)
+    {
+        (_search, _take) = (search, PageSize);
+        return RefreshAsync();
+    }
+
+    private Task MoreAsync()
+    {
+        _take = Math.Min(_take + PageSize, ContactRequestQuery.MaxTake);
+        return RefreshAsync();
+    }
+
+    private string StatusLabel(ContactRequestStatus status) => ContactRequestText.Status(L, status);
+
+    private static string StatusClass(ContactRequestStatus status) => ContactRequestText.StatusClass(status);
+}

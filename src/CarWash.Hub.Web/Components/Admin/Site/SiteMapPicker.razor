@@ -1,0 +1,73 @@
+@* A copy of the public site's illustrative map - its roads, governorate names and pins - that
+   places a point where it is clicked, in percent, exactly as the site positions it. *@
+@inject IJSRuntime JS
+
+<div class="cw-site-map" @ref="_map" @onclick="PickAsync" role="button" tabindex="0" aria-label="@Hint">
+    <svg viewBox="0 0 600 400" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d="M222 40C196 120 226 200 270 252" stroke="#163752" stroke-width="10"></path>
+        <path d="M270 252C320 232 360 204 402 180" stroke="#163752" stroke-width="10"></path>
+        <path d="M402 180C420 120 440 60 480 -10" stroke="#122F48" stroke-width="7"></path>
+        <path d="M-10 330C100 300 200 270 270 252S450 330 610 370" stroke="#122F48" stroke-width="7"></path>
+        <path d="M222 40C260 30 300 20 610 40" stroke="#102A42" stroke-width="5"></path>
+    </svg>
+    @foreach (var label in Labels)
+    {
+        <span class="cw-site-map-label cw-site-map-text @(label.IsCurrent ? "is-current" : null)" style="@Position(label.X, label.Y)">@label.Text</span>
+    }
+    @foreach (var pin in Pins)
+    {
+        <span class="cw-site-map-pin" style="@Position(pin.X, pin.Y)"></span>
+    }
+    @if (ShowPoint)
+    {
+        <span class="cw-site-map-pin is-current" style="@Position(X, Y)"></span>
+    }
+</div>
+<p class="cw-muted cw-small mt-1">@Hint · <span class="cw-ltr">@SiteFormat(X), @SiteFormat(Y)</span></p>
+
+@code {
+    private ElementReference _map;
+
+    /// <summary>Gets or sets the point's left position, percent.</summary>
+    [Parameter]
+    public decimal X { get; set; }
+
+    /// <summary>Gets or sets the point's top position, percent.</summary>
+    [Parameter]
+    public decimal Y { get; set; }
+
+    /// <summary>Gets or sets whether to draw the point itself (off when it is a label being placed).</summary>
+    [Parameter]
+    public bool ShowPoint { get; set; } = true;
+
+    /// <summary>Gets or sets the other pins, for context.</summary>
+    [Parameter]
+    public IReadOnlyList<(decimal X, decimal Y)> Pins { get; set; } = [];
+
+    /// <summary>Gets or sets the governorate names on the map.</summary>
+    [Parameter]
+    public IReadOnlyList<(decimal X, decimal Y, string Text, bool IsCurrent)> Labels { get; set; } = [];
+
+    /// <summary>Gets or sets the instruction under the map.</summary>
+    [Parameter]
+    public string Hint { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets what happens when a point is picked.</summary>
+    [Parameter]
+    public EventCallback<(decimal X, decimal Y)> OnPick { get; set; }
+
+    // Left and top, never inset-inline: the map is geography and does not mirror in Arabic.
+    private static string Position(decimal x, decimal y) =>
+        $"left: {x.ToString("0.##", CultureInfo.InvariantCulture)}%; top: {y.ToString("0.##", CultureInfo.InvariantCulture)}%";
+
+    private static string SiteFormat(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private async Task PickAsync(MouseEventArgs args)
+    {
+        var point = await JS.InvokeAsync<decimal[]>("carwashHub.site.mapPoint", _map, args.ClientX, args.ClientY);
+        if (point is { Length: 2 })
+        {
+            await OnPick.InvokeAsync((point[0], point[1]));
+        }
+    }
+}

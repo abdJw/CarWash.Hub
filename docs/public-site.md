@@ -1,0 +1,151 @@
+# Public website (CarWash.Hub.Site) and its CMS
+
+The Cloud Route Tech website is a separate ASP.NET Core host, `src/CarWash.Hub.Site`. It renders the
+design template (*Cloud Route Tech Website — Home (AR / EN)*) as server-side Razor Pages, in Arabic
+at `/` and English at `/en`. Everything on the page is edited by Super Admins in the dashboard under
+**Public site**, saved as a draft, previewed, and published.
+
+No credentials belong on this page.
+
+## How it fits together
+
+```
+carwash.cloudroute-jo.com   (CarWash.Hub.Api + the dashboard)      cloudroute-jo.com / www   (CarWash.Hub.Site)
+  Public site pages (Super Admin)                                    Razor Pages + /js/site.js, no sign-in
+    edit the draft  ── site.* tables                                 reads the newest publication (cached, rechecked every 30 s)
+    Publish/Restore ── site.publications (JSON snapshot) ─────────►  /  and  /en
+    Preview         ── site.preview_tokens (30 min) ──────────────►  /preview/{token}  and  /en/preview/{token}
+    ContactRequestWorker (every 20 s) ◄── site.contact_requests ◄──  POST /contact  and  /en/contact
+      → live badge in the dashboard, e-mail over SMTP
+```
+
+- **One database.** All site tables live in the SQL schema `site` (`site.texts`, `site.list_items`,
+  `site.locations`, `site.governorates`, `site.settings`, `site.sections`, `site.images`,
+  `site.media`, `site.publications`, `site.preview_tokens`, `site.contact_requests`). The site's
+  locations are their own table, unrelated to `dbo.gas_stations`.
+- **The dashboard host owns the database.** It applies migrations (`Seed:ApplyMigrations`) and
+  seeds the template's content on start, publishing it as version 1 when nothing is published
+  yet. The site never migrates or seeds.
+- **E-mail is sent by the dashboard host**, not the site: the site only stores the request. The
+  SMTP password therefore never sits on the public site, and a recycle cannot lose a notification.
+
+## Editing and publishing (for the owner)
+
+| Page | What it does |
+|---|---|
+| Public site › Overview and publishing (`/admin/site`) | What is live and when it was published; whether the draft differs; values that still look like template placeholders (`[...]`, `example.com`); **Preview the draft** (a link valid for 30 minutes); **Publish**; the history with **Restore**. |
+| Content (`/admin/site/content`) | Every text, section by section, Arabic and English side by side; each section's lists (add, edit, reorder, hide, delete); hide or show a section. |
+| Locations (`/admin/site/locations`) | The public list and map: name, area, governorate, status (open / new / coming soon), position on the illustrative map (click to place), optional coordinates or a directions link; archive and restore; governorates. |
+| Images (`/admin/site/images`) | The six pictures. PNG, JPEG or WebP up to 3 MB; the type is checked from the file's bytes, photo metadata (EXIF/GPS) is removed. |
+| Contact and search (`/admin/site/settings`) | Phone, e-mail, Facebook link; the page title and description used by search engines and link previews. |
+| Contact requests (`/admin/contact-requests`) | Every message from the form: status tabs, search, call or WhatsApp, a note, delete for good. New ones show as a badge in the menu within about 20 seconds. |
+
+- Changes go to the **draft**. The public site changes only when someone presses **Publish**; it
+  shows the new version within about 30 seconds.
+- **Restore** puts an earlier version back into the draft *and* publishes it as a new version, so
+  the next Publish does not bring the newer edits back.
+- `{stations}` and `{governorates}` in texts and hero figures are replaced by the number of open
+  locations and of governorates that have one.
+- Before go-live, replace the template's placeholders - the overview lists them: the e-mail address
+  (`info@example.com`, `[البريد الإلكتروني]`), the future solutions (`[الحل القادم]`, `[حل مستقبلي]`),
+  the upcoming station, its opening date, and YallaCharge's location.
+
+## Security
+
+- **No sign-in on the site at all.** Editing happens only in the dashboard, Super Admins only; every
+  CMS service checks the role again.
+- **Headers on every response:** a content security policy that allows scripts only from
+  `/js/site.js` (no inline script or handler anywhere), styles from the page (the design is built on
+  style attributes), and nothing from any other origin - fonts and pictures are served by the site
+  itself. Also `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, a referrer policy, a
+  permissions policy, `Cross-Origin-Opener-Policy`, and HSTS for one year **without**
+  `includeSubDomains`, so the apex never forces HTTPS on other subdomains. Preview pages also send
+  `no-store`, `noindex` and no Referer.
+- **Contact form, outermost first:** a rate limit per address (5 per 15 minutes; an IPv6 address
+  counts as its /64), a global per-address limit on pages, the antiforgery token (a `__Host-`
+  cookie, Secure, HttpOnly, SameSite=Strict), a 16 KB body limit, a hidden honeypot field, a signed
+  timing token (anything sent within 3 seconds of the page is a script; tokens expire after 6 hours),
+  validation, and daily caps in the database (3 per phone number, 20 per address) that survive IIS
+  recycles. Messages with more than two links are stored as spam and never e-mailed. Names and
+  messages are stored as plain text with control and bidi-override characters removed, shown
+  encoded, and e-mailed as plain text.
+- **Content is plain text.** The CMS never stores HTML and the site never renders any.
+- **Pictures:** only those the live version shows are served at `/media/{id}`; unpublished uploads
+  are visible only in the dashboard (`/admin/site/media/{id}`, Super Admins).
+- **Compression:** the site's `web.config` turns IIS dynamic compression off, so a page holding the
+  antiforgery token is never compressed (BREACH). CSS, JavaScript and fonts are served
+  pre-compressed by the application.
+- **Logs:** no names, phones or messages are logged. In production `Microsoft.AspNetCore` logs at
+  Warning, so preview URLs (which hold the token) do not reach the application log; IIS's own logs
+  may still record them, and the token expires after 30 minutes.
+
+## Configuration
+
+**Site (`src/CarWash.Hub.Site`)** - in the server's `appsettings.Production.json`, never in the repository:
+
+| Key | Purpose |
+|---|---|
+| `ConnectionStrings:Default` | The same database as the dashboard. |
+| `SiteHost:CanonicalOrigin` | `https://cloudroute-jo.com` - canonical links, language alternates, sitemap, social previews. |
+| `AllowedHosts` | Defaults to `cloudroute-jo.com;www.cloudroute-jo.com;localhost`. Add the host's temporary address while testing on it. |
+| `SiteRateLimiting:*` | `Enabled`, `ContactPermitLimit` (5), `ContactWindowMinutes` (15), `PagePermitLimit` (240), `PageWindowSeconds` (60). |
+| `SiteContact:*` | `LimitsEnabled`, `PerPhonePerDay` (3), `PerIpPerDay` (20), `MaxLinks` (2). |
+
+`www.cloudroute-jo.com` is redirected permanently to `cloudroute-jo.com`.
+
+**Dashboard host (`src/CarWash.Hub.Api`)** - additions:
+
+| Key | Purpose |
+|---|---|
+| `Site:PublicBaseUrl` | `https://cloudroute-jo.com` - for the CMS's preview links and "open the live site". |
+| `Email:Enabled`, `Email:Host`, `Email:Port` (587), `Email:Security` (`StartTls` or `SslOnConnect`), `Email:UserName`, `Email:Password`, `Email:FromAddress`, `Email:FromName` | The SMTP account notifications are sent through. Off until `Enabled` is true. |
+| `ContactNotifications:Recipients` | The addresses that get an e-mail per request. Empty: no e-mail. |
+| `ContactNotifications:PollSeconds` (20), `EmailWindowHours` (48) | How often new requests are looked for; how old an unsent one may be and still be e-mailed. |
+| `Dashboard:PublicBaseUrl` | Already used for QR stickers; also the link in the notification e-mail. |
+
+## Running it locally
+
+```powershell
+dotnet run --project src/CarWash.Hub.Api --launch-profile https    # https://localhost:7180 - migrates and seeds
+dotnet run --project src/CarWash.Hub.Site --launch-profile https   # https://localhost:7190
+```
+
+Both read `carwash_hub_dev` from their `appsettings.Development.json`. Start the dashboard host first
+on a new database: it creates the `site` tables and publishes the template.
+
+## Tests
+
+- `tests/CarWash.Hub.UnitTests/Site` - the catalog, the page view (mirroring, Arabic digits, the dual,
+  counts, directions, invariant numbers), the image inspector, the text rules.
+- `tests/CarWash.Hub.IntegrationTests/Site` - seeding, publish, restore, preview expiry, list rules,
+  governorates, uploads, Super Admin only, contact requests and their caps.
+- `tests/CarWash.Hub.Site.IntegrationTests` - the site itself over HTTP: both languages, headers,
+  every contact-form protection, the rate limit's answer in the page's language, pictures, preview,
+  robots, sitemap and the 404 page. Its own database, `carwash_hub_site_test`.
+
+All three need `CARWASH_TEST_CONNECTION` (or Docker), like the rest of the integration tests.
+
+## Deploying (SmarterASP.NET)
+
+The site is its **own** SmarterASP site, separate from the dashboard's.
+
+1. **Create the site** in the SmarterASP panel (check that the plan allows a second one) and bind
+   `cloudroute-jo.com` and `www.cloudroute-jo.com` to it. Note its server's IP address.
+2. **DNS at Hostinger** (Domains → cloudroute-jo.com → DNS): an `A` record for `@` and one for `www`,
+   both to that IP. The `carwash` record stays as it is.
+3. **Certificates:** in the new site's SSL page, request a free Let's Encrypt certificate for both
+   names once DNS resolves. Check its expiry the same way as in [live-domain.md](live-domain.md).
+4. **Deploy the dashboard host first.** Its startup applies the `SiteCms` migration and seeds the
+   site content. Add `Site:PublicBaseUrl`, and the `Email` and `ContactNotifications` settings when
+   the SMTP account is ready, to its server-only `appsettings.Production.json`.
+5. **Deploy the site:** `dotnet publish src/CarWash.Hub.Site -c Release -o <dir>`, then a Web Deploy
+   `contentPath` sync to the new site with `-enableRule:AppOffline -enableRule:DoNotDeleteRule`.
+   Put its `appsettings.Production.json` (connection string, `SiteHost:CanonicalOrigin`) on the
+   server by the same route the dashboard's uses.
+6. **Check:** `https://cloudroute-jo.com/health/ready` says Healthy; `/` and `/en` render; the
+   response headers carry the CSP and HSTS; a test message from the form appears in the dashboard
+   within about 20 seconds (and by e-mail when configured).
+
+If SmarterASP ever puts a proxy in front of the site, every visitor would appear with the proxy's
+address and share one rate-limit bucket; the site would then need forwarded-header handling for that
+proxy's addresses.

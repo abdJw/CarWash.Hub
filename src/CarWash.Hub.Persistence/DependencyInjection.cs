@@ -92,6 +92,7 @@ public static class DependencyInjection
         services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<SiteContentSeeder>();
         services.AddScoped<IDbInitializer, DbInitializer>();
 
         // Singleton: each lease opens a connection of its own, and holds nothing between calls.

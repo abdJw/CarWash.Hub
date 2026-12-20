@@ -1,0 +1,48 @@
+@* Publishes the draft, with an optional note for the history. *@
+@inherits AdminDialogBase
+
+<MudDialog>
+    <DialogContent>
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@_error</MudAlert>
+        }
+        <div class="cw-form">
+            <p class="cw-muted">@L[DashboardText.SitePublishConfirm]</p>
+            <MudTextField @bind-Value="_note" Label="@L[DashboardText.SitePublishNote]" Variant="Variant.Outlined" MaxLength="200" />
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">@L[DashboardText.CommonCancel]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_publishing" StartIcon="@Icons.Material.Rounded.Publish" OnClick="SubmitAsync">@L[DashboardText.SitePublish]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private string? _note;
+    private string? _error;
+    private bool _publishing;
+
+    private async Task SubmitAsync()
+    {
+        _publishing = true;
+        _error = null;
+        try
+        {
+            var version = 0;
+            var result = await Runner.CommandAsync<ISitePublishingService>(async (service, token) => version = await service.PublishAsync(_note, token));
+            if (result.Succeeded)
+            {
+                Snackbar.Add(L[DashboardText.SitePublished, version], Severity.Success);
+                Dialog.Close(DialogResult.Ok(version));
+                return;
+            }
+
+            _error = result.Message;
+        }
+        finally
+        {
+            _publishing = false;
+        }
+    }
+}

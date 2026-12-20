@@ -1607,4 +1607,457 @@ public static class DashboardText
 
     /// <summary>There is no other active station. Add one on the Stations page first.</summary>
     public const string MoveNoStations = "Move_NoStations";
+
+    /// <summary>Public site</summary>
+    public const string NavSite = "Nav_Site";
+
+    /// <summary>Overview and publishing</summary>
+    public const string NavSiteOverview = "Nav_SiteOverview";
+
+    /// <summary>Content</summary>
+    public const string NavSiteContent = "Nav_SiteContent";
+
+    /// <summary>Locations</summary>
+    public const string NavSiteLocations = "Nav_SiteLocations";
+
+    /// <summary>Images</summary>
+    public const string NavSiteImages = "Nav_SiteImages";
+
+    /// <summary>Contact and search</summary>
+    public const string NavSiteSettings = "Nav_SiteSettings";
+
+    /// <summary>Contact requests</summary>
+    public const string NavContactRequests = "Nav_ContactRequests";
+
+    /// <summary>The public website: content, locations, publishing</summary>
+    public const string AdminSiteHint = "Admin_SiteHint";
+
+    /// <summary>Messages sent through the website</summary>
+    public const string AdminContactHint = "Admin_ContactHint";
+
+    /// <summary>Public site</summary>
+    public const string SiteOverviewTitle = "Site_OverviewTitle";
+
+    /// <summary>Live: version {0}</summary>
+    public const string SiteLiveVersion = "Site_LiveVersion";
+
+    /// <summary>Nothing has been published yet.</summary>
+    public const string SiteNothingPublished = "Site_NothingPublished";
+
+    /// <summary>Published {0} by {1}</summary>
+    public const string SitePublishedBy = "Site_PublishedBy";
+
+    /// <summary>Published {0}</summary>
+    public const string SitePublishedAt = "Site_PublishedAt";
+
+    /// <summary>The draft has changes that are not published yet.</summary>
+    public const string SiteDraftChanged = "Site_DraftChanged";
+
+    /// <summary>The draft matches the live site.</summary>
+    public const string SiteDraftSame = "Site_DraftSame";
+
+    /// <summary>Preview the draft</summary>
+    public const string SitePreview = "Site_Preview";
+
+    /// <summary>Open the preview</summary>
+    public const string SitePreviewOpen = "Site_PreviewOpen";
+
+    /// <summary>The link shows the draft, not the live site, and works for 30 minutes.</summary>
+    public const string SitePreviewHint = "Site_PreviewHint";
+
+    /// <summary>Set Site:PublicBaseUrl in the configuration to open previews.</summary>
+    public const string SitePreviewNoBase = "Site_PreviewNoBase";
+
+    /// <summary>Publish</summary>
+    public const string SitePublish = "Site_Publish";
+
+    /// <summary>Publish the draft</summary>
+    public const string SitePublishTitle = "Site_PublishTitle";
+
+    /// <summary>Note (optional)</summary>
+    public const string SitePublishNote = "Site_PublishNote";
+
+    /// <summary>The public site will show the draft within a minute.</summary>
+    public const string SitePublishConfirm = "Site_PublishConfirm";
+
+    /// <summary>Version {0} published.</summary>
+    public const string SitePublished = "Site_Published";
+
+    /// <summary>Still to fill in</summary>
+    public const string SitePlaceholdersTitle = "Site_PlaceholdersTitle";
+
+    /// <summary>These values still read like the template's placeholders.</summary>
+    public const string SitePlaceholdersHint = "Site_PlaceholdersHint";
+
+    /// <summary>No placeholders left.</summary>
+    public const string SitePlaceholdersNone = "Site_PlaceholdersNone";
+
+    /// <summary>Published versions</summary>
+    public const string SiteHistoryTitle = "Site_HistoryTitle";
+
+    /// <summary>Version {0}</summary>
+    public const string SiteVersion = "Site_Version";
+
+    /// <summary>Live</summary>
+    public const string SiteLiveChip = "Site_LiveChip";
+
+    /// <summary>Restored from version {0}</summary>
+    public const string SiteRestoredFrom = "Site_RestoredFrom";
+
+    /// <summary>Restore</summary>
+    public const string SiteRestore = "Site_Restore";
+
+    /// <summary>Restore version {0}?</summary>
+    public const string SiteRestoreTitle = "Site_RestoreTitle";
+
+    /// <summary>The draft will be replaced with version {0}, which is then published as a new version.</summary>
+    public const string SiteRestoreText = "Site_RestoreText";
+
+    /// <summary>Version {0} is live again, as version {1}.</summary>
+    public const string SiteRestored = "Site_Restored";
+
+    /// <summary>Open the live site</summary>
+    public const string SiteOpenLive = "Site_OpenLive";
+
+    /// <summary>the design template</summary>
+    public const string SiteBySystem = "Site_BySystem";
+
+    /// <summary>Site content</summary>
+    public const string SiteContentTitle = "Site_ContentTitle";
+
+    /// <summary>Changes are saved to the draft. Publish them from the overview.</summary>
+    public const string SiteContentHint = "Site_ContentHint";
+
+    /// <summary>Show this section</summary>
+    public const string SiteSectionVisible = "Site_SectionVisible";
+
+    /// <summary>Save texts</summary>
+    public const string SiteSaveTexts = "Site_SaveTexts";
+
+    /// <summary>Arabic</summary>
+    public const string SiteArabic = "Site_Arabic";
+
+    /// <summary>English</summary>
+    public const string SiteEnglish = "Site_English";
+
+    /// <summary>Texts</summary>
+    public const string SiteTextsTitle = "Site_TextsTitle";
+
+    /// <summary>Add</summary>
+    public const string SiteListAdd = "Site_ListAdd";
+
+    /// <summary>New entry</summary>
+    public const string SiteListItemNew = "Site_ListItemNew";
+
+    /// <summary>Edit entry</summary>
+    public const string SiteListItemEdit = "Site_ListItemEdit";
+
+    /// <summary>Hidden</summary>
+    public const string SiteListHidden = "Site_ListHidden";
+
+    /// <summary>This list always has {0} entries.</summary>
+    public const string SiteListFixed = "Site_ListFixed";
+
+    /// <summary>Shown on the site</summary>
+    public const string SiteListVisible = "Site_ListVisible";
+
+    /// <summary>Delete this entry?</summary>
+    public const string SiteDeleteEntryTitle = "Site_DeleteEntryTitle";
+
+    /// <summary>It will be removed from the draft.</summary>
+    public const string SiteDeleteEntryText = "Site_DeleteEntryText";
+
+    /// <summary>Delete</summary>
+    public const string SiteDelete = "Site_Delete";
+
+    /// <summary>Move up</summary>
+    public const string SiteMoveUp = "Site_MoveUp";
+
+    /// <summary>Move down</summary>
+    public const string SiteMoveDown = "Site_MoveDown";
+
+    /// <summary>Add point</summary>
+    public const string SiteAddChild = "Site_AddChild";
+
+    /// <summary>Available now</summary>
+    public const string SiteStatusLive = "Site_StatusLive";
+
+    /// <summary>Coming soon</summary>
+    public const string SiteStatusSoon = "Site_StatusSoon";
+
+    /// <summary>On the way</summary>
+    public const string SiteStatusOnTheWay = "Site_StatusOnTheWay";
+
+    /// <summary>The page in the other language shows the other field.</summary>
+    public const string SiteOtherLanguageNote = "Site_OtherLanguageNote";
+
+    /// <summary>Locations on the site</summary>
+    public const string SiteLocationsTitle = "Site_LocationsTitle";
+
+    /// <summary>These are the public list and map, separate from the stations the machines report to.</summary>
+    public const string SiteLocationsHint = "Site_LocationsHint";
+
+    /// <summary>Add location</summary>
+    public const string SiteLocationAdd = "Site_LocationAdd";
+
+    /// <summary>New location</summary>
+    public const string SiteLocationNew = "Site_LocationNew";
+
+    /// <summary>Edit location</summary>
+    public const string SiteLocationEdit = "Site_LocationEdit";
+
+    /// <summary>Open</summary>
+    public const string SiteLocationStatusLive = "Site_LocationStatusLive";
+
+    /// <summary>New</summary>
+    public const string SiteLocationStatusNew = "Site_LocationStatusNew";
+
+    /// <summary>Coming soon</summary>
+    public const string SiteLocationStatusSoon = "Site_LocationStatusSoon";
+
+    /// <summary>Not shown</summary>
+    public const string SiteLocationHidden = "Site_LocationHidden";
+
+    /// <summary>Archive</summary>
+    public const string SiteLocationArchive = "Site_LocationArchive";
+
+    /// <summary>Archive this location?</summary>
+    public const string SiteLocationArchiveTitle = "Site_LocationArchiveTitle";
+
+    /// <summary>It leaves the draft. You can bring it back from the archive.</summary>
+    public const string SiteLocationArchiveText = "Site_LocationArchiveText";
+
+    /// <summary>Archive</summary>
+    public const string SiteLocationsArchived = "Site_LocationsArchived";
+
+    /// <summary>Restore</summary>
+    public const string SiteLocationRestore = "Site_LocationRestore";
+
+    /// <summary>No archived locations.</summary>
+    public const string SiteLocationsArchiveEmpty = "Site_LocationsArchiveEmpty";
+
+    /// <summary>No locations yet.</summary>
+    public const string SiteLocationsEmpty = "Site_LocationsEmpty";
+
+    /// <summary>Click the map to place the pin.</summary>
+    public const string SiteMapHint = "Site_MapHint";
+
+    /// <summary>Governorate</summary>
+    public const string SiteFieldGovernorate = "Site_FieldGovernorateLabel";
+
+    /// <summary>Not decided yet</summary>
+    public const string SiteNoGovernorate = "Site_NoGovernorate";
+
+    /// <summary>Status</summary>
+    public const string SiteFieldStatus = "Site_FieldStatusLabel";
+
+    /// <summary>Name (English)</summary>
+    public const string SiteFieldNameEn = "Site_FieldNameEn";
+
+    /// <summary>Name (Arabic)</summary>
+    public const string SiteFieldNameAr = "Site_FieldNameAr";
+
+    /// <summary>Area or street (English)</summary>
+    public const string SiteFieldAreaEn = "Site_FieldAreaEn";
+
+    /// <summary>Area or street (Arabic)</summary>
+    public const string SiteFieldAreaAr = "Site_FieldAreaArLabel";
+
+    /// <summary>Hours in English (empty: the default wording)</summary>
+    public const string SiteFieldHoursEn = "Site_FieldHoursEn";
+
+    /// <summary>Hours in Arabic (empty: the default wording)</summary>
+    public const string SiteFieldHoursAr = "Site_FieldHoursAr";
+
+    /// <summary>Latitude (optional)</summary>
+    public const string SiteFieldLatitude = "Site_FieldLatitudeLabel";
+
+    /// <summary>Longitude (optional)</summary>
+    public const string SiteFieldLongitude = "Site_FieldLongitudeLabel";
+
+    /// <summary>Directions link (optional, https://)</summary>
+    public const string SiteFieldMapUrl = "Site_FieldMapUrlLabel";
+
+    /// <summary>Show on the site</summary>
+    public const string SiteFieldPublished = "Site_FieldPublished";
+
+    /// <summary>"Get directions" opens</summary>
+    public const string SiteDirectionsPreview = "Site_DirectionsPreview";
+
+    /// <summary>Governorates</summary>
+    public const string SiteGovernoratesTitle = "Site_GovernoratesTitle";
+
+    /// <summary>Add governorate</summary>
+    public const string SiteGovernorateAdd = "Site_GovernorateAdd";
+
+    /// <summary>New governorate</summary>
+    public const string SiteGovernorateNew = "Site_GovernorateNew";
+
+    /// <summary>Edit governorate</summary>
+    public const string SiteGovernorateEdit = "Site_GovernorateEdit";
+
+    /// <summary>Identifier (lower-case Latin, e.g. zarqa)</summary>
+    public const string SiteFieldSlug = "Site_FieldSlugLabel";
+
+    /// <summary>{0} location(s)</summary>
+    public const string SiteGovernorateLocations = "Site_GovernorateLocations";
+
+    /// <summary>Delete this governorate?</summary>
+    public const string SiteGovernorateDeleteTitle = "Site_GovernorateDeleteTitle";
+
+    /// <summary>Its filter, map label and footer link disappear from the site.</summary>
+    public const string SiteGovernorateDeleteText = "Site_GovernorateDeleteText";
+
+    /// <summary>Click the map to place its name.</summary>
+    public const string SiteMapLabelHint = "Site_MapLabelHint";
+
+    /// <summary>Site images</summary>
+    public const string SiteImagesTitle = "Site_ImagesTitle";
+
+    /// <summary>PNG, JPEG or WebP, up to 3 MB. Location data is removed from photos. Descriptions are edited with the content.</summary>
+    public const string SiteImagesHint = "Site_ImagesHint";
+
+    /// <summary>Replace</summary>
+    public const string SiteImageReplace = "Site_ImageReplace";
+
+    /// <summary>Picture replaced in the draft.</summary>
+    public const string SiteImageReplaced = "Site_ImageReplaced";
+
+    /// <summary>No picture</summary>
+    public const string SiteImageEmpty = "Site_ImageEmpty";
+
+    /// <summary>{0} × {1} px · {2} KB</summary>
+    public const string SiteImageSize = "Site_ImageSize";
+
+    /// <summary>Contact details and search engines</summary>
+    public const string SiteSettingsTitle = "Site_SettingsTitle";
+
+    /// <summary>Contact details</summary>
+    public const string SiteSettingsContact = "Site_SettingsContact";
+
+    /// <summary>Search engines and sharing</summary>
+    public const string SiteSettingsSeo = "Site_SettingsSeo";
+
+    /// <summary>Phone for calls (international, e.g. +962790383666)</summary>
+    public const string SiteFieldPhoneE164 = "Site_FieldPhoneE164";
+
+    /// <summary>Phone as shown (local)</summary>
+    public const string SiteFieldPhoneDisplay = "Site_FieldPhoneDisplayLabel";
+
+    /// <summary>Phone as shown (international)</summary>
+    public const string SiteFieldPhoneDisplayIntl = "Site_FieldPhoneDisplayIntl";
+
+    /// <summary>E-mail address</summary>
+    public const string SiteFieldEmail = "Site_FieldEmailLabel";
+
+    /// <summary>Facebook page link</summary>
+    public const string SiteFieldFacebook = "Site_FieldFacebookLabel";
+
+    /// <summary>Page title (English)</summary>
+    public const string SiteFieldMetaTitleEn = "Site_FieldMetaTitleEn";
+
+    /// <summary>Page title (Arabic)</summary>
+    public const string SiteFieldMetaTitleAr = "Site_FieldMetaTitleAr";
+
+    /// <summary>Page description (English)</summary>
+    public const string SiteFieldMetaDescriptionEn = "Site_FieldMetaDescriptionEn";
+
+    /// <summary>Page description (Arabic)</summary>
+    public const string SiteFieldMetaDescriptionAr = "Site_FieldMetaDescriptionAr";
+
+    /// <summary>Contact requests</summary>
+    public const string ContactTitle = "Contact_Title";
+
+    /// <summary>No requests here.</summary>
+    public const string ContactEmpty = "Contact_Empty";
+
+    /// <summary>Search name, phone or message</summary>
+    public const string ContactSearch = "Contact_Search";
+
+    /// <summary>All</summary>
+    public const string ContactAll = "Contact_All";
+
+    /// <summary>New</summary>
+    public const string ContactStatusNew = "Contact_StatusNew";
+
+    /// <summary>Read</summary>
+    public const string ContactStatusRead = "Contact_StatusRead";
+
+    /// <summary>Replied</summary>
+    public const string ContactStatusReplied = "Contact_StatusReplied";
+
+    /// <summary>Archived</summary>
+    public const string ContactStatusArchived = "Contact_StatusArchived";
+
+    /// <summary>Spam</summary>
+    public const string ContactStatusSpam = "Contact_StatusSpam";
+
+    /// <summary>Show more</summary>
+    public const string ContactLoadMore = "Contact_LoadMore";
+
+    /// <summary>Contact request #{0}</summary>
+    public const string ContactDetailTitle = "Contact_DetailTitle";
+
+    /// <summary>Call</summary>
+    public const string ContactCall = "Contact_Call";
+
+    /// <summary>WhatsApp</summary>
+    public const string ContactWhatsApp = "Contact_WhatsApp";
+
+    /// <summary>Received {0}</summary>
+    public const string ContactReceived = "Contact_Received";
+
+    /// <summary>Page language: {0}</summary>
+    public const string ContactPageLanguage = "Contact_PageLanguage";
+
+    /// <summary>E-mailed {0}</summary>
+    public const string ContactEmailed = "Contact_Emailed";
+
+    /// <summary>No e-mail sent</summary>
+    public const string ContactNotEmailed = "Contact_NotEmailed";
+
+    /// <summary>Note (only admins see it)</summary>
+    public const string ContactNote = "Contact_Note";
+
+    /// <summary>Status</summary>
+    public const string ContactStatusLabel = "Contact_StatusLabel";
+
+    /// <summary>Delete for good</summary>
+    public const string ContactDelete = "Contact_Delete";
+
+    /// <summary>Delete this request for good?</summary>
+    public const string ContactDeleteTitle = "Contact_DeleteTitle";
+
+    /// <summary>It cannot be brought back.</summary>
+    public const string ContactDeleteText = "Contact_DeleteText";
+
+    /// <summary>Request deleted.</summary>
+    public const string ContactDeleted = "Contact_Deleted";
+
+    /// <summary>(no message)</summary>
+    public const string ContactNoMessage = "Contact_NoMessage";
+
+    /// <summary>Contact requests: {0} new</summary>
+    public const string ContactBadgeLabel = "Contact_BadgeLabel";
+
+    /// <summary>New contact request from the website</summary>
+    public const string ContactNewToast = "Contact_NewToast";
+
+    /// <summary>Open</summary>
+    public const string ContactOpenAction = "Contact_OpenAction";
+
+    /// <summary>All requests</summary>
+    public const string ContactBack = "Contact_Back";
+
+    /// <summary>Address {0}</summary>
+    public const string ContactAddress = "Contact_Address";
+
+    /// <summary>This request no longer exists.</summary>
+    public const string ContactNotFound = "Contact_NotFound";
+
+    /// <summary>The picture must be at most 3 MB.</summary>
+    public const string SiteImageTooBig = "Site_ImageTooBig";
+
+    /// <summary>Its description for screen readers is edited under Content.</summary>
+    public const string SiteImageAltWhere = "Site_ImageAltWhere";
 }

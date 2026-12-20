@@ -1,0 +1,140 @@
+@* One entry of a site list - or one point under a partnership option. Shows only the fields the
+   list uses, each in Arabic and English. *@
+@inherits AdminDialogBase
+
+<MudDialog>
+    <DialogContent>
+        @if (Message is not null)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@Message</MudAlert>
+        }
+        <div class="cw-form">
+            <div class="cw-site-pair">
+                <div dir="rtl"><MudTextField @bind-Value="_titleAr" Label="@($"{TitleLabel} · {L[DashboardText.SiteArabic]}")" Variant="Variant.Outlined" Lines="2" Sizing="InputSizing.Auto"
+                                             Error="@HasError(nameof(SaveSiteListItemRequest.TitleAr))" ErrorText="@ErrorOf(nameof(SaveSiteListItemRequest.TitleAr))" /></div>
+                <div dir="ltr"><MudTextField @bind-Value="_title" Label="@($"{TitleLabel} · {L[DashboardText.SiteEnglish]}")" Variant="Variant.Outlined" Lines="2" Sizing="InputSizing.Auto"
+                                             Error="@HasError(nameof(SaveSiteListItemRequest.Title))" ErrorText="@ErrorOf(nameof(SaveSiteListItemRequest.Title))" /></div>
+            </div>
+            @if (!IsChild && Definition.Uses(SiteListField.Subtitle))
+            {
+                <div class="cw-site-pair">
+                    <div dir="rtl"><MudTextField @bind-Value="_subtitleAr" Label="@($"{FieldLabel(SiteListField.Subtitle)} · {L[DashboardText.SiteArabic]}")" Variant="Variant.Outlined" Lines="2" Sizing="InputSizing.Auto"
+                                                 Error="@HasError(nameof(SaveSiteListItemRequest.SubtitleAr))" ErrorText="@ErrorOf(nameof(SaveSiteListItemRequest.SubtitleAr))" /></div>
+                    <div dir="ltr"><MudTextField @bind-Value="_subtitle" Label="@($"{FieldLabel(SiteListField.Subtitle)} · {L[DashboardText.SiteEnglish]}")" Variant="Variant.Outlined" Lines="2" Sizing="InputSizing.Auto"
+                                                 Error="@HasError(nameof(SaveSiteListItemRequest.Subtitle))" ErrorText="@ErrorOf(nameof(SaveSiteListItemRequest.Subtitle))" /></div>
+                </div>
+            }
+            @if (!IsChild && Definition.Uses(SiteListField.Detail))
+            {
+                <div class="cw-site-pair">
+                    <div dir="rtl"><MudTextField @bind-Value="_detailAr" Label="@($"{FieldLabel(SiteListField.Detail)} · {L[DashboardText.SiteArabic]}")" Variant="Variant.Outlined"
+                                                 Error="@HasError(nameof(SaveSiteListItemRequest.DetailAr))" ErrorText="@ErrorOf(nameof(SaveSiteListItemRequest.DetailAr))" /></div>
+                    <div dir="ltr"><MudTextField @bind-Value="_detail" Label="@($"{FieldLabel(SiteListField.Detail)} · {L[DashboardText.SiteEnglish]}")" Variant="Variant.Outlined"
+                                                 Error="@HasError(nameof(SaveSiteListItemRequest.Detail))" ErrorText="@ErrorOf(nameof(SaveSiteListItemRequest.Detail))" /></div>
+                </div>
+            }
+            @if (!IsChild && Definition.Uses(SiteListField.Value))
+            {
+                <MudTextField @bind-Value="_value" Label="@FieldLabel(SiteListField.Value)" Variant="Variant.Outlined" Class="cw-ltr-input"
+                              Error="@HasError(nameof(SaveSiteListItemRequest.Value))" ErrorText="@ErrorOf(nameof(SaveSiteListItemRequest.Value))" />
+            }
+            @if (!IsChild && Definition.Uses(SiteListField.Number))
+            {
+                <MudNumericField @bind-Value="_number" Label="@FieldLabel(SiteListField.Number)" Variant="Variant.Outlined" Min="0m" Max="100m"
+                                 Error="@HasError(nameof(SaveSiteListItemRequest.Number))" ErrorText="@ErrorOf(nameof(SaveSiteListItemRequest.Number))" />
+            }
+            @if (!IsChild && Definition.Uses(SiteListField.Status))
+            {
+                <MudSelect T="SiteItemStatus?" @bind-Value="_status" Label="@FieldLabel(SiteListField.Status)" Variant="Variant.Outlined"
+                           Error="@HasError(nameof(SaveSiteListItemRequest.Status))" ErrorText="@ErrorOf(nameof(SaveSiteListItemRequest.Status))">
+                    <MudSelectItem T="SiteItemStatus?" Value="SiteItemStatus.Live">@L[DashboardText.SiteStatusLive]</MudSelectItem>
+                    <MudSelectItem T="SiteItemStatus?" Value="SiteItemStatus.Soon">@L[DashboardText.SiteStatusSoon]</MudSelectItem>
+                    <MudSelectItem T="SiteItemStatus?" Value="SiteItemStatus.OnTheWay">@L[DashboardText.SiteStatusOnTheWay]</MudSelectItem>
+                </MudSelect>
+            }
+            @if (!IsChild && Definition.Uses(SiteListField.Flag))
+            {
+                <MudSwitch @bind-Value="_flag" Label="@FieldLabel(SiteListField.Flag)" Color="Color.Primary" />
+            }
+            @if (!IsChild)
+            {
+                <MudSwitch @bind-Value="_visible" Label="@L[DashboardText.SiteListVisible]" Color="Color.Primary" />
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">@L[DashboardText.CommonCancel]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Saving" OnClick="SubmitAsync">@L[DashboardText.CommonSave]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    /// <summary>Gets or sets the list the entry belongs to.</summary>
+    [Parameter, EditorRequired]
+    public SiteListDefinition Definition { get; set; } = default!;
+
+    /// <summary>Gets or sets the entry to edit; null to add one.</summary>
+    [Parameter]
+    public SiteListItemDto? Item { get; set; }
+
+    /// <summary>Gets or sets the parent, when this is a point under an entry.</summary>
+    [Parameter]
+    public Guid? ParentId { get; set; }
+
+    private string _title = string.Empty;
+    private string _titleAr = string.Empty;
+    private string? _subtitle;
+    private string? _subtitleAr;
+    private string? _detail;
+    private string? _detailAr;
+    private string? _value;
+    private decimal? _number;
+    private SiteItemStatus? _status;
+    private bool _flag;
+    private bool _visible = true;
+
+    private bool IsChild => ParentId is not null;
+
+    private static bool IsArabic => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+
+    private string TitleLabel => IsChild
+        ? (IsArabic ? Definition.ChildLabelAr : Definition.ChildLabel) ?? string.Empty
+        : FieldLabel(SiteListField.Title);
+
+    private string FieldLabel(SiteListField field) =>
+        Definition.Fields.FirstOrDefault(spec => spec.Field == field) is { } spec ? (IsArabic ? spec.LabelAr : spec.Label) : field.ToString();
+
+    protected override void OnInitialized()
+    {
+        if (Item is { } item)
+        {
+            (_title, _titleAr, _subtitle, _subtitleAr, _detail, _detailAr) = (item.Title, item.TitleAr, item.Subtitle, item.SubtitleAr, item.Detail, item.DetailAr);
+            (_value, _number, _status, _flag, _visible) = (item.Value, item.Number, item.Status, item.Flag, item.IsVisible);
+        }
+        else if (Definition.Uses(SiteListField.Status))
+        {
+            _status = SiteItemStatus.Soon;
+        }
+    }
+
+    private Task SubmitAsync() => SaveAsync<ISiteContentAdminService>((service, token) => service.SaveListItemAsync(
+        new SaveSiteListItemRequest
+        {
+            Id = Item?.Id,
+            ListKey = Definition.Key,
+            ParentId = ParentId ?? Item?.ParentId,
+            Title = _title,
+            TitleAr = _titleAr,
+            Subtitle = _subtitle,
+            SubtitleAr = _subtitleAr,
+            Detail = _detail,
+            DetailAr = _detailAr,
+            Value = _value,
+            Number = _number,
+            Status = _status,
+            Flag = _flag,
+            IsVisible = IsChild || _visible,
+            RowVersion = Item?.RowVersion,
+        },
+        token));
+}

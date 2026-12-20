@@ -1,0 +1,100 @@
+@model SiteRenderModel
+@{
+    var pv = Model.Page;
+}
+<section id="partners" style="margin-top: 140px; background: #EEF3F7; color: #071628">
+<div style="max-width: 1280px; margin: 0 auto; padding: 104px 32px; display: flex; flex-wrap: wrap; gap: 40px">
+<div style="flex: 0 1 220px; display: flex; flex-direction: column; gap: 6px">
+<span class="hd" style="font-size: 96px; font-weight: 900; line-height: 1; color: #12699A">@pv.SectionNumber("partners")</span>
+<span style="font-size: 15px; font-weight: 600; color: #3D5568">@Model.T("partners.kicker")</span>
+</div>
+<div style="flex: 1 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 64px">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<span class="hd" dir="ltr" style="font-size: 15px; font-weight: 700; color: #12699A; text-align: start">@Model.T("partners.tagline")</span>
+<h2 class="hd" style="margin: 0; font-size: clamp(32px, 4vw, 56px); line-height: 1.2; font-weight: 800">@Model.T("partners.title")</h2>
+<p style="margin: 0; color: #3D5568; font-size: 19px; max-width: 760px; white-space: pre-line">@Model.T("partners.body")</p>
+<p class="hd" style="margin: 0; font-size: 22px; font-weight: 800">@Model.T("partners.line")</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 6px">
+<span style="font-size: 14px; font-weight: 700; color: #3D5568">@Model.T("partners.sectorsTitle"):</span>
+@foreach (var sector in pv.List("partners.sectors")){<span style="font-size: 15px; font-weight: 600; border-bottom: 2px solid #F5B81C">@sector.Title</span>}
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 24px">
+<h3 class="hd" style="margin: 0; font-size: 28px; font-weight: 800">@Model.T("partners.valueTitle")</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 32px">
+@foreach (var value in pv.PartnerValues)
+{
+<div style="border-top: 1.5px solid #071628; padding: 20px 0 28px; display: flex; flex-direction: column; gap: 8px">
+<span class="hd" style="font-size: 14px; font-weight: 900; color: #12699A">@value.Number</span>
+<span class="hd" style="font-size: 20px; font-weight: 800">@value.Title</span>
+<span style="font-size: 15px; color: #3D5568">@value.Description</span>
+</div>
+}
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 3 1 340px; min-width: 0; background: #071628; color: #F2F6F9; border-radius: 4px; padding: 32px; display: flex; flex-direction: column; gap: 14px">
+<h3 class="hd" style="margin: 0; font-size: 22px; font-weight: 800; color: #2EA8E6">@Model.T("partners.providesTitle")</h3>
+@foreach (var item in pv.List("partners.provides")){<div style="display: flex; gap: 12px; font-size: 16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2EA8E6" stroke-width="2.4" aria-hidden="true" style="flex-shrink: 0; margin-top: 4px"><path d="M4 12.5l5 5L20 6.5"></path></svg>@item.Title</div>}
+</div>
+<div style="flex: 2 1 280px; min-width: 0; background: #F5B81C; border-radius: 4px; padding: 32px; display: flex; flex-direction: column; gap: 14px">
+<h3 class="hd" style="margin: 0; font-size: 22px; font-weight: 800">@Model.T("partners.requiresTitle")</h3>
+@foreach (var item in pv.List("partners.requires")){<div style="display: flex; gap: 12px; font-size: 16px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#071628" stroke-width="2.4" aria-hidden="true" style="flex-shrink: 0; margin-top: 4px"><path d="M4 12.5l5 5L20 6.5"></path></svg>@item.Title</div>}
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 24px">
+<h3 class="hd" style="margin: 0; font-size: 28px; font-weight: 800">@Model.T("partners.optionsTitle")</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+@foreach (var option in pv.Options)
+{
+<div style="flex: 1 1 340px; min-width: 0; border: 1.5px solid #071628; border-radius: 4px; padding: 28px; display: flex; flex-direction: column; gap: 18px; background: #FFFFFF">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span class="hd" style="font-size: 20px; font-weight: 800">@option.Title</span><span class="hd" dir="ltr" style="font-size: 38px; font-weight: 900; color: #12699A">@option.Ratio</span></div>
+<div style="display: flex; height: 44px; border-radius: 3px; overflow: hidden; font-size: 13px; font-weight: 700">
+<span class="grow" style="width: @(option.Share)%; background: #071628; color: #F2F6F9; display: flex; align-items: center; padding-inline-start: 12px; transform-origin: @pv.Origin">@option.CompanyLabel</span>
+<span style="flex: 1; background: #F5B81C; display: flex; align-items: center; justify-content: flex-end; padding-inline-end: 12px">@option.StationLabel</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+@foreach (var point in option.Points){<div style="display: flex; gap: 10px; font-size: 15px; color: #3D5568"><span style="width: 6px; height: 6px; margin-top: 10px; background: #12699A; flex-shrink: 0"></span>@point</div>}
+</div>
+</div>
+}
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h3 class="hd" style="margin: 0; font-size: 22px; font-weight: 800">@Model.T("partners.exampleTitle")</h3>
+<p style="margin: 0; font-size: 15px; color: #3D5568">@Model.T("partners.exampleSub")</p>
+<div style="overflow-x: auto">
+<table class="tb" style="min-width: 560px; background: #FFFFFF; font-size: 15px">
+<thead><tr><th scope="col" style="width: 46%; background: #071628; color: #F2F6F9; font-weight: 700">@Model.T("partners.exampleH0")</th><th scope="col" style="width: 27%; background: #071628; color: #F2F6F9; font-weight: 700">@Model.T("partners.exampleH1")</th><th scope="col" style="width: 27%; background: #071628; color: #F2F6F9; font-weight: 700">@Model.T("partners.exampleH2")</th></tr></thead>
+<tbody>
+@foreach (var row in pv.List("partners.example"))
+{
+    if (row.Flag)
+    {
+<tr><th scope="row" style="font-weight: 800; background: #FFF4D6">@row.Title</th><td style="font-weight: 800; background: #FFF4D6">@row.Subtitle</td><td style="font-weight: 800; background: #FFF4D6">@row.Detail</td></tr>
+    }
+    else
+    {
+<tr><th scope="row" style="font-weight: 600">@row.Title</th><td>@row.Subtitle</td><td>@row.Detail</td></tr>
+    }
+}
+</tbody>
+</table>
+</div>
+<p style="margin: 0; font-size: 13px; color: #3D5568; white-space: pre-line">@Model.T("partners.exampleNote")</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; background: #071628; color: #F2F6F9; border-radius: 4px; padding: 36px">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<h3 class="hd" style="margin: 0; font-size: 28px; font-weight: 800">@Model.T("partners.joinTitle")</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 15px; color: #B9CBD8">@foreach (var item in pv.List("partners.join")){<span style="display: flex; align-items: center; gap: 8px"><span style="width: 6px; height: 6px; border-radius: 50%; background: #F5B81C"></span>@item.Title</span>}</div>
+</div>
+<a class="btn arw" href="#contact" style="min-height: 56px; padding: 0 26px; border-radius: 4px; background: #F5B81C; color: #071628; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 12px">@Model.T("partners.joinButton")<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</div>
+</div>
+</div>
+</section>

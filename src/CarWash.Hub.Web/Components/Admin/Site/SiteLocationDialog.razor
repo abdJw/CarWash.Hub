@@ -1,0 +1,135 @@
+@* A location on the public site: names, governorate, status, where its pin sits on the illustrative
+   map, and how "Get directions" finds it. *@
+@inherits AdminDialogBase
+
+<MudDialog>
+    <DialogContent>
+        @if (Message is not null)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@Message</MudAlert>
+        }
+        <div class="cw-form">
+            <div class="cw-site-pair">
+                <div dir="rtl"><MudTextField @bind-Value="_nameAr" Label="@L[DashboardText.SiteFieldNameAr]" Variant="Variant.Outlined" MaxLength="200"
+                                             Error="@HasError(nameof(SaveSiteLocationRequest.NameAr))" ErrorText="@ErrorOf(nameof(SaveSiteLocationRequest.NameAr))" /></div>
+                <div dir="ltr"><MudTextField @bind-Value="_name" Label="@L[DashboardText.SiteFieldNameEn]" Variant="Variant.Outlined" MaxLength="200"
+                                             Error="@HasError(nameof(SaveSiteLocationRequest.Name))" ErrorText="@ErrorOf(nameof(SaveSiteLocationRequest.Name))" /></div>
+            </div>
+            <div class="cw-site-pair">
+                <div dir="rtl"><MudTextField @bind-Value="_areaAr" Label="@L[DashboardText.SiteFieldAreaAr]" Variant="Variant.Outlined" MaxLength="200"
+                                             Error="@HasError(nameof(SaveSiteLocationRequest.AreaAr))" ErrorText="@ErrorOf(nameof(SaveSiteLocationRequest.AreaAr))" /></div>
+                <div dir="ltr"><MudTextField @bind-Value="_area" Label="@L[DashboardText.SiteFieldAreaEn]" Variant="Variant.Outlined" MaxLength="200"
+                                             Error="@HasError(nameof(SaveSiteLocationRequest.Area))" ErrorText="@ErrorOf(nameof(SaveSiteLocationRequest.Area))" /></div>
+            </div>
+            <div class="cw-site-pair">
+                <MudSelect T="Guid?" @bind-Value="_governorateId" Label="@L[DashboardText.SiteFieldGovernorate]" Variant="Variant.Outlined">
+                    <MudSelectItem T="Guid?" Value="null">@L[DashboardText.SiteNoGovernorate]</MudSelectItem>
+                    @foreach (var governorate in Governorates)
+                    {
+                        <MudSelectItem T="Guid?" Value="governorate.Id">@(IsArabic ? governorate.NameAr : governorate.Name)</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudSelect T="SiteLocationStatus" @bind-Value="_status" Label="@L[DashboardText.SiteFieldStatus]" Variant="Variant.Outlined">
+                    <MudSelectItem T="SiteLocationStatus" Value="SiteLocationStatus.Live">@L[DashboardText.SiteLocationStatusLive]</MudSelectItem>
+                    <MudSelectItem T="SiteLocationStatus" Value="SiteLocationStatus.New">@L[DashboardText.SiteLocationStatusNew]</MudSelectItem>
+                    <MudSelectItem T="SiteLocationStatus" Value="SiteLocationStatus.ComingSoon">@L[DashboardText.SiteLocationStatusSoon]</MudSelectItem>
+                </MudSelect>
+            </div>
+            <SiteMapPicker X="_x" Y="_y" Pins="Pins" Labels="MapLabels" Hint="@L[DashboardText.SiteMapHint]" OnPick="Pick" />
+            @if (HasError(nameof(SaveSiteLocationRequest.MapX)) || HasError(nameof(SaveSiteLocationRequest.MapY)))
+            {
+                <span class="mud-error-text mud-typography-caption">@(ErrorOf(nameof(SaveSiteLocationRequest.MapX)) ?? ErrorOf(nameof(SaveSiteLocationRequest.MapY)))</span>
+            }
+            <div class="cw-site-pair">
+                <div dir="rtl"><MudTextField @bind-Value="_hoursAr" Label="@L[DashboardText.SiteFieldHoursAr]" Variant="Variant.Outlined" MaxLength="200"
+                                             Error="@HasError(nameof(SaveSiteLocationRequest.HoursAr))" ErrorText="@ErrorOf(nameof(SaveSiteLocationRequest.HoursAr))" /></div>
+                <div dir="ltr"><MudTextField @bind-Value="_hours" Label="@L[DashboardText.SiteFieldHoursEn]" Variant="Variant.Outlined" MaxLength="200"
+                                             Error="@HasError(nameof(SaveSiteLocationRequest.Hours))" ErrorText="@ErrorOf(nameof(SaveSiteLocationRequest.Hours))" /></div>
+            </div>
+            <div class="cw-site-pair">
+                <MudNumericField T="decimal?" @bind-Value="_latitude" Label="@L[DashboardText.SiteFieldLatitude]" Variant="Variant.Outlined" Min="-90m" Max="90m" Format="0.######" HideSpinButtons="true" Class="cw-ltr-input"
+                                 Error="@HasError(nameof(SaveSiteLocationRequest.Latitude))" ErrorText="@ErrorOf(nameof(SaveSiteLocationRequest.Latitude))" />
+                <MudNumericField T="decimal?" @bind-Value="_longitude" Label="@L[DashboardText.SiteFieldLongitude]" Variant="Variant.Outlined" Min="-180m" Max="180m" Format="0.######" HideSpinButtons="true" Class="cw-ltr-input"
+                                 Error="@HasError(nameof(SaveSiteLocationRequest.Longitude))" ErrorText="@ErrorOf(nameof(SaveSiteLocationRequest.Longitude))" />
+            </div>
+            <MudTextField @bind-Value="_mapUrl" Label="@L[DashboardText.SiteFieldMapUrl]" Variant="Variant.Outlined" MaxLength="500" Class="cw-ltr-input" InputType="InputType.Url"
+                          Error="@HasError(nameof(SaveSiteLocationRequest.MapUrl))" ErrorText="@ErrorOf(nameof(SaveSiteLocationRequest.MapUrl))" />
+            @if (Location?.DirectionsUrl is { } directions && _status != SiteLocationStatus.ComingSoon)
+            {
+                <p class="cw-muted cw-small">@L[DashboardText.SiteDirectionsPreview]: <MudLink Href="@directions" Target="_blank" rel="noopener noreferrer" Class="cw-site-link">@directions</MudLink></p>
+            }
+            <MudSwitch @bind-Value="_published" Label="@L[DashboardText.SiteFieldPublished]" Color="Color.Primary" />
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">@L[DashboardText.CommonCancel]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Saving" OnClick="SubmitAsync">@L[DashboardText.CommonSave]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    /// <summary>Gets or sets the location to edit; null to add one.</summary>
+    [Parameter]
+    public SiteLocationDto? Location { get; set; }
+
+    /// <summary>Gets or sets the governorates to choose from.</summary>
+    [Parameter]
+    public IReadOnlyList<SiteGovernorateDto> Governorates { get; set; } = [];
+
+    /// <summary>Gets or sets the other locations, as context on the map.</summary>
+    [Parameter]
+    public IReadOnlyList<(decimal X, decimal Y)> Pins { get; set; } = [];
+
+    private string _name = string.Empty;
+    private string _nameAr = string.Empty;
+    private string _area = string.Empty;
+    private string _areaAr = string.Empty;
+    private Guid? _governorateId;
+    private SiteLocationStatus _status = SiteLocationStatus.Live;
+    private string? _hours;
+    private string? _hoursAr;
+    private decimal _x = 50;
+    private decimal _y = 50;
+    private decimal? _latitude;
+    private decimal? _longitude;
+    private string? _mapUrl;
+    private bool _published = true;
+
+    private static bool IsArabic => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+
+    private IReadOnlyList<(decimal X, decimal Y, string Text, bool IsCurrent)> MapLabels =>
+        [.. Governorates.Where(g => g.IsVisible).Select(g => (g.MapLabelX, g.MapLabelY, IsArabic ? g.NameAr : g.Name, false))];
+
+    protected override void OnInitialized()
+    {
+        if (Location is { } l)
+        {
+            (_name, _nameAr, _area, _areaAr, _governorateId, _status) = (l.Name, l.NameAr, l.Area, l.AreaAr, l.GovernorateId, l.Status);
+            (_hours, _hoursAr, _x, _y, _latitude, _longitude, _mapUrl, _published) = (l.Hours, l.HoursAr, l.MapX, l.MapY, l.Latitude, l.Longitude, l.MapUrl, l.IsPublished);
+        }
+    }
+
+    private void Pick((decimal X, decimal Y) point) => (_x, _y) = point;
+
+    private Task SubmitAsync() => SaveAsync<ISiteLocationAdminService>((service, token) => service.SaveLocationAsync(
+        new SaveSiteLocationRequest
+        {
+            Id = Location?.Id,
+            GovernorateId = _governorateId,
+            Name = _name,
+            NameAr = _nameAr,
+            Area = _area,
+            AreaAr = _areaAr,
+            Status = _status,
+            Hours = _hours,
+            HoursAr = _hoursAr,
+            MapX = _x,
+            MapY = _y,
+            Latitude = _latitude,
+            Longitude = _longitude,
+            MapUrl = _mapUrl,
+            IsPublished = _published,
+            RowVersion = Location?.RowVersion,
+        },
+        token));
+}
