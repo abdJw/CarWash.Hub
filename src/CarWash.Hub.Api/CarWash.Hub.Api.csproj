@@ -17,6 +17,13 @@
          own does not get the framework's web assets (blazor.web.js) unless asked:
          https://github.com/dotnet/aspnetcore/issues/64381 -->
     <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+    <!-- Both sites share the hosting plan's only IIS application pool, and a pool can hold just one
+         in-process app. Each therefore runs in its own process behind IIS; IIS passes the client's
+         address and scheme on, and the framework's IIS integration reads them. Changing one site back
+         to InProcess while the other shares its pool takes both down. See docs/public-site.md. -->
+    <AspNetCoreHostingModel>OutOfProcess</AspNetCoreHostingModel>
+    <!-- The pool has 512 MB for both processes; workstation GC keeps each heap small. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
   </PropertyGroup>
 
   <ItemGroup>

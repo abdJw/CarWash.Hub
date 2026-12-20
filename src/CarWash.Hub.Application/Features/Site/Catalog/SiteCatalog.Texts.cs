@@ -145,7 +145,6 @@ public static partial class SiteCatalog
         L("contact.kicker", "Section label", "اسم القسم", "Contact", "تواصل معنا", 60),
         L("contact.title", "Title", "العنوان", "Partner with WASH ME and be part of the future of car washing.", "كن شريكاً لاغسلني، وكن جزءاً من مستقبل غسيل السيارات.", 160),
         P("contact.body", "Text", "النص", "Get in touch to learn about our self-service wash solutions, the smart management system and the partnership options available.", "تواصل معنا للتعرف على حلول الغسيل الذاتي ونظام الإدارة الذكي وخيارات الشراكة المتاحة.", 400),
-        L("contact.emailLabel", "E-mail link text", "نص رابط البريد", "[Email address]", "[البريد الإلكتروني]", 80),
         L("contact.facebookLabel", "Facebook link text", "نص رابط فيسبوك", "Follow us on Facebook", "تابعنا على فيسبوك", 80),
         L("contact.name", "Form: name", "النموذج: الاسم", "Name", "الاسم", 40),
         L("contact.phone", "Form: phone", "النموذج: الهاتف", "Phone", "رقم الهاتف", 40),

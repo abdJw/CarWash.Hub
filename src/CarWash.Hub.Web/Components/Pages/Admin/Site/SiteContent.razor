@@ -9,6 +9,7 @@
 @inject IStringLocalizer<DashboardResource> L
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
+@inject NavigationManager Navigation
 
 <PageTitle>@L[DashboardText.SiteContentTitle] · @L[DashboardText.AppName]</PageTitle>
 
@@ -236,7 +237,7 @@ else
             _errors = result.Errors ?? new Dictionary<string, string[]>();
             if (result.Succeeded)
             {
-                Snackbar.Add(L[DashboardText.CommonSaved], Severity.Success);
+                Snackbar.SavedToDraft(L, Navigation);
                 foreach (var text in section.Texts)
                 {
                     _texts[text.Key].IsDirty = false;
@@ -300,7 +301,7 @@ else
             {
                 if (announce)
                 {
-                    Snackbar.Add(L[DashboardText.CommonSaved], Severity.Success);
+                    Snackbar.SavedToDraft(L, Navigation);
                 }
             }
             else

@@ -127,14 +127,26 @@ All three need `CARWASH_TEST_CONNECTION` (or Docker), like the rest of the integ
 
 ## Deploying (SmarterASP.NET)
 
-The site is its **own** SmarterASP site, separate from the dashboard's.
+The site is its **own** SmarterASP site, separate from the dashboard's, but both share the plan's
+limits:
 
-1. **Create the site** in the SmarterASP panel (check that the plan allows a second one) and bind
-   `cloudroute-jo.com` and `www.cloudroute-jo.com` to it. Note its server's IP address.
-2. **DNS at Hostinger** (Domains → cloudroute-jo.com → DNS): an `A` record for `@` and one for `www`,
-   both to that IP. The `carwash` record stays as it is.
-3. **Certificates:** in the new site's SSL page, request a free Let's Encrypt certificate for both
-   names once DNS resolves. Check its expiry the same way as in [live-domain.md](live-domain.md).
+- **One application pool (512 MB) for both sites.** A pool can hold only one in-process ASP.NET Core
+  app, so both projects set `AspNetCoreHostingModel` to `OutOfProcess` (and workstation GC, to save
+  memory). Never deploy one of them in-process while they share the pool: the two modes do not mix,
+  and the dashboard, which the machines post to, could fail to start. With both running and almost
+  idle the pool used about 375 MB (2026-12-20). A second pool is a paid extra.
+- **One free certificate for our own domains**, used by `carwash.cloudroute-jo.com`. While it is
+  used, *Request Free SSL* stays greyed out without saying why. The public site therefore has a
+  bought one (see [Certificate](#certificate)).
+
+1. **Create the site** in the SmarterASP panel and add the domain `cloudroute-jo.com` to it; that
+   covers `www` too. Turn Web Deploy on for it (site → VSDeploy → Turn On), or uploads fail with 401.
+   Note its server's IP address.
+2. **DNS at Hostinger** (Domains → cloudroute-jo.com → DNS): an `A` record for `@` to that IP.
+   `www` is a `CNAME` to `cloudroute-jo.com` and follows it. The `carwash` record stays as it is.
+3. **Certificate:** one that covers both `cloudroute-jo.com` and `www.cloudroute-jo.com` (see
+   [below](#certificate)). Until it is installed, keep an `app_offline.htm` in the site: the app
+   redirects to HTTPS, and visitors would get a certificate warning.
 4. **Deploy the dashboard host first.** Its startup applies the `SiteCms` migration and seeds the
    site content. Add `Site:PublicBaseUrl`, and the `Email` and `ContactNotifications` settings when
    the SMTP account is ready, to its server-only `appsettings.Production.json`.
@@ -145,6 +157,24 @@ The site is its **own** SmarterASP site, separate from the dashboard's.
 6. **Check:** `https://cloudroute-jo.com/health/ready` says Healthy; `/` and `/en` render; the
    response headers carry the CSP and HSTS; a test message from the form appears in the dashboard
    within about 20 seconds (and by e-mail when configured).
+
+### Certificate
+
+Live since 2026-12-20 with a bought **SSL-S** certificate (one year, issued by SSL.com) for
+`cloudroute-jo.com` and `www.cloudroute-jo.com`, installed on the plan's shared address.
+
+- **The installed certificate expires 2027-07-06.** Paid certificates may last at most 200 days, so
+  SmarterASP reissues it during the year and says it reinstalls it by itself. Check that it did
+  before that date, with the command in [live-domain.md](live-domain.md#check-the-expiry-date-powershell)
+  and `$h='cloudroute-jo.com'`. The order itself runs out in December 2027.
+- **Domain approval is by DNS**, because the domain has no mailbox: a `CNAME` at Hostinger named
+  `_6anlcfqvwmgd7hem0idzqeuyhai` pointing to `dcv.ssl.com`. Keep it; a reissue may need it.
+- **To order again:** Add-ons → SSL → *SSL-S*, choose `cloudroute-jo.com` as the common name, submit,
+  then SSL Manager → the order → *Edit Validation Method* → *DNS Validation*, and add the `CNAME` it
+  shows. The first one was installed about 10 minutes after the record was added.
+- The shop added a static IP to the order ("SNI is disabled"), but the certificate was installed on
+  the shared address and works there. Never move `carwash.cloudroute-jo.com` to another address
+  without checking the machines.
 
 If SmarterASP ever puts a proxy in front of the site, every visitor would appear with the proxy's
 address and share one rate-limit bucket; the site would then need forwarded-header handling for that

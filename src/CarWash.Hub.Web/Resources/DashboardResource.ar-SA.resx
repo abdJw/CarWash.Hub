@@ -688,4 +688,6 @@
   <data name="Contact_NotFound" xml:space="preserve"><value>هذا الطلب لم يعد موجوداً.</value></data>
   <data name="Site_ImageTooBig" xml:space="preserve"><value>يجب ألا يزيد حجم الصورة على 3 ميغابايت.</value></data>
   <data name="Site_ImageAltWhere" xml:space="preserve"><value>يُعدَّل وصفها لقارئ الشاشة من صفحة المحتوى.</value></data>
+  <data name="Site_SavedToDraft" xml:space="preserve"><value>حُفظ في المسودة. يتغير الموقع المنشور عند النشر.</value></data>
+  <data name="Site_GoToPublish" xml:space="preserve"><value>الذهاب إلى النشر</value></data>
 </root>

@@ -5,6 +5,7 @@
 @using CarWash.Hub.Web.Components.Admin.Site
 @inherits LivePageBase
 @inject ISnackbar Snackbar
+@inject NavigationManager Navigation
 
 <PageTitle>@L[DashboardText.SiteImagesTitle] · @L[DashboardText.AppName]</PageTitle>
 
@@ -102,7 +103,7 @@ else
             var result = await Runner.CommandAsync<ISiteContentAdminService>((service, token) => service.UploadImageAsync(request, token), PageToken);
             if (result.Succeeded)
             {
-                Snackbar.Add(L[DashboardText.SiteImageReplaced], Severity.Success);
+                Snackbar.SavedToDraft(L, Navigation, L[DashboardText.SiteImageReplaced]);
             }
             else
             {
