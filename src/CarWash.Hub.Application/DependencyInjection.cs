@@ -8,6 +8,7 @@ using CarWash.Hub.Application.Features.Finance;
 using CarWash.Hub.Application.Features.Ingestion;
 using CarWash.Hub.Application.Features.Levels;
 using CarWash.Hub.Application.Features.Machines;
+using CarWash.Hub.Application.Features.MachineStarts;
 using CarWash.Hub.Application.Features.Pricing;
 using CarWash.Hub.Application.Features.Processing;
 using CarWash.Hub.Application.Features.Refills;
@@ -53,6 +54,13 @@ public static class DependencyInjection
         services.AddScoped<IStationDurationService, StationDurationService>();
         services.AddScoped<IDeviceSettingsReconciler, DeviceSettingsReconciler>();
         services.AddScoped<IDeviceSettingsService, DeviceSettingsService>();
+
+        // Starting a service from the dashboard: asked for by a Super Admin, numbered by the worker,
+        // handed over at the machine's next settings poll. The host with the worker binds the limits.
+        services.AddScoped<IMachineStartService, MachineStartService>();
+        services.AddScoped<IMachineStartDelivery, MachineStartDelivery>();
+        services.AddScoped<IMachineStartProcessor, MachineStartProcessor>();
+        services.AddOptions<MachineStartOptions>();
 
         // Administration: Super Admins only, checked inside each service.
         services.AddScoped<IGasStationService, GasStationService>();

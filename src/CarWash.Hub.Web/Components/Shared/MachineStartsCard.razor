@@ -1,0 +1,108 @@
+@* The services started on a machine from the dashboard, newest first: who asked, for what, and what
+   the machine made of it. Only the machine's own answer is shown as started. *@
+@using CarWash.Hub.Application.Features.MachineStarts
+@using CarWash.Hub.Domain.Enums
+@inject IStringLocalizer<DashboardResource> L
+@inject DashboardFormat Format
+
+<section class="cw-card @Class">
+    <h2 class="cw-card-title">@L[DashboardText.StartsTitle]</h2>
+    @if (Starts.Count == 0)
+    {
+        <p class="cw-muted">@L[DashboardText.StartsEmpty]</p>
+    }
+    else
+    {
+        <ul class="cw-history" aria-live="polite">
+            @foreach (var start in Starts)
+            {
+                <li @key="start.Id">
+                    <div class="cw-history-main">
+                        <div class="cw-history-when">
+                            <span class="cw-icon-option"><MudIcon Icon="@Services.Icon(start.Service)" Size="Size.Small" /> <strong>@Services.Name(start.Service)</strong></span>
+                            <span class="cw-status cw-status--@Kind(start.Status)">
+                                <MudIcon Icon="@Icon(start.Status)" Size="Size.Small" />
+                                <span>@L[Text(start.Status)]</span>
+                            </span>
+                            @if (start is { Status: MachineStartStatus.Started, DurationSeconds: { } seconds })
+                            {
+                                <span class="cw-muted">@L[DashboardText.StartRunTime, DashboardFormat.Number(seconds)]</span>
+                            }
+                        </div>
+                        <div class="cw-history-when cw-muted">
+                            <time datetime="@start.RequestedAt.ToString("O", CultureInfo.InvariantCulture)">@Format.DateTime(start.RequestedAt)</time>
+                            @if (start.RequestedBy is { } by)
+                            {
+                                <span>@L[DashboardText.StartsBy, by]</span>
+                            }
+                        </div>
+                        @if (Why(start) is { } why)
+                        {
+                            <p class="cw-muted cw-small">@L[why]</p>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    /// <summary>Gets or sets the starts, newest first.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<MachineStartDto> Starts { get; set; } = [];
+
+    /// <summary>Gets or sets the service names and icons.</summary>
+    [Parameter, EditorRequired]
+    public ServiceLookup Services { get; set; } = ServiceLookup.Empty;
+
+    /// <summary>Gets or sets extra classes for the card.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    private static string Kind(MachineStartStatus status) => status switch
+    {
+        MachineStartStatus.Started => "good",
+        MachineStartStatus.Refused => "critical",
+        MachineStartStatus.NotConfirmed => "warning",
+        MachineStartStatus.Expired => "muted",
+        _ => "neutral",
+    };
+
+    private static string Icon(MachineStartStatus status) => status switch
+    {
+        MachineStartStatus.Started => Icons.Material.Rounded.CheckCircle,
+        MachineStartStatus.Refused => Icons.Material.Rounded.Error,
+        MachineStartStatus.NotConfirmed => Icons.Material.Rounded.Warning,
+        MachineStartStatus.Expired => Icons.Material.Rounded.TimerOff,
+        MachineStartStatus.Sent => Icons.Material.Rounded.HourglassTop,
+        _ => Icons.Material.Rounded.Schedule,
+    };
+
+    private static string Text(MachineStartStatus status) => status switch
+    {
+        MachineStartStatus.Started => DashboardText.StartStatusStarted,
+        MachineStartStatus.Refused => DashboardText.StartStatusRefused,
+        MachineStartStatus.NotConfirmed => DashboardText.StartStatusNotConfirmed,
+        MachineStartStatus.Expired => DashboardText.StartStatusExpired,
+        MachineStartStatus.Sent => DashboardText.StartStatusSent,
+        _ => DashboardText.StartStatusWaiting,
+    };
+
+    private static string? Why(MachineStartDto start) => start.Status switch
+    {
+        MachineStartStatus.Expired => DashboardText.StartWhyExpired,
+        MachineStartStatus.NotConfirmed => DashboardText.StartWhyNotConfirmed,
+        MachineStartStatus.Refused => start.Answer switch
+        {
+            MachineStartAnswer.Busy => DashboardText.StartWhyBusy,
+            MachineStartAnswer.NoWater => DashboardText.StartWhyNoWater,
+            MachineStartAnswer.CustomerCredit => DashboardText.StartWhyCredit,
+            MachineStartAnswer.SelectionActive => DashboardText.StartWhySelection,
+            MachineStartAnswer.StorageError => DashboardText.StartWhyStorage,
+            MachineStartAnswer.InvalidCommand => DashboardText.StartWhyUnsupported,
+            _ => DashboardText.StartWhyUnknown,
+        },
+        _ => null,
+    };
+}

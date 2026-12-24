@@ -10,12 +10,14 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace CarWash.Hub.Api.Controllers.V1;
 
 /// <summary>
-/// The settings each machine polls for: its station's prices and run times, by revision.
+/// What each machine polls for: its station's prices and run times, by revision, or a service to
+/// start that a Super Admin asked for on the dashboard.
 /// </summary>
 /// <remarks>
 /// Layer: Api. Called by the ESP32 firmware about every 15 seconds with the same
 /// <c>client-secret-key</c> it posts its messages with. The machine applies a new revision when idle
-/// and acknowledges it with a <c>settings_ack</c> message on <c>POST /api/v1/machine-messages</c>.
+/// and acknowledges it with a <c>settings_ack</c> message on <c>POST /api/v1/machine-messages</c>,
+/// or answers a start with <c>start_ack</c>.
 /// </remarks>
 /// <param name="settings">Reads the settings.</param>
 [ApiController]
@@ -24,7 +26,7 @@ namespace CarWash.Hub.Api.Controllers.V1;
 [Tags("Machine settings")]
 public sealed class DeviceSettingsController(IDeviceSettingsService settings) : ControllerBase
 {
-    /// <summary>Returns the settings a machine should run.</summary>
+    /// <summary>Returns the settings a machine should run, or a service to start.</summary>
     /// <param name="query">The machine asking: <c>?machineId=AA:BB:CC:DD:EE:FF</c>.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The settings document, exactly as the firmware reads it.</returns>
@@ -34,8 +36,11 @@ public sealed class DeviceSettingsController(IDeviceSettingsService settings) : 
     /// cellular modem reads it into a small fixed buffer. A machine with nothing to apply - unknown,
     /// unassigned, or its station not fully priced yet - gets <c>{"revision":0}</c>, still with 200.
     /// <code>{"revision":1,"command":"update_settings","services":{"water":{"price_qirsh":50,"durations_seconds":[180,180,210]},"soap":{"price_qirsh":50,"durations_seconds":[60,90,90]},"minute_water":{"price_qirsh":25,"duration_seconds":60},"vacuum":{"price_qirsh":50,"durations_seconds":[180,180,210]}}}</code>
+    /// While a start requested on the dashboard is waiting for the machine, one poll gets it instead.
+    /// Each start is sent once, and the next poll gets the settings again:
+    /// <code>{"revision":102,"command":"start_service","service":"water","mode":"direct"}</code>
     /// </remarks>
-    /// <response code="200">The settings, or <c>{"revision":0}</c> when there are none.</response>
+    /// <response code="200">The settings, a service to start, or <c>{"revision":0}</c> when there are none.</response>
     /// <response code="400">machineId missing or malformed.</response>
     /// <response code="401">The <c>client-secret-key</c> header is missing or wrong.</response>
     /// <response code="429">Too many polls from this address; retry after <c>Retry-After</c> seconds.</response>
@@ -77,15 +82,19 @@ public sealed class DeviceJsonResult(ReadOnlyMemory<byte> body) : IActionResult
     }
 }
 
-/// <summary>The settings document, as the OpenAPI description shows it. Never serialized: the bytes are built by <c>DeviceSettingsDocument</c>.</summary>
+/// <summary>The settings document or start command, as the OpenAPI description shows it. Never serialized: the bytes are built by <c>DeviceSettingsDocument</c>.</summary>
 /// <param name="Revision">The revision; 0 when there are no settings, and then nothing else is sent.</param>
-/// <param name="Command">Always <c>update_settings</c>.</param>
-/// <param name="Services">Every service, by code: <c>water</c>, <c>soap</c>, <c>minute_water</c>, <c>vacuum</c>.</param>
+/// <param name="Command"><c>update_settings</c> or <c>start_service</c>.</param>
+/// <param name="Services">With <c>update_settings</c>: every service, by code: <c>water</c>, <c>soap</c>, <c>minute_water</c>, <c>vacuum</c>.</param>
+/// <param name="Service">With <c>start_service</c>: the code of the service to start.</param>
+/// <param name="Mode">With <c>start_service</c>: always <c>direct</c>.</param>
 /// <remarks>Layer: Api.</remarks>
 public sealed record DeviceSettingsResponse(
     [property: JsonPropertyName("revision")] long Revision,
     [property: JsonPropertyName("command")] string? Command,
-    [property: JsonPropertyName("services")] IReadOnlyDictionary<string, DeviceServiceSettingsResponse>? Services);
+    [property: JsonPropertyName("services")] IReadOnlyDictionary<string, DeviceServiceSettingsResponse>? Services,
+    [property: JsonPropertyName("service")] string? Service,
+    [property: JsonPropertyName("mode")] string? Mode);
 
 /// <summary>One service in the settings document.</summary>
 /// <param name="PriceQirsh">The price, in qirsh: 5 to 995, in steps of 5.</param>

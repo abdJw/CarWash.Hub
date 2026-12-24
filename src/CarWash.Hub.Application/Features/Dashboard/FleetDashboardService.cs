@@ -167,7 +167,7 @@ public sealed class FleetDashboardService(
         var recentUses = await unitOfWork.Repository<ServiceUsage, long>()
             .ListAsync(
                 new RecentUsesSpecification(machineId, RecentItems),
-                usage => new UsageEventDto(usage.OccurredAt, usage.ServiceCode),
+                usage => new UsageEventDto(usage.OccurredAt, usage.ServiceCode, usage.StartedFromWeb),
                 cancellationToken)
             .ConfigureAwait(false);
 
@@ -208,7 +208,8 @@ public sealed class FleetDashboardService(
             BuildSeries(range, now, todayStart, hourly),
             recentUses,
             [.. recentMessages.Select(message => message with { Payload = Clip(message.Payload) })],
-            deviceSettings);
+            deviceSettings,
+            row.RemoteStartEnabled);
     }
 
     private static DateTimeOffset Earliest(params DateTimeOffset[] instants) => instants.Min();
@@ -318,7 +319,8 @@ public sealed class FleetDashboardService(
                     machine.State != null ? machine.State.LastHeartbeatAt : null,
                     machine.State != null ? machine.State.WaterAvailable : null,
                     machine.State != null ? machine.State.WaterReportedAt : null,
-                    machine.State != null ? machine.State.LastBootAt : null),
+                    machine.State != null ? machine.State.LastBootAt : null,
+                    machine.RemoteStartEnabled),
                 cancellationToken)
             .ConfigureAwait(false);
 
@@ -452,7 +454,8 @@ public sealed class FleetDashboardService(
         DateTimeOffset? LastHeartbeatAt,
         bool? WaterAvailable,
         DateTimeOffset? WaterReportedAt,
-        DateTimeOffset? LastBootAt);
+        DateTimeOffset? LastBootAt,
+        bool RemoteStartEnabled);
 
     private sealed record HourServiceCount(DateTimeOffset HourStart, string Service, int Count);
 

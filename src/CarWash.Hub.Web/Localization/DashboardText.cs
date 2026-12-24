@@ -2066,4 +2066,91 @@ public static class DashboardText
 
     /// <summary>Go to Publish</summary>
     public const string SiteGoToPublish = "Site_GoToPublish";
+
+    /// <summary>Start</summary>
+    public const string StartAction = "Start_Action";
+
+    /// <summary>Start a service</summary>
+    public const string StartTitle = "Start_Title";
+
+    /// <summary>The service runs free of charge and can't be stopped from here. Make sure the machine is clear before you start it.</summary>
+    public const string StartWarning = "Start_Warning";
+
+    /// <summary>The machine starts when it next checks in, usually within 15 seconds.</summary>
+    public const string StartHint = "Start_Hint";
+
+    /// <summary>Start free of charge</summary>
+    public const string StartSubmit = "Start_Submit";
+
+    /// <summary>Start requested. Waiting for the machine.</summary>
+    public const string StartRequested = "Start_Requested";
+
+    /// <summary>{0} seconds</summary>
+    public const string StartRunTime = "Start_RunTime";
+
+    /// <summary>{0} seconds, by the machine's switch position</summary>
+    public const string StartRunTimes = "Start_RunTimes";
+
+    /// <summary>Started from the dashboard</summary>
+    public const string StartsTitle = "Starts_Title";
+
+    /// <summary>No service has been started from the dashboard yet.</summary>
+    public const string StartsEmpty = "Starts_Empty";
+
+    /// <summary>by {0}</summary>
+    public const string StartsBy = "Starts_By";
+
+    /// <summary>Waiting for the machine</summary>
+    public const string StartStatusWaiting = "Start_StatusWaiting";
+
+    /// <summary>Sent, waiting for confirmation</summary>
+    public const string StartStatusSent = "Start_StatusSent";
+
+    /// <summary>Started</summary>
+    public const string StartStatusStarted = "Start_StatusStarted";
+
+    /// <summary>Refused by the machine</summary>
+    public const string StartStatusRefused = "Start_StatusRefused";
+
+    /// <summary>Not sent</summary>
+    public const string StartStatusExpired = "Start_StatusExpired";
+
+    /// <summary>Not confirmed</summary>
+    public const string StartStatusNotConfirmed = "Start_StatusNotConfirmed";
+
+    /// <summary>The machine didn't check in in time. It did not start.</summary>
+    public const string StartWhyExpired = "Start_WhyExpired";
+
+    /// <summary>The machine didn't answer, so it may or may not have started. Check it before trying again.</summary>
+    public const string StartWhyNotConfirmed = "Start_WhyNotConfirmed";
+
+    /// <summary>Another service was running.</summary>
+    public const string StartWhyBusy = "Start_WhyBusy";
+
+    /// <summary>There was no water.</summary>
+    public const string StartWhyNoWater = "Start_WhyNoWater";
+
+    /// <summary>A customer had credit in the machine.</summary>
+    public const string StartWhyCredit = "Start_WhyCredit";
+
+    /// <summary>A customer was choosing a service.</summary>
+    public const string StartWhySelection = "Start_WhySelection";
+
+    /// <summary>The machine could not save the request. Check its storage.</summary>
+    public const string StartWhyStorage = "Start_WhyStorage";
+
+    /// <summary>The machine did not understand the request. Its firmware may need an update.</summary>
+    public const string StartWhyUnsupported = "Start_WhyUnsupported";
+
+    /// <summary>The machine gave a reason this dashboard doesn't know.</summary>
+    public const string StartWhyUnknown = "Start_WhyUnknown";
+
+    /// <summary>Free, from the dashboard</summary>
+    public const string UseStartedFromWeb = "Use_StartedFromWeb";
+
+    /// <summary>Allow starting from the dashboard</summary>
+    public const string FieldRemoteStart = "Field_RemoteStart";
+
+    /// <summary>Switch on only when the machine's firmware supports it. Super Admins can then start its services free of charge.</summary>
+    public const string FieldRemoteStartHint = "Field_RemoteStartHint";
 }

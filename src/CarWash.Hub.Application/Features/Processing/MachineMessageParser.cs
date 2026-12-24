@@ -98,6 +98,7 @@ public sealed record ParsedUsageEvent(
 /// <param name="WaterAvailable">Whether water is available, if the message says.</param>
 /// <param name="IsBoot">Whether this is the start-up report, <c>device_boot</c>.</param>
 /// <param name="Ack">The settings acknowledgement, for <c>settings_ack</c>.</param>
+/// <param name="Start">The answer to a start from the dashboard, for <c>start_ack</c>.</param>
 /// <remarks>Layer: Application.</remarks>
 public sealed record DeviceReport(
     string Event,
@@ -105,13 +106,21 @@ public sealed record DeviceReport(
     string? BootId,
     bool? WaterAvailable,
     bool IsBoot,
-    SettingsAckReport? Ack);
+    SettingsAckReport? Ack,
+    StartAckReport? Start = null);
 
 /// <summary>A machine's answer to a settings revision.</summary>
 /// <param name="Revision">The revision it answers.</param>
 /// <param name="Status">What it did with it.</param>
 /// <remarks>Layer: Application.</remarks>
 public sealed record SettingsAckReport(long Revision, DeviceAckStatus Status);
+
+/// <summary>A machine's answer to a service started from the dashboard.</summary>
+/// <param name="Revision">The start it answers.</param>
+/// <param name="Answer">What the machine did.</param>
+/// <param name="DurationSeconds">The run time in use, when it started; null when not reported.</param>
+/// <remarks>Layer: Application.</remarks>
+public sealed record StartAckReport(long Revision, MachineStartAnswer Answer, int? DurationSeconds);
 
 /// <summary>
 /// Chooses the parser by content: an object with a string <c>event</c> is the event firmware's

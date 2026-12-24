@@ -85,7 +85,7 @@ docker compose up --build # API on http://localhost:8080, Swagger at /swagger (S
 | Method and path | Header required | Purpose |
 |---|---|---|
 | `POST /api/v1/machine-messages` | `client-secret-key` | Store a message: JSON `{ machineId, data }`. 201 + `Location`; a repeated `data.event_id` is answered 201 with the original (`duplicate: true`) |
-| `GET /api/v1/settings?machineId=` | `client-secret-key` | A machine's settings poll: its station's prices and run times as one minified document with a `revision`, or `{"revision":0}`. Raw body (no envelope), exact `Content-Length`, `no-store`. See [docs/esp32-device-contract.md](docs/esp32-device-contract.md) |
+| `GET /api/v1/settings?machineId=` | `client-secret-key` | A machine's settings poll: its station's prices and run times as one minified document with a `revision`, or `{"revision":0}`; or, once, a `start_service` command requested on the dashboard. Raw body (no envelope), exact `Content-Length`, `no-store`. See [docs/esp32-device-contract.md](docs/esp32-device-contract.md) |
 | `GET /api/v1/machine-messages/{id}` | `client-read-key` | One stored message: `payload` (the stored data) and `payloadJson` when it is JSON |
 | `GET /api/v1/machines` | `client-read-key` | Known machines, with first- and last-seen times (search, sort, page) |
 | `GET /api/v1/machines/{machineId}` | `client-read-key` | One machine |
@@ -139,6 +139,7 @@ Nothing secret is committed.
 | `Seed` | `SeedData` | true | Inserts missing reference data (the soap, water and vacuum services). Never changes an existing row. |
 | `BackgroundWorkers` | `Enabled` | true | Runs the message processing worker in this process. Off in the integration tests. |
 | `Processing` | `BatchSize`, `SweepIntervalSeconds`, `MaxPastSkew`, `MaxFutureSkew`, `RetryMinDelay` | 200, 30, 7 days, 10 min, 2 s | How messages become usage; see "Message processing" below. |
+| `MachineStart` | `CollectWithinSeconds`, `ConfirmWithinSeconds`, `OnlineWithinSeconds` | 60, 90, 90 | Starting a service from the dashboard: how long a start waits for the machine's next poll, how long after that for its answer, and how recently the machine must have reported to be started at all. |
 | `RequestLogging` | `Enabled`, `SlowRequestThresholdMs` | true, 2000 | One line per request. Headers and bodies are never logged. |
 | `Dashboard` | `TimeZone`, `DefaultCulture`, `PublicBaseUrl`, `FirstDayOfWeek` | Asia/Amman, ar-SA, null, Saturday | "Today" and every time on screen are in this zone. Startup fails if the zone is unknown. `PublicBaseUrl` is the address QR stickers point at; set it to the live site so a sticker printed from another address still works. `FirstDayOfWeek` starts the finance report's weeks. |
 | `DashboardAuth` | `ExpireHours`, `RememberMeDays`, `RevalidationMinutes`, `MaxFailedAttempts`, `LockoutMinutes` | 12, 14, 5, 5, 15 | Session lifetimes, the session re-check interval, and the lockout. |
@@ -264,8 +265,8 @@ Two firmware formats are understood, chosen by content (`MachineMessageParser`):
 
 - **The event firmware** (ESP32 + A7670G, protocol baseline 2026-11-03): `data` is an object with a
   string `event` - `payment_success` (one sale, with `price_qirsh`, `paid_qirsh` and
-  `duration_seconds`), `device_boot`, `water_status` (every ~30 s, which is also the heartbeat) or
-  `settings_ack`. Read by `Esp32DeviceEventParser`; the full contract, settings polling and revisions
+  `duration_seconds`), `device_boot`, `water_status` (every ~30 s, which is also the heartbeat),
+  `settings_ack` or `start_ack`. Read by `Esp32DeviceEventParser`; the full contract, settings polling and revisions
   are in [docs/esp32-device-contract.md](docs/esp32-device-contract.md).
   - Deduplicated **at ingest** by `(machine, data.event_id)`, a filtered unique index on
     `machine_messages.device_event_id`.
@@ -302,6 +303,26 @@ Two firmware formats are understood, chosen by content (`MachineMessageParser`):
   `Pending` and are processed on the first start. Resetting rows to `Pending` re-parses them.
 - `scripts/Simulate-CarWash.ps1` posts the same events, with options for rate, clock skew and
   delayed retries.
+
+### Starting a service from the dashboard
+
+A Super Admin can start one service on a machine from its page, without payment. The switch "Allow
+starting from the dashboard" is off for every machine until its firmware supports it.
+
+- **Request** (`MachineStartService`): checks the machine, then stores a `machine_start_commands` row
+  with who asked. A filtered unique index allows one open start per machine.
+- **Revision** (`MachineStartProcessor`, in the worker): starts and settings share one increasing
+  number per machine, and only the worker, which holds the lease, hands it out.
+- **Delivery** (`MachineStartDelivery`): the machine's next poll takes the start. The row version
+  makes sure that of two polls only one gets it.
+- **Answer** (`MachineStateProcessor`): `start_ack` settles it. `started` becomes one
+  `service_usages` row with `started_from_web` and amounts of **0, not null**, because finance values
+  a use without an amount at the station's price.
+- **Silence**: not collected in time is *expired*; sent but not answered is *not confirmed*.
+
+`scripts/Simulate-Esp32Device.ps1 -NoPayments` plays a machine that can be started, and
+`-StartAnswer` one that refuses, stays silent or runs older firmware. The messages are in
+[docs/esp32-device-contract.md](docs/esp32-device-contract.md).
 
 ### Refills, levels and forecasts
 

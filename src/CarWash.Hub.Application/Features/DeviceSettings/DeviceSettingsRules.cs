@@ -104,9 +104,7 @@ public static class DeviceSettingsRules
             return false;
         }
 
-        // Above anything a machine has ever reported, so new values never share a revision with old ones.
-        var next = Math.Max(settings.DesiredRevision, settings.MaxReportedRevision) + 1;
-        if (next > MachineDeviceSettings.MaxRevision)
+        if (NextRevision(settings) is not { } next)
         {
             return false;
         }
@@ -115,6 +113,20 @@ public static class DeviceSettingsRules
         settings.ServicesJson = servicesJson;
         settings.DesiredAt = now;
         return true;
+    }
+
+    /// <summary>Returns the revision to issue next, to new values or to a start from the dashboard.</summary>
+    /// <param name="settings">The machine's settings row.</param>
+    /// <returns>
+    /// One above everything issued - settings and starts share the sequence - and everything the
+    /// machine has ever reported; null when the revisions ran out.
+    /// </returns>
+    public static long? NextRevision(MachineDeviceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        var next = Math.Max(Math.Max(settings.DesiredRevision, settings.LastCommandRevision), settings.MaxReportedRevision) + 1;
+        return next > MachineDeviceSettings.MaxRevision ? null : next;
     }
 
     /// <summary>Applies a machine's acknowledgement of a revision.</summary>

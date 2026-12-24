@@ -20,6 +20,41 @@ public class Esp32DeviceEventParserTests
 
     private static MessageParseResult Payment(string fields) => Parse("payment_success", fields);
 
+    [Theory]
+    [InlineData("started", MachineStartAnswer.Started)]
+    [InlineData("busy", MachineStartAnswer.Busy)]
+    [InlineData("no_water", MachineStartAnswer.NoWater)]
+    [InlineData("customer_credit", MachineStartAnswer.CustomerCredit)]
+    [InlineData("selection_active", MachineStartAnswer.SelectionActive)]
+    [InlineData("storage_error", MachineStartAnswer.StorageError)]
+    [InlineData("invalid_command", MachineStartAnswer.InvalidCommand)]
+    [InlineData("Started", MachineStartAnswer.Unknown)]
+    [InlineData("exploded", MachineStartAnswer.Unknown)]
+    public void A_start_ack_is_a_report_not_a_use(string status, MachineStartAnswer answer)
+    {
+        var result = Parse("start_ack", $"'revision':102,'status':'{status}','service':'water','duration_seconds':180,'uptime_ms':42000,'water_available':true");
+
+        result.Outcome.ShouldBe(MessageParseOutcome.Report);
+        result.Events.ShouldBeEmpty();
+        result.Device!.Start.ShouldBe(new StartAckReport(102, answer, 180));
+        result.Device.Ack.ShouldBeNull();
+        result.Device.WaterAvailable.ShouldBe(true);
+    }
+
+    [Theory]
+    [InlineData("'status':'started'")]
+    [InlineData("'revision':-1,'status':'started'")]
+    [InlineData("'revision':4294967296,'status':'started'")]
+    [InlineData("'revision':'102','status':'started'")]
+    [InlineData("'revision':102")]
+    [InlineData("'revision':102,'status':1")]
+    public void A_start_ack_without_a_usable_revision_and_status_fails(string fields) =>
+        Parse("start_ack", fields).Outcome.ShouldBe(MessageParseOutcome.Failed);
+
+    [Fact]
+    public void A_start_ack_with_a_bad_run_time_still_counts() =>
+        Parse("start_ack", "'revision':102,'status':'started','duration_seconds':0").Device!.Start!.DurationSeconds.ShouldBeNull();
+
     [Fact]
     public void The_guide_payment_example_is_one_use_with_its_amounts()
     {

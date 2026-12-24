@@ -35,6 +35,10 @@
                              Variant="Variant.Outlined" Min="1" Max="168" Clearable="true"
                              Error="@HasError(nameof(UpdateMachineRequest.NoActivityAfterHours))" ErrorText="@ErrorOf(nameof(UpdateMachineRequest.NoActivityAfterHours))" />
             <MudSwitch @bind-Value="_isActive" Label="@L[DashboardText.FieldInService]" Color="Color.Primary" />
+            <div>
+                <MudSwitch @bind-Value="_remoteStart" Label="@L[DashboardText.FieldRemoteStart]" Color="Color.Primary" />
+                <p class="cw-muted cw-small">@L[DashboardText.FieldRemoteStartHint]</p>
+            </div>
         </div>
     </DialogContent>
     <DialogActions>
@@ -59,11 +63,13 @@
     private string? _displayName;
     private Guid? _stationId;
     private bool _isActive = true;
+    private bool _remoteStart;
     private int? _noActivityHours;
 
     protected override async Task OnInitializedAsync()
     {
         (_displayName, _stationId, _isActive, _noActivityHours) = (Machine.DisplayName, Machine.GasStationId, Machine.IsActive, Machine.NoActivityAfterHours);
+        _remoteStart = Machine.RemoteStartEnabled;
         _stations = await Runner.QueryAsync<IGasStationService, IReadOnlyList<StationDto>>((service, token) => service.ListAsync(token));
     }
 
@@ -103,6 +109,7 @@
             GasStationId = _stationId,
             IsActive = _isActive,
             NoActivityAfterHours = _noActivityHours,
+            RemoteStartEnabled = _remoteStart,
             RowVersion = Machine.RowVersion,
         },
         token));

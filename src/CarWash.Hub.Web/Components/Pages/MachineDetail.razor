@@ -1,6 +1,7 @@
 @page "/machines/{Id:guid}"
 @using CarWash.Hub.Application.Exceptions
 @using CarWash.Hub.Application.Features.Machines
+@using CarWash.Hub.Application.Features.MachineStarts
 @using CarWash.Hub.Application.Features.Refills
 @using CarWash.Hub.Domain.Enums
 @using CarWash.Hub.Web.Components.Admin
@@ -64,6 +65,12 @@ else
         </div>
         <div class="cw-head-actions">
             <LiveBadge At="LastRefreshedAt" Now="Now" />
+            @if (_isSuperAdmin && card.IsActive && _detail.RemoteStartEnabled)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Rounded.PlayArrow" OnClick="StartAsync">
+                    @L[DashboardText.StartAction]
+                </MudButton>
+            }
             @if (card.IsActive && _services.AnyTracked)
             {
                 <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Rounded.WaterDrop"
@@ -123,6 +130,11 @@ else
 
     <div class="cw-grid">
         <UsageChart Class="cw-span-2" Title="@L[DashboardText.ChartUsageTitle]" Series="_detail.Usage" Services="_services" Dimmed="IsRefreshing" />
+
+        @if (_isSuperAdmin && (_detail.RemoteStartEnabled || _starts.Count > 0))
+        {
+            <MachineStartsCard Class="cw-span-2" Starts="_starts" Services="_services" />
+        }
 
         @if (_detail.DeviceSettings is { } deviceSettings)
         {
@@ -214,7 +226,13 @@ else
                     {
                         <li>
                             <span class="cw-feed-icon @_services.Css(use.Service)"><MudIcon Icon="@_services.Icon(use.Service)" Size="Size.Small" /></span>
-                            <span class="cw-feed-name">@_services.Name(use.Service)</span>
+                            <span class="cw-feed-name">
+                                @_services.Name(use.Service)
+                                @if (use.StartedFromWeb)
+                                {
+                                    <span class="cw-status cw-status--neutral">@L[DashboardText.UseStartedFromWeb]</span>
+                                }
+                            </span>
                             <time class="cw-muted" datetime="@use.OccurredAt.ToString("O", CultureInfo.InvariantCulture)" title="@Format.DateTime(use.OccurredAt)">
                                 @Format.TimeOfDay(use.OccurredAt) · @Format.Ago(use.OccurredAt, Now)
                             </time>
@@ -271,6 +289,7 @@ else
 
     private IReadOnlyList<RefillDto> _history = [];
     private IReadOnlyList<AlertDto> _alerts = [];
+    private IReadOnlyList<MachineStartDto> _starts = [];
     private readonly HashSet<long> _acknowledging = [];
 
     [CascadingParameter]
@@ -299,6 +318,24 @@ else
                 return;
             }
 
+            await RefreshAsync();
+        }
+    }
+
+    private async Task StartAsync()
+    {
+        var dialog = await Dialogs.ShowAsync<StartMachineDialog>(
+            $"{L[DashboardText.StartTitle]} · \u2068{_detail!.Card.Title}\u2069",
+            new DialogParameters<StartMachineDialog>
+            {
+                { start => start.MachineId, Id },
+                { start => start.Services, _services },
+                { start => start.Settings, _detail.DeviceSettings?.Services ?? [] },
+            },
+            AdminDialogs.Options);
+
+        if (await dialog.Result is { Canceled: false })
+        {
             await RefreshAsync();
         }
     }
@@ -340,6 +377,9 @@ else
             var alerts = await Runner.QueryAsync<IAlertService, IReadOnlyList<AlertDto>>(
                 (service, token) => service.ListAsync(new AlertQuery { MachineId = Id, Take = RecentAlerts }, token), cancellationToken);
             _alerts = [.. alerts.OrderByDescending(alert => alert.IsOpen).ThenByDescending(alert => alert.Id)];
+            _starts = _isSuperAdmin
+                ? await Runner.QueryAsync<IMachineStartService, IReadOnlyList<MachineStartDto>>((service, token) => service.ListAsync(Id, token), cancellationToken)
+                : [];
             _notFound = false;
         }
         catch (NotFoundException)

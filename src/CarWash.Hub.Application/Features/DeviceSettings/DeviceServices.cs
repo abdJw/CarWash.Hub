@@ -6,8 +6,9 @@ namespace CarWash.Hub.Application.Features.DeviceSettings;
 /// <param name="Code">The service code, exactly as the firmware names it.</param>
 /// <param name="Positions">The selector positions: 3, or 1 for a single-duration service.</param>
 /// <param name="SuggestedSeconds">Starting run times, from the integration guide's example; not mandatory.</param>
+/// <param name="NeedsWater">Whether it cannot run without water, so it is not started from the dashboard while there is none.</param>
 /// <remarks>Layer: Application.</remarks>
-public sealed record DeviceService(string Code, int Positions, IReadOnlyList<int> SuggestedSeconds);
+public sealed record DeviceService(string Code, int Positions, IReadOnlyList<int> SuggestedSeconds, bool NeedsWater = true);
 
 /// <summary>The services the machines' settings cover, and the limits the firmware enforces on them.</summary>
 /// <remarks>
@@ -32,7 +33,7 @@ public static class DeviceServices
         new("water", 3, [180, 180, 210]),
         new("soap", 3, [60, 90, 90]),
         new("minute_water", 1, [60]),
-        new("vacuum", 3, [180, 180, 210]),
+        new("vacuum", 3, [180, 180, 210], NeedsWater: false),
     ];
 
     /// <summary>Returns the configurable service with a code, or null.</summary>

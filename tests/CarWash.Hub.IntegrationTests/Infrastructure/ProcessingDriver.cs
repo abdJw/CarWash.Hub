@@ -80,6 +80,19 @@ public static class ProcessingDriver
     public static string SettingsAck(string machineId, long revision, string status) =>
         DeviceEvent(machineId, "settings_ack", Json($"'revision':{revision},'status':'{status}','water_available':true"));
 
+    /// <summary>The <c>data</c> of a <c>start_ack</c>.</summary>
+    /// <param name="machineId">The machine id.</param>
+    /// <param name="revision">The start answered.</param>
+    /// <param name="status">The status, for example <c>started</c>.</param>
+    /// <param name="service">The service.</param>
+    /// <param name="durationSeconds">The run time.</param>
+    /// <returns>The data JSON.</returns>
+    public static string StartAck(string machineId, long revision, string status, string service = "soap", int durationSeconds = 90) =>
+        DeviceEvent(
+            machineId,
+            "start_ack",
+            Json($"'revision':{revision},'status':'{status}','service':'{service}','duration_seconds':{durationSeconds},'uptime_ms':42000,'water_available':true"));
+
     /// <summary>Turns single quotes into double quotes, so JSON fragments read cleanly in C#.</summary>
     /// <param name="text">The fragment, quoted with <c>'</c>.</param>
     /// <returns>The JSON.</returns>

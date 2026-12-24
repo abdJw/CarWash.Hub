@@ -276,6 +276,10 @@ namespace CarWash.Hub.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("no_activity_after_hours");
 
+                    b.Property<bool>("RemoteStartEnabled")
+                        .HasColumnType("bit")
+                        .HasColumnName("remote_start_enabled");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -347,6 +351,10 @@ namespace CarWash.Hub.Persistence.Migrations
                         .HasColumnType("tinyint")
                         .HasColumnName("last_ack_status");
 
+                    b.Property<long>("LastCommandRevision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("last_command_revision");
+
                     b.Property<long>("MaxReportedRevision")
                         .HasColumnType("bigint")
                         .HasColumnName("max_reported_revision");
@@ -371,6 +379,8 @@ namespace CarWash.Hub.Persistence.Migrations
                             t.HasCheckConstraint("ck_machine_device_settings_desired_revision", "desired_revision BETWEEN 0 AND 4294967295");
 
                             t.HasCheckConstraint("ck_machine_device_settings_last_ack_revision", "last_ack_revision BETWEEN 0 AND 4294967295");
+
+                            t.HasCheckConstraint("ck_machine_device_settings_last_command_revision", "last_command_revision BETWEEN 0 AND 4294967295");
 
                             t.HasCheckConstraint("ck_machine_device_settings_max_reported_revision", "max_reported_revision BETWEEN 0 AND 4294967295");
                         });
@@ -539,6 +549,118 @@ namespace CarWash.Hub.Persistence.Migrations
                         .HasDatabaseName("ix_machine_service_states_machine_id_service_code");
 
                     b.ToTable("machine_service_states", (string)null);
+                });
+
+            modelBuilder.Entity("CarWash.Hub.Domain.Entities.MachineStartCommand", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<byte>("Answer")
+                        .HasColumnType("tinyint")
+                        .HasColumnName("answer");
+
+                    b.Property<long?>("AnswerMessageId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("answer_message_id");
+
+                    b.Property<DateTimeOffset?>("AnsweredAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("answered_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<int?>("DurationSeconds")
+                        .HasColumnType("int")
+                        .HasColumnName("duration_seconds");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("expires_at");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<Guid>("MachineId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("machine_id");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("modified_at");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("modified_by");
+
+                    b.Property<long>("Revision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("revision");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("row_version");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("ServiceCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("service_code");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_machine_start_commands");
+
+                    b.HasIndex("MachineId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_machine_start_commands_machine_id_open")
+                        .HasFilter("[status] IN (1, 2)");
+
+                    b.HasIndex("ServiceCode")
+                        .HasDatabaseName("ix_machine_start_commands_service_code");
+
+                    b.HasIndex("MachineId", "CreatedAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_machine_start_commands_machine_id_created_at");
+
+                    b.HasIndex("MachineId", "Revision")
+                        .IsUnique()
+                        .HasDatabaseName("ix_machine_start_commands_machine_id_revision")
+                        .HasFilter("[revision] > 0");
+
+                    b.ToTable("machine_start_commands", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_machine_start_commands_duration_seconds", "duration_seconds IS NULL OR duration_seconds > 0");
+
+                            t.HasCheckConstraint("ck_machine_start_commands_revision", "revision BETWEEN 0 AND 4294967295");
+                        });
                 });
 
             modelBuilder.Entity("CarWash.Hub.Domain.Entities.MachineState", b =>
@@ -877,6 +999,10 @@ namespace CarWash.Hub.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(32)")
                         .HasColumnName("service_code");
+
+                    b.Property<bool>("StartedFromWeb")
+                        .HasColumnType("bit")
+                        .HasColumnName("started_from_web");
 
                     b.HasKey("Id")
                         .HasName("pk_service_usages");
@@ -2359,6 +2485,26 @@ namespace CarWash.Hub.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_machine_service_states_service_definitions_service_code");
+
+                    b.Navigation("Machine");
+                });
+
+            modelBuilder.Entity("CarWash.Hub.Domain.Entities.MachineStartCommand", b =>
+                {
+                    b.HasOne("CarWash.Hub.Domain.Entities.Machine", "Machine")
+                        .WithMany()
+                        .HasForeignKey("MachineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_machine_start_commands_machines_machine_id");
+
+                    b.HasOne("CarWash.Hub.Domain.Entities.ServiceDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("ServiceCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_machine_start_commands_service_definitions_service_code");
 
                     b.Navigation("Machine");
                 });

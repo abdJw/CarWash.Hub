@@ -39,6 +39,9 @@ public static class Esp32DeviceEventParser
     /// <summary>The machine's answer to a settings revision.</summary>
     public const string SettingsAck = "settings_ack";
 
+    /// <summary>The machine's answer to a service started from the dashboard.</summary>
+    public const string StartAck = "start_ack";
+
     /// <summary>The largest amount accepted, in qirsh (JOD 1,000): far above any price, so only a garbled number is refused.</summary>
     public const int MaxQirsh = 100_000;
 
@@ -105,6 +108,7 @@ public static class Esp32DeviceEventParser
                 ? MessageParseResult.Failed("water_status without a true or false water_available.") with { Device = device }
                 : MessageParseResult.Report(device),
             SettingsAck => ParseAck(data, device),
+            StartAck => ParseStartAck(data, device),
             _ => MessageParseResult.Ignored($"Unknown event {Describe(name)}."),
         };
     }
@@ -150,10 +154,7 @@ public static class Esp32DeviceEventParser
 
     private static MessageParseResult ParseAck(JsonElement data, DeviceReport device)
     {
-        if (!data.TryGetProperty("revision", out var revisionValue)
-            || revisionValue.ValueKind != JsonValueKind.Number
-            || !revisionValue.TryGetInt64(out var revision)
-            || revision is < 0 or > uint.MaxValue)
+        if (ReadRevision(data) is not { } revision)
         {
             return MessageParseResult.Failed(
                 $"settings_ack without a revision from 0 to {uint.MaxValue}; got {DescribeProperty(data, "revision")}.") with { Device = device };
@@ -166,6 +167,42 @@ public static class Esp32DeviceEventParser
 
         return MessageParseResult.Report(device with { Ack = new SettingsAckReport(revision, AckStatusOf(status.GetString()!)) });
     }
+
+    // Whether the answer belongs to a start this server sent is for the processor to say; so is the
+    // service, which the start itself names.
+    private static MessageParseResult ParseStartAck(JsonElement data, DeviceReport device)
+    {
+        if (ReadRevision(data) is not { } revision)
+        {
+            return MessageParseResult.Failed(
+                $"start_ack without a revision from 0 to {uint.MaxValue}; got {DescribeProperty(data, "revision")}.") with { Device = device };
+        }
+
+        if (!data.TryGetProperty("status", out var status) || status.ValueKind != JsonValueKind.String)
+        {
+            return MessageParseResult.Failed("start_ack without a status.") with { Device = device };
+        }
+
+        return MessageParseResult.Report(device with
+        {
+            Start = new StartAckReport(revision, StartAnswerOf(status.GetString()!), ReadInt(data, "duration_seconds", 1, MaxDurationSeconds)),
+        });
+    }
+
+    /// <summary>Maps a <c>start_ack.status</c> to its meaning; an unknown status is <see cref="MachineStartAnswer.Unknown"/>.</summary>
+    /// <param name="status">The status as sent.</param>
+    /// <returns>The answer.</returns>
+    public static MachineStartAnswer StartAnswerOf(string status) => status switch
+    {
+        "started" => MachineStartAnswer.Started,
+        "busy" => MachineStartAnswer.Busy,
+        "no_water" => MachineStartAnswer.NoWater,
+        "customer_credit" => MachineStartAnswer.CustomerCredit,
+        "selection_active" => MachineStartAnswer.SelectionActive,
+        "storage_error" => MachineStartAnswer.StorageError,
+        "invalid_command" => MachineStartAnswer.InvalidCommand,
+        _ => MachineStartAnswer.Unknown,
+    };
 
     /// <summary>Maps a <c>settings_ack.status</c> to its meaning; an unknown status is <see cref="DeviceAckStatus.Unknown"/>.</summary>
     /// <param name="status">The status as sent.</param>
@@ -189,6 +226,14 @@ public static class Esp32DeviceEventParser
         && number >= min
         && number <= max
             ? number
+            : null;
+
+    private static long? ReadRevision(JsonElement data) =>
+        data.TryGetProperty("revision", out var value)
+        && value.ValueKind == JsonValueKind.Number
+        && value.TryGetInt64(out var revision)
+        && revision is >= 0 and <= uint.MaxValue
+            ? revision
             : null;
 
     private static bool? ReadBool(JsonElement data, string name) =>

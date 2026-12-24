@@ -1,0 +1,73 @@
+@* Start one of a machine's services, free of charge. Asking is all this does: the machine collects
+   the request at its next check-in, and the machine page shows what it made of it. *@
+@using CarWash.Hub.Application.Features.DeviceSettings
+@using CarWash.Hub.Application.Features.MachineStarts
+@inherits AdminDialogBase
+
+<MudDialog>
+    <DialogContent>
+        @if (Message is not null)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@Message</MudAlert>
+        }
+        <div class="cw-form">
+            <MudRadioGroup T="string" @bind-Value="_service" Class="cw-start-services" aria-label="@L[DashboardText.FieldService]">
+                @foreach (var service in DeviceServices.All.OrderBy(service => Services.Order(service.Code)))
+                {
+                    <MudRadio T="string" Value="service.Code" Color="Color.Primary" Class="cw-start-service">
+                        <span class="cw-start-service-text">
+                            <span class="cw-icon-option"><MudIcon Icon="@Services.Icon(service.Code)" Size="Size.Small" /> @Services.Name(service.Code)</span>
+                            @if (RunTime(service.Code) is { } time)
+                            {
+                                <span class="cw-muted cw-small">@time</span>
+                            }
+                        </span>
+                    </MudRadio>
+                }
+            </MudRadioGroup>
+            <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true">@L[DashboardText.StartWarning]</MudAlert>
+            <p class="cw-muted cw-small">@L[DashboardText.StartHint]</p>
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">@L[DashboardText.CommonCancel]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Saving || _service is null" StartIcon="@Icons.Material.Rounded.PlayArrow" OnClick="SubmitAsync">
+            @L[DashboardText.StartSubmit]
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private string? _service;
+
+    /// <summary>Gets or sets the machine to start.</summary>
+    [Parameter, EditorRequired]
+    public Guid MachineId { get; set; }
+
+    /// <summary>Gets or sets the service names and icons.</summary>
+    [Parameter, EditorRequired]
+    public ServiceLookup Services { get; set; } = ServiceLookup.Empty;
+
+    /// <summary>Gets or sets the settings the machine was last sent, for its run times; empty when there are none.</summary>
+    [Parameter]
+    public IReadOnlyList<DeviceServiceSettings> Settings { get; set; } = [];
+
+    // How long it will run: one time, or one per position of the switch on the machine.
+    private string? RunTime(string code)
+    {
+        if (Settings.FirstOrDefault(service => service.Service == code) is not { Seconds.Count: > 0 } settings)
+        {
+            return null;
+        }
+
+        var times = settings.Seconds.Distinct().Count() == 1 ? settings.Seconds.Take(1) : settings.Seconds;
+        var text = string.Join(" / ", times.Select(seconds => DashboardFormat.Number(seconds)));
+        return L[times.Count() == 1 ? DashboardText.StartRunTime : DashboardText.StartRunTimes, $"\u2066{text}\u2069"];
+    }
+
+    private Task SubmitAsync()
+    {
+        var request = new StartMachineRequest { MachineId = MachineId, Service = _service };
+        return SaveAsync<IMachineStartService>((service, token) => service.StartAsync(request, token), L[DashboardText.StartRequested]);
+    }
+}

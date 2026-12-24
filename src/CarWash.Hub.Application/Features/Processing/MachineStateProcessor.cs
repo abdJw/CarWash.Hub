@@ -4,6 +4,7 @@ using CarWash.Hub.Application.Exceptions;
 using CarWash.Hub.Application.Features.Alerts;
 using CarWash.Hub.Application.Features.DeviceSettings;
 using CarWash.Hub.Application.Features.Levels;
+using CarWash.Hub.Application.Features.MachineStarts;
 using CarWash.Hub.Domain.Entities;
 using CarWash.Hub.Domain.Enums;
 using Microsoft.Extensions.Logging;
@@ -357,12 +358,20 @@ public sealed class MachineStateProcessor(
             return ProcessingBatchResult.Empty;
         }
 
-        var withUsage = live.Where(item => item.Result.Outcome == MessageParseOutcome.Usage).ToList();
+        var starts = await ApplyStartAnswersAsync(live, cancellationToken).ConfigureAwait(false);
+        var withUsage = live
+            .Where(item => item.Result.Outcome == MessageParseOutcome.Usage || starts.Started.ContainsKey(item.Message.Id))
+            .ToList();
         var stations = await StationsOfAsync(withUsage, cancellationToken).ConfigureAwait(false);
 
         var candidates = withUsage
-            .SelectMany(item => item.Result.Events.Select(usage =>
-                ToUsage(item.Message, usage, stations.GetValueOrDefault(item.Message.MachineId))))
+            .SelectMany(item =>
+            {
+                var station = stations.GetValueOrDefault(item.Message.MachineId);
+                return starts.Started.TryGetValue(item.Message.Id, out var start)
+                    ? [ToUsage(item.Message, start, station, startedFromWeb: true)]
+                    : item.Result.Events.Select(usage => ToUsage(item.Message, usage, station));
+            })
             .ToList();
 
         var (accepted, duplicates) = await DeduplicateAsync(candidates, cancellationToken).ConfigureAwait(false);
@@ -371,7 +380,7 @@ public sealed class MachineStateProcessor(
         await IncrementHourlyAsync(accepted, cancellationToken).ConfigureAwait(false);
         await IncrementDailyAsync(accepted, cancellationToken).ConfigureAwait(false);
         await UpdateMachineStatesAsync(live, accepted, now, cancellationToken).ConfigureAwait(false);
-        await ApplySettingsAcksAsync(live, now, cancellationToken).ConfigureAwait(false);
+        await ApplySettingsAcksAsync(live, starts, now, cancellationToken).ConfigureAwait(false);
         await levels.ApplyUsageAsync(accepted, now, cancellationToken).ConfigureAwait(false);
 
         var processed = 0;
@@ -382,9 +391,10 @@ public sealed class MachineStateProcessor(
         {
             var message = messages[item.Message.Id];
             message.ProcessedAt = now;
-            message.ProcessingError = Truncate(item.Result.Reason);
+            message.ProcessingError = Truncate(starts.Unknown.GetValueOrDefault(item.Message.Id) ?? item.Result.Reason);
             message.ProcessingStatus = item.Result.Outcome switch
             {
+                _ when starts.Unknown.ContainsKey(item.Message.Id) => ProcessingStatus.Ignored,
                 MessageParseOutcome.Usage or MessageParseOutcome.Report => ProcessingStatus.Processed,
                 MessageParseOutcome.Ignored => ProcessingStatus.Ignored,
                 _ => ProcessingStatus.Failed,
@@ -431,7 +441,7 @@ public sealed class MachineStateProcessor(
         return machines.ToDictionary(machine => machine.Id, machine => machine.GasStationId);
     }
 
-    private ServiceUsage ToUsage(PendingMessage message, ParsedUsageEvent usage, Guid? gasStationId)
+    private ServiceUsage ToUsage(PendingMessage message, ParsedUsageEvent usage, Guid? gasStationId, bool startedFromWeb = false)
     {
         var (occurredAt, source) = OccurrenceTimeResolver.Resolve(
             usage.DeviceTime, message.ReceivedAt, _options.MaxPastSkew, _options.MaxFutureSkew);
@@ -449,6 +459,7 @@ public sealed class MachineStateProcessor(
             SaleAmount = usage.SaleAmount,
             PaidAmount = usage.PaidAmount,
             DurationSeconds = usage.DurationSeconds,
+            StartedFromWeb = startedFromWeb,
         };
     }
 
@@ -638,7 +649,9 @@ public sealed class MachineStateProcessor(
 
             state.LastMessageId = Math.Max(state.LastMessageId, newest.Id);
 
-            if (uses.MaxBy(usage => usage.OccurredAt) is { } latestUse
+            // Paid uses only: a start from the dashboard is not a sale, so it must not hide that
+            // the machine has stopped selling.
+            if (uses.Where(usage => !usage.StartedFromWeb).MaxBy(usage => usage.OccurredAt) is { } latestUse
                 && (state.LastUsageAt is null || latestUse.OccurredAt > state.LastUsageAt))
             {
                 state.LastUsageAt = latestUse.OccurredAt;
@@ -651,12 +664,69 @@ public sealed class MachineStateProcessor(
         }
     }
 
+    // Each machine's answers to the starts it was sent, oldest first. A confirmed start is a use -
+    // it consumed soap like any other - worth nothing: its amounts are zero rather than missing,
+    // because a use without amounts is valued at the station's price.
+    private async Task<StartAnswers> ApplyStartAnswersAsync(List<ParsedMessage> live, CancellationToken cancellationToken)
+    {
+        var result = new StartAnswers([], [], []);
+        var answers = live
+            .Where(item => item.Result.Outcome == MessageParseOutcome.Report && RevisionAnswered(item) > 0)
+            .OrderBy(item => item.Message.Id)
+            .ToList();
+
+        if (answers.Count > 0)
+        {
+            var commands = (await unitOfWork.Repository<MachineStartCommand, Guid>()
+                    .ListAsync(
+                        new StartsByRevisionSpecification(
+                            [.. answers.Select(item => item.Message.MachineId).Distinct()],
+                            [.. answers.Select(item => RevisionAnswered(item)!.Value).Distinct()]),
+                        cancellationToken)
+                    .ConfigureAwait(false))
+                .ToDictionary(command => (command.MachineId, command.Revision));
+
+            foreach (var item in answers)
+            {
+                if (!commands.TryGetValue((item.Message.MachineId, RevisionAnswered(item)!.Value), out var command))
+                {
+                    continue;
+                }
+
+                // Firmware without web start may answer with a settings_ack. It belongs to the start:
+                // on the settings card it would read as the prices having been refused.
+                result.Matched.Add(item.Message.Id);
+
+                var start = item.Result.Device!.Start;
+                var answer = start?.Answer ?? MachineStartRules.AnswerOf(item.Result.Device.Ack!.Status);
+                if (MachineStartRules.ApplyAnswer(command, answer, start?.DurationSeconds, item.Message.Id, item.Message.ReceivedAt)
+                    && command.Status == MachineStartStatus.Started)
+                {
+                    result.Started[item.Message.Id] = new ParsedUsageEvent(
+                        command.ServiceCode, DeviceTime: null, ItemIndex: 0, SaleAmount: 0m, PaidAmount: 0m, command.DurationSeconds);
+                }
+            }
+        }
+
+        // Not one of ours - a restored database, another server, or a forgery: stored, but no use.
+        foreach (var item in live.Where(item => item.Result.Device?.Start is not null && !result.Matched.Contains(item.Message.Id)))
+        {
+            result.Unknown[item.Message.Id] = $"start_ack for revision {item.Result.Device!.Start!.Revision}, which is no start sent to this machine.";
+        }
+
+        return result;
+    }
+
+    private static long? RevisionAnswered(ParsedMessage item) => item.Result.Device?.Start?.Revision ?? item.Result.Device?.Ack?.Revision;
+
     // Each machine's answers to its settings revisions, oldest first, in the batch's transaction: an
     // acknowledgement is as much a record of what the machine runs as a use is of what it sold.
-    private async Task ApplySettingsAcksAsync(List<ParsedMessage> live, DateTimeOffset now, CancellationToken cancellationToken)
+    private async Task ApplySettingsAcksAsync(List<ParsedMessage> live, StartAnswers starts, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var acks = live
-            .Where(item => item.Result.Outcome == MessageParseOutcome.Report && item.Result.Device?.Ack is not null)
+            .Where(item => item.Result.Outcome == MessageParseOutcome.Report
+                           && RevisionAnswered(item) is not null
+                           && !starts.Matched.Contains(item.Message.Id))
             .OrderBy(item => item.Message.Id)
             .ToList();
 
@@ -682,7 +752,17 @@ public sealed class MachineStateProcessor(
                 rows[row.Id] = row;
             }
 
-            DeviceSettingsRules.ApplyAck(row, item.Result.Device!.Ack!, item.Message.Id, item.Message.ReceivedAt);
+            if (item.Result.Device!.Ack is { } ack)
+            {
+                DeviceSettingsRules.ApplyAck(row, ack, item.Message.Id, item.Message.ReceivedAt);
+            }
+            else
+            {
+                // An answer to a start this server does not know: the machine has seen that
+                // revision, so the next one is issued above it.
+                row.MaxReportedRevision = Math.Max(row.MaxReportedRevision, item.Result.Device.Start!.Revision);
+            }
+
             row.UpdatedAt = now;
         }
     }
@@ -736,6 +816,10 @@ public sealed class MachineStateProcessor(
     private sealed record PendingMessage(long Id, Guid MachineId, string MachineCode, DateTimeOffset ReceivedAt, string Payload);
 
     private sealed record ParsedMessage(PendingMessage Message, MessageParseResult Result);
+
+    // What the batch's messages said about starts, by message id: those that answered one, the use
+    // each confirmed start is, and why an answer belongs to none.
+    private sealed record StartAnswers(HashSet<long> Matched, Dictionary<long, ParsedUsageEvent> Started, Dictionary<long, string> Unknown);
 
     // One day's increment for one daily row: all uses, and the money of those that carried it.
     private readonly record struct DayTotals(int Uses, int DevicePricedUses, decimal Sales, decimal Cash)

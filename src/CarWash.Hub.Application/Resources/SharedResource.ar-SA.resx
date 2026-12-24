@@ -163,4 +163,10 @@
   <data name="Site_ImageRotated" xml:space="preserve"><value>هذه الصورة محفوظة مدوّرة. افتحها واحفظها بالاتجاه الصحيح، ثم ارفعها مجدداً.</value></data>
   <data name="Site_ImageUnreadable" xml:space="preserve"><value>تعذّرت قراءة الصورة. احفظها مجدداً بصيغة PNG أو JPEG أو WebP.</value></data>
   <data name="Site_GovernorateInUse" xml:space="preserve"><value>لا تزال في هذه المحافظة مواقع. انقلها أو أرشفها أولاً.</value></data>
+  <data name="Start_NotEnabled" xml:space="preserve"><value>التشغيل من لوحة التحكم غير مفعّل لهذا الجهاز. فعّله من تعديل الجهاز.</value></data>
+  <data name="Start_MachineInactive" xml:space="preserve"><value>هذا الجهاز خارج الخدمة.</value></data>
+  <data name="Start_Offline" xml:space="preserve"><value>الجهاز غير متصل، فلا يمكن تشغيله الآن.</value></data>
+  <data name="Start_NoWater" xml:space="preserve"><value>الجهاز يُبلغ عن عدم توفر الماء، فلا يمكن تشغيل هذه الخدمة.</value></data>
+  <data name="Start_Running" xml:space="preserve"><value>ما زالت خدمة تعمل على هذا الجهاز. حاول مرة أخرى عند انتهائها.</value></data>
+  <data name="Start_AlreadyOpen" xml:space="preserve"><value>ما زال طلب تشغيل سابق بانتظار هذا الجهاز. انتظر نتيجته.</value></data>
 </root>

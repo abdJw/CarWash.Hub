@@ -295,6 +295,28 @@ public static class ResourceKeys
         public const string RefillAlreadyVoided = "Admin_RefillAlreadyVoided";
     }
 
+    /// <summary>Why a service was not started from the dashboard.</summary>
+    public static class Starts
+    {
+        /// <summary>Starting from the dashboard is switched off for this machine.</summary>
+        public const string NotEnabled = "Start_NotEnabled";
+
+        /// <summary>The machine is out of service.</summary>
+        public const string MachineInactive = "Start_MachineInactive";
+
+        /// <summary>The machine has not reported lately.</summary>
+        public const string Offline = "Start_Offline";
+
+        /// <summary>The machine reports no water.</summary>
+        public const string NoWater = "Start_NoWater";
+
+        /// <summary>A service is still running on the machine.</summary>
+        public const string Running = "Start_Running";
+
+        /// <summary>An earlier start is still waiting for the machine.</summary>
+        public const string AlreadyOpen = "Start_AlreadyOpen";
+    }
+
     /// <summary>The public site, its CMS and its contact form.</summary>
     public static class Site
     {

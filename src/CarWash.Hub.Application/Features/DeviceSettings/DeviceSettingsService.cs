@@ -2,6 +2,7 @@ using CarWash.Hub.Application.Abstractions.Persistence;
 using CarWash.Hub.Application.Abstractions.Services;
 using CarWash.Hub.Application.Common.Constants;
 using CarWash.Hub.Application.Features.Ingestion;
+using CarWash.Hub.Application.Features.MachineStarts;
 using CarWash.Hub.Domain.Entities;
 using FluentValidation;
 
@@ -19,7 +20,10 @@ public sealed record DeviceSettingsQuery
 /// <remarks>Layer: Application.</remarks>
 public interface IDeviceSettingsService
 {
-    /// <summary>Returns the settings document a machine should run, as the bytes to send it.</summary>
+    /// <summary>
+    /// Returns what a polling machine is told, as the bytes to send it: a service to start, once, if
+    /// one is waiting for it, and otherwise the settings it should run.
+    /// </summary>
     /// <param name="query">The poll, already validated by <see cref="DeviceSettingsQueryValidator"/>.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The document; <c>{"revision":0}</c> when the machine has no desired settings.</returns>
@@ -30,9 +34,13 @@ public interface IDeviceSettingsService
 /// <remarks>
 /// Layer: Application.
 /// <para>
-/// <b>A pure read.</b> The answer is whatever the worker last issued: one cached machine lookup and
-/// one row read by key, every 15 seconds per machine. An unknown machine is not registered by
-/// asking, and is simply told there is nothing to apply - a normal case, never a 404.
+/// <b>A read, but for a start.</b> The answer is whatever the worker last issued: one cached machine
+/// lookup and two rows read by key, every 15 seconds per machine. An unknown machine is not
+/// registered by asking, and is simply told there is nothing to apply - a normal case, never a 404.
+/// </para>
+/// <para>
+/// <b>A waiting start goes first, once.</b> It is only good for a minute, and the settings are there
+/// again at the next poll.
 /// </para>
 /// <para>
 /// The machine identifier is not a credential: anyone holding the fleet's key can read any
@@ -41,7 +49,8 @@ public interface IDeviceSettingsService
 /// </para>
 /// </remarks>
 /// <param name="unitOfWork">Data access.</param>
-public sealed class DeviceSettingsService(IUnitOfWork unitOfWork) : IDeviceSettingsService
+/// <param name="starts">Hands over a waiting start.</param>
+public sealed class DeviceSettingsService(IUnitOfWork unitOfWork, IMachineStartDelivery starts) : IDeviceSettingsService
 {
     /// <inheritdoc />
     public async Task<ReadOnlyMemory<byte>> GetDocumentAsync(DeviceSettingsQuery query, CancellationToken cancellationToken = default)
@@ -54,6 +63,11 @@ public sealed class DeviceSettingsService(IUnitOfWork unitOfWork) : IDeviceSetti
         if (await unitOfWork.Machines.FindRegistrationAsync(code, cancellationToken).ConfigureAwait(false) is not { } machine)
         {
             return DeviceSettingsDocument.NoSettings;
+        }
+
+        if (await starts.TakeAsync(machine.Id, cancellationToken).ConfigureAwait(false) is { } start)
+        {
+            return DeviceSettingsDocument.WriteStart(start.Revision, start.Service);
         }
 
         var rows = await unitOfWork.Repository<MachineDeviceSettings, Guid>()
