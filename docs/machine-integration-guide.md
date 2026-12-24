@@ -13,8 +13,8 @@ Interactive documentation, with a "Try it out" button and ready-made examples, i
 `https://<host>/swagger` (and `https://<host>/scalar`) on the test server.
 
 > **ESP32 + A7670G firmware (protocol baseline 2026-11-03).** That firmware sends typed events
-> (`device_boot`, `water_status`, `payment_success`, `settings_ack`) in `data` and polls
-> `GET /api/v1/settings` for its prices and run times. Its full contract - fields, deduplication by
+> (`device_boot`, `water_status`, `payment_success`, `settings_ack`, `start_ack`) in `data` and polls
+> `GET /api/v1/settings` for its prices, run times and start commands. Its full contract - fields, deduplication by
 > `event_id`, the settings document and revisions - is in
 > [esp32-device-contract.md](esp32-device-contract.md). This guide covers the transport rules that
 > apply to every firmware.

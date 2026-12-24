@@ -34,6 +34,12 @@ public static class DeviceSettingsDocument
     /// <summary>The command name the firmware applies.</summary>
     public const string Command = "update_settings";
 
+    /// <summary>The command name that starts a service.</summary>
+    public const string StartCommand = "start_service";
+
+    /// <summary>The only start mode: at once, without waiting for coins.</summary>
+    public const string DirectMode = "direct";
+
     /// <summary>Gets the answer for a machine with no desired settings: revision 0.</summary>
     public static ReadOnlyMemory<byte> NoSettings { get; } = "{\"revision\":0}"u8.ToArray();
 
@@ -94,6 +100,28 @@ public static class DeviceSettingsDocument
             writer.WriteString("command", Command);
             writer.WritePropertyName("services");
             writer.WriteRawValue(servicesJson, skipInputValidation: false);
+            writer.WriteEndObject();
+        }
+
+        return stream.ToArray();
+    }
+
+    /// <summary>Writes the command that starts a service, sent once in place of the settings.</summary>
+    /// <param name="revision">The revision, 1 or more, from the same sequence as the settings.</param>
+    /// <param name="service">The service code.</param>
+    /// <returns>The body, as UTF-8 bytes: <c>{"revision":102,"command":"start_service","service":"water","mode":"direct"}</c>.</returns>
+    public static byte[] WriteStart(long revision, string service)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(service);
+
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream, WriterOptions))
+        {
+            writer.WriteStartObject();
+            writer.WriteNumber("revision", revision);
+            writer.WriteString("command", StartCommand);
+            writer.WriteString("service", service);
+            writer.WriteString("mode", DirectMode);
             writer.WriteEndObject();
         }
 

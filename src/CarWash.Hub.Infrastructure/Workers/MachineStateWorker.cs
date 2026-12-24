@@ -2,6 +2,7 @@ using CarWash.Hub.Application.Abstractions.Persistence;
 using CarWash.Hub.Application.Abstractions.Services;
 using CarWash.Hub.Application.Features.Alerts;
 using CarWash.Hub.Application.Features.DeviceSettings;
+using CarWash.Hub.Application.Features.MachineStarts;
 using CarWash.Hub.Application.Features.Processing;
 using CarWash.Hub.Infrastructure.Processing;
 using Microsoft.Extensions.DependencyInjection;
@@ -150,6 +151,11 @@ public sealed class MachineStateWorker(
                     continue;
                 }
 
+                // Every round, and first: someone is waiting for the machine to start, and a request
+                // from the dashboard wakes this loop at once. After the batch, so a start answered
+                // in it is not called unanswered.
+                await AdvanceStartsAsync(stoppingToken).ConfigureAwait(false);
+
                 if (clock.UtcNow >= nextForecastRefresh)
                 {
                     await RefreshForecastsAsync(stoppingToken).ConfigureAwait(false);
@@ -202,6 +208,22 @@ public sealed class MachineStateWorker(
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             logger.LogWarning(exception, "Recomputing the machines' settings failed; the next check will catch up");
+        }
+    }
+
+    // As with settings: a problem here is logged and tried again, and never stops the worker.
+    private async Task AdvanceStartsAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            await using var scope = scopeFactory.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<IMachineStartProcessor>()
+                .AdvanceAsync(clock.UtcNow, stoppingToken)
+                .ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception, "Moving the open machine starts on failed; the next round will catch up");
         }
     }
 

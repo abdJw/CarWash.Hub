@@ -26,6 +26,7 @@ public sealed class MachineDeviceSettingsConfiguration : IEntityTypeConfiguratio
             table.HasCheckConstraint("ck_machine_device_settings_applied_revision", "applied_revision >= 0 AND applied_revision <= desired_revision");
             table.HasCheckConstraint("ck_machine_device_settings_last_ack_revision", $"last_ack_revision BETWEEN 0 AND {max}");
             table.HasCheckConstraint("ck_machine_device_settings_max_reported_revision", $"max_reported_revision BETWEEN 0 AND {max}");
+            table.HasCheckConstraint("ck_machine_device_settings_last_command_revision", $"last_command_revision BETWEEN 0 AND {max}");
         });
 
         builder.HasKey(s => s.Id);

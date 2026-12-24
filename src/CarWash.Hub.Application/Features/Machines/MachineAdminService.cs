@@ -22,10 +22,12 @@ namespace CarWash.Hub.Application.Features.Machines;
 /// <param name="TotalUses">Uses since it was first seen.</param>
 /// <param name="RowVersion">The version an edit must start from.</param>
 /// <param name="NoActivityAfterHours">Its own no-activity threshold; null for the default.</param>
+/// <param name="RemoteStartEnabled">Whether a Super Admin may start its services from the dashboard.</param>
 /// <remarks>Layer: Application.</remarks>
 public sealed record MachineSettingsDto(
     Guid Id, string Code, string? DisplayName, Guid? GasStationId, bool IsActive,
-    DateTimeOffset FirstSeenAt, DateTimeOffset? LastSeenAt, long TotalUses, string RowVersion, int? NoActivityAfterHours = null);
+    DateTimeOffset FirstSeenAt, DateTimeOffset? LastSeenAt, long TotalUses, string RowVersion, int? NoActivityAfterHours = null,
+    bool RemoteStartEnabled = false);
 
 /// <summary>A change to a machine's settings.</summary>
 /// <remarks>Layer: Application.</remarks>
@@ -48,6 +50,12 @@ public sealed record UpdateMachineRequest
     /// configured default.
     /// </summary>
     public int? NoActivityAfterHours { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether its services may be started from the dashboard; for firmware
+    /// that understands <c>start_service</c>.
+    /// </summary>
+    public bool RemoteStartEnabled { get; init; }
 
     /// <summary>Gets the version the edit started from.</summary>
     public string? RowVersion { get; init; }
@@ -314,6 +322,7 @@ public sealed class MachineAdminService(
         machine.GasStationId = request.GasStationId;
         machine.IsActive = request.IsActive;
         machine.NoActivityAfterHours = request.NoActivityAfterHours;
+        machine.RemoteStartEnabled = request.RemoteStartEnabled;
 
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         settingsSignal.Request();
@@ -428,15 +437,17 @@ public sealed class MachineAdminService(
         machine.State != null ? (DateTimeOffset?)machine.State.LastSeenAt : null,
         machine.State != null ? machine.State.TotalUses : 0L,
         machine.RowVersion,
-        machine.NoActivityAfterHours);
+        machine.NoActivityAfterHours,
+        machine.RemoteStartEnabled);
 
     private static MachineSettingsDto ToDto(MachineRow row) => new(
         row.Id, row.Code, row.DisplayName, row.GasStationId, row.IsActive, row.FirstSeenAt, row.LastSeenAt, row.TotalUses,
-        AdminRules.Token(row.RowVersion), row.NoActivityAfterHours);
+        AdminRules.Token(row.RowVersion), row.NoActivityAfterHours, row.RemoteStartEnabled);
 
     private sealed record MachineRow(
         Guid Id, string Code, string? DisplayName, Guid? GasStationId, bool IsActive,
-        DateTimeOffset FirstSeenAt, DateTimeOffset? LastSeenAt, long TotalUses, byte[] RowVersion, int? NoActivityAfterHours);
+        DateTimeOffset FirstSeenAt, DateTimeOffset? LastSeenAt, long TotalUses, byte[] RowVersion, int? NoActivityAfterHours,
+        bool RemoteStartEnabled);
 }
 
 /// <summary>Validates a change to a machine.</summary>

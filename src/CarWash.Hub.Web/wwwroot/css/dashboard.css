@@ -707,7 +707,12 @@ body:has(.mud-layout) .cw-splash { display: none; }
 .cw-refill-page-head { display: grid; gap: .25rem; margin-block-end: 1.25rem; }
 .cw-refill-done .mud-icon-root { color: var(--status-good); }
 
-/* Refill history on the machine page. */
+/* Choosing the service to start: one full-width, easily tapped row each. */
+.cw-start-services { display: grid; gap: .25rem; }
+.cw-start-service { inline-size: 100%; margin: 0; padding-block: .25rem; }
+.cw-start-service-text { display: grid; gap: .125rem; }
+
+/* Refill history, and the services started from here, on the machine page. */
 .cw-history { list-style: none; margin: 0; padding: 0; display: grid; }
 .cw-history li { display: flex; align-items: flex-start; gap: .75rem; padding: .75rem 0; border-block-end: 1px solid var(--gridline); }
 .cw-history li:last-child { border-block-end: 0; }

@@ -75,6 +75,12 @@ public class MachineDeviceSettings : BaseEntity<Guid>
     /// </summary>
     public long MaxReportedRevision { get; set; }
 
+    /// <summary>
+    /// Gets or sets the highest revision issued to a start from the dashboard. Starts and settings
+    /// share one increasing sequence per machine, so the next of either is issued above both.
+    /// </summary>
+    public long LastCommandRevision { get; set; }
+
     /// <summary>Gets or sets when the worker last wrote this row, in UTC.</summary>
     public DateTimeOffset UpdatedAt { get; set; }
 }

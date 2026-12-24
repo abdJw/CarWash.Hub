@@ -50,6 +50,12 @@ public class Machine : AuditableEntity<Guid>, IHasRowVersion
     /// </summary>
     public int? NoActivityAfterHours { get; set; }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether a Super Admin may start its services from the
+    /// dashboard. Off until its firmware understands <c>start_service</c>.
+    /// </summary>
+    public bool RemoteStartEnabled { get; set; }
+
     /// <inheritdoc />
     public byte[] RowVersion { get; set; } = [];
 

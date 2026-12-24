@@ -4,6 +4,7 @@ using CarWash.Hub.Application.Features.Alerts;
 using CarWash.Hub.Application.Features.Auth;
 using CarWash.Hub.Application.Features.Dashboard;
 using CarWash.Hub.Application.Features.DeviceSettings;
+using CarWash.Hub.Application.Features.MachineStarts;
 using CarWash.Hub.Application.Features.Processing;
 using CarWash.Hub.Infrastructure.Auth;
 using CarWash.Hub.Infrastructure.Email;
@@ -176,6 +177,15 @@ public static class DependencyInjection
         services.AddOptions<DeviceSettingsOptions>()
             .Bind(configuration.GetSection(DeviceSettingsOptions.SectionName))
             .Validate(options => options.ReconcileIntervalSeconds is >= 5 and <= 3600, "DeviceSettings:ReconcileIntervalSeconds must be from 5 to 3600.")
+            .ValidateOnStart();
+
+        services.AddOptions<MachineStartOptions>()
+            .Bind(configuration.GetSection(MachineStartOptions.SectionName))
+            .Validate(
+                options => options.CollectWithinSeconds is >= 15 and <= 600
+                           && options.ConfirmWithinSeconds is >= 15 and <= 600
+                           && options.OnlineWithinSeconds is >= 30 and <= 600,
+                "MachineStart: CollectWithinSeconds and ConfirmWithinSeconds must be from 15 to 600, and OnlineWithinSeconds from 30 to 600.")
             .ValidateOnStart();
 
         // Singletons shared by ingestion (which signals) and the worker (which waits and reports).

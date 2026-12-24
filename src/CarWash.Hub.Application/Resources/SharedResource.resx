@@ -163,4 +163,10 @@
   <data name="Site_ImageRotated" xml:space="preserve"><value>This photo is stored rotated. Open it, save it upright, then upload it again.</value></data>
   <data name="Site_ImageUnreadable" xml:space="preserve"><value>The picture could not be read. Save it again as PNG, JPEG or WebP.</value></data>
   <data name="Site_GovernorateInUse" xml:space="preserve"><value>This governorate still has locations. Move or archive them first.</value></data>
+  <data name="Start_NotEnabled" xml:space="preserve"><value>Starting from the web is switched off for this machine. Switch it on in the machine's settings.</value></data>
+  <data name="Start_MachineInactive" xml:space="preserve"><value>This machine is out of service.</value></data>
+  <data name="Start_Offline" xml:space="preserve"><value>The machine is not online, so it cannot be started now.</value></data>
+  <data name="Start_NoWater" xml:space="preserve"><value>The machine reports no water, so this service cannot start.</value></data>
+  <data name="Start_Running" xml:space="preserve"><value>A service is still running on this machine. Try again when it finishes.</value></data>
+  <data name="Start_AlreadyOpen" xml:space="preserve"><value>An earlier start is still waiting for this machine. Wait for its result.</value></data>
 </root>

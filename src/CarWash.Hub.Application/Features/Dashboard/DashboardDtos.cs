@@ -213,8 +213,9 @@ public sealed record MachineCardDto(
 /// <summary>One use, for an activity feed.</summary>
 /// <param name="OccurredAt">When it happened.</param>
 /// <param name="Service">The service code.</param>
+/// <param name="StartedFromWeb">Whether it was started from the dashboard, free of charge.</param>
 /// <remarks>Layer: Application.</remarks>
-public sealed record UsageEventDto(DateTimeOffset OccurredAt, string Service);
+public sealed record UsageEventDto(DateTimeOffset OccurredAt, string Service, bool StartedFromWeb = false);
 
 /// <summary>A stored message, as a machine's detail page lists it.</summary>
 /// <param name="Id">The message id.</param>
@@ -231,13 +232,15 @@ public sealed record MessageSummaryDto(long Id, DateTimeOffset ReceivedAt, strin
 /// <param name="RecentUses">The latest uses, newest first.</param>
 /// <param name="RecentMessages">The latest messages, newest first.</param>
 /// <param name="DeviceSettings">Its settings and start-up, for firmware that has them; null otherwise.</param>
+/// <param name="RemoteStartEnabled">Whether its services may be started from the dashboard, by a Super Admin.</param>
 /// <remarks>Layer: Application.</remarks>
 public sealed record MachineDetailDto(
     MachineCardDto Card,
     UsageSeriesDto Usage,
     IReadOnlyList<UsageEventDto> RecentUses,
     IReadOnlyList<MessageSummaryDto> RecentMessages,
-    MachineDeviceSettingsDto? DeviceSettings = null);
+    MachineDeviceSettingsDto? DeviceSettings = null,
+    bool RemoteStartEnabled = false);
 
 /// <summary>A machine's settings - what it should run and what it confirmed - and its last start-up.</summary>
 /// <param name="Status">Where the settings stand.</param>

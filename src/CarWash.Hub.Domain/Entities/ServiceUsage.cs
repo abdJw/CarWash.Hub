@@ -69,4 +69,10 @@ public class ServiceUsage : BaseEntity<long>
 
     /// <summary>Gets or sets the run time the customer selected, in seconds; null when not reported.</summary>
     public int? DurationSeconds { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether it was started from the dashboard rather than paid
+    /// for. It consumes supplies like any use, but its amounts are zero and it is not a sale.
+    /// </summary>
+    public bool StartedFromWeb { get; set; }
 }

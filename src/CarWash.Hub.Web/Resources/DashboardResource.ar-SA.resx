@@ -690,4 +690,33 @@
   <data name="Site_ImageAltWhere" xml:space="preserve"><value>يُعدَّل وصفها لقارئ الشاشة من صفحة المحتوى.</value></data>
   <data name="Site_SavedToDraft" xml:space="preserve"><value>حُفظ في المسودة. يتغير الموقع المنشور عند النشر.</value></data>
   <data name="Site_GoToPublish" xml:space="preserve"><value>الذهاب إلى النشر</value></data>
+  <data name="Start_Action" xml:space="preserve"><value>تشغيل</value></data>
+  <data name="Start_Title" xml:space="preserve"><value>تشغيل خدمة</value></data>
+  <data name="Start_Warning" xml:space="preserve"><value>تعمل الخدمة مجانًا ولا يمكن إيقافها من هنا. تأكد من خلوّ المكان حول الجهاز قبل التشغيل.</value></data>
+  <data name="Start_Hint" xml:space="preserve"><value>يبدأ الجهاز عند اتصاله التالي، عادةً خلال 15 ثانية.</value></data>
+  <data name="Start_Submit" xml:space="preserve"><value>تشغيل مجاني</value></data>
+  <data name="Start_Requested" xml:space="preserve"><value>طُلب التشغيل. بانتظار الجهاز.</value></data>
+  <data name="Start_RunTime" xml:space="preserve"><value>{0} ثانية</value></data>
+  <data name="Start_RunTimes" xml:space="preserve"><value>{0} ثانية، حسب وضع المفتاح على الجهاز</value></data>
+  <data name="Starts_Title" xml:space="preserve"><value>التشغيل من لوحة التحكم</value></data>
+  <data name="Starts_Empty" xml:space="preserve"><value>لم تُشغَّل أي خدمة من لوحة التحكم بعد.</value></data>
+  <data name="Starts_By" xml:space="preserve"><value>بواسطة {0}</value></data>
+  <data name="Start_StatusWaiting" xml:space="preserve"><value>بانتظار الجهاز</value></data>
+  <data name="Start_StatusSent" xml:space="preserve"><value>أُرسل، بانتظار التأكيد</value></data>
+  <data name="Start_StatusStarted" xml:space="preserve"><value>بدأ التشغيل</value></data>
+  <data name="Start_StatusRefused" xml:space="preserve"><value>رفضه الجهاز</value></data>
+  <data name="Start_StatusExpired" xml:space="preserve"><value>لم يُرسَل</value></data>
+  <data name="Start_StatusNotConfirmed" xml:space="preserve"><value>غير مؤكد</value></data>
+  <data name="Start_WhyExpired" xml:space="preserve"><value>لم يتصل الجهاز في الوقت المحدد، ولم يبدأ التشغيل.</value></data>
+  <data name="Start_WhyNotConfirmed" xml:space="preserve"><value>لم يردّ الجهاز، فقد يكون بدأ أو لم يبدأ. تحقق منه قبل المحاولة مرة أخرى.</value></data>
+  <data name="Start_WhyBusy" xml:space="preserve"><value>كانت خدمة أخرى تعمل.</value></data>
+  <data name="Start_WhyNoWater" xml:space="preserve"><value>لم يكن الماء متوفرًا.</value></data>
+  <data name="Start_WhyCredit" xml:space="preserve"><value>كان لدى أحد العملاء رصيد في الجهاز.</value></data>
+  <data name="Start_WhySelection" xml:space="preserve"><value>كان أحد العملاء يختار خدمة.</value></data>
+  <data name="Start_WhyStorage" xml:space="preserve"><value>تعذّر على الجهاز حفظ الطلب. تحقق من ذاكرته.</value></data>
+  <data name="Start_WhyUnsupported" xml:space="preserve"><value>لم يفهم الجهاز الطلب. قد يحتاج برنامجه إلى تحديث.</value></data>
+  <data name="Start_WhyUnknown" xml:space="preserve"><value>أعطى الجهاز سببًا لا تعرفه لوحة التحكم.</value></data>
+  <data name="Use_StartedFromWeb" xml:space="preserve"><value>مجاني، من لوحة التحكم</value></data>
+  <data name="Field_RemoteStart" xml:space="preserve"><value>السماح بالتشغيل من لوحة التحكم</value></data>
+  <data name="Field_RemoteStartHint" xml:space="preserve"><value>فعّله فقط إذا كان برنامج الجهاز يدعمه. عندها يستطيع المدير العام تشغيل خدماته مجانًا.</value></data>
 </root>

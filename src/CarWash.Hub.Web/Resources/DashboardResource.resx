@@ -690,4 +690,33 @@
   <data name="Site_ImageAltWhere" xml:space="preserve"><value>Its description for screen readers is edited under Content.</value></data>
   <data name="Site_SavedToDraft" xml:space="preserve"><value>Saved in the draft. The live site changes when you publish.</value></data>
   <data name="Site_GoToPublish" xml:space="preserve"><value>Go to Publish</value></data>
+  <data name="Start_Action" xml:space="preserve"><value>Start</value></data>
+  <data name="Start_Title" xml:space="preserve"><value>Start a service</value></data>
+  <data name="Start_Warning" xml:space="preserve"><value>The service runs free of charge and can't be stopped from here. Make sure the machine is clear before you start it.</value></data>
+  <data name="Start_Hint" xml:space="preserve"><value>The machine starts when it next checks in, usually within 15 seconds.</value></data>
+  <data name="Start_Submit" xml:space="preserve"><value>Start free of charge</value></data>
+  <data name="Start_Requested" xml:space="preserve"><value>Start requested. Waiting for the machine.</value></data>
+  <data name="Start_RunTime" xml:space="preserve"><value>{0} seconds</value></data>
+  <data name="Start_RunTimes" xml:space="preserve"><value>{0} seconds, by the machine's switch position</value></data>
+  <data name="Starts_Title" xml:space="preserve"><value>Started from the dashboard</value></data>
+  <data name="Starts_Empty" xml:space="preserve"><value>No service has been started from the dashboard yet.</value></data>
+  <data name="Starts_By" xml:space="preserve"><value>by {0}</value></data>
+  <data name="Start_StatusWaiting" xml:space="preserve"><value>Waiting for the machine</value></data>
+  <data name="Start_StatusSent" xml:space="preserve"><value>Sent, waiting for confirmation</value></data>
+  <data name="Start_StatusStarted" xml:space="preserve"><value>Started</value></data>
+  <data name="Start_StatusRefused" xml:space="preserve"><value>Refused by the machine</value></data>
+  <data name="Start_StatusExpired" xml:space="preserve"><value>Not sent</value></data>
+  <data name="Start_StatusNotConfirmed" xml:space="preserve"><value>Not confirmed</value></data>
+  <data name="Start_WhyExpired" xml:space="preserve"><value>The machine didn't check in in time. It did not start.</value></data>
+  <data name="Start_WhyNotConfirmed" xml:space="preserve"><value>The machine didn't answer, so it may or may not have started. Check it before trying again.</value></data>
+  <data name="Start_WhyBusy" xml:space="preserve"><value>Another service was running.</value></data>
+  <data name="Start_WhyNoWater" xml:space="preserve"><value>There was no water.</value></data>
+  <data name="Start_WhyCredit" xml:space="preserve"><value>A customer had credit in the machine.</value></data>
+  <data name="Start_WhySelection" xml:space="preserve"><value>A customer was choosing a service.</value></data>
+  <data name="Start_WhyStorage" xml:space="preserve"><value>The machine could not save the request. Check its storage.</value></data>
+  <data name="Start_WhyUnsupported" xml:space="preserve"><value>The machine did not understand the request. Its firmware may need an update.</value></data>
+  <data name="Start_WhyUnknown" xml:space="preserve"><value>The machine gave a reason this dashboard doesn't know.</value></data>
+  <data name="Use_StartedFromWeb" xml:space="preserve"><value>Free, from the dashboard</value></data>
+  <data name="Field_RemoteStart" xml:space="preserve"><value>Allow starting from the dashboard</value></data>
+  <data name="Field_RemoteStartHint" xml:space="preserve"><value>Switch on only when the machine's firmware supports it. Super Admins can then start its services free of charge.</value></data>
 </root>

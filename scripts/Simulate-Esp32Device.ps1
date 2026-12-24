@@ -10,6 +10,7 @@
       - posts payment_success for random services, with price_qirsh, paid_qirsh and duration_seconds;
       - polls GET /api/v1/settings?machineId=<MAC> about every 15 seconds, and acknowledges each new
         revision with settings_ack ("saved", or "busy" first now and then);
+      - runs a start_service requested on the dashboard once, and answers it with start_ack;
       - can resend a payment with the same event_id, as the firmware does after a timeout - the hub
         answers 201 again and counts it once.
 
@@ -24,6 +25,15 @@
 .EXAMPLE
     ./scripts/Simulate-Esp32Device.ps1 -MachineIds '02:00:00:00:00:01' -NoWater -DurationSeconds 120
     One machine reporting no water, for two minutes - enough to raise the no-water alert.
+
+.EXAMPLE
+    ./scripts/Simulate-Esp32Device.ps1 -MachineIds '02:00:00:00:00:01' -NoPayments
+    One idle machine, to start services on from the dashboard. Switch on "Allow starting from the dashboard" in
+    the machine's settings first.
+
+.EXAMPLE
+    ./scripts/Simulate-Esp32Device.ps1 -MachineIds '02:00:00:00:00:01' -NoPayments -StartAnswer customer_credit
+    The same machine, refusing every start because a customer has credit in it.
 #>
 [CmdletBinding()]
 param(
@@ -55,7 +65,17 @@ param(
     # Report water as unavailable.
     [switch] $NoWater,
 
-    # The share of payments, in percent, posted twice with the same event_id.
+    # No customers: no payments, so the machine is always free to be started from the dashboard.
+    [switch] $NoPayments,
+
+    # What the machine does with a start from the dashboard. 'started' runs it, unless it is out of
+    # water or still running the last one. The refusals answer with that status. 'silent' and
+    # 'settings_ack' are the two ways older firmware may behave: ignore the command, or answer it
+    # with settings_ack "invalid_command".
+    [ValidateSet('started', 'busy', 'no_water', 'customer_credit', 'selection_active', 'storage_error', 'invalid_command', 'silent', 'settings_ack')]
+    [string] $StartAnswer = 'started',
+
+    # The share of payments and start answers, in percent, posted twice with the same event_id.
     [ValidateRange(0, 100)]
     [int] $RetryPercent = 10,
 
@@ -86,6 +106,8 @@ foreach ($mac in $MachineIds) {
         BootId      = -join ((1..16) | ForEach-Object { '{0:X}' -f (Get-Random -Maximum 16) })
         Sequence    = 0
         Applied     = 0
+        LastStart   = 0
+        BusyUntil   = [DateTimeOffset]::MinValue
         NextWater   = [DateTimeOffset]::UtcNow
         NextPoll    = [DateTimeOffset]::UtcNow
         NextPayment = [DateTimeOffset]::UtcNow.AddSeconds((Get-Random -Maximum $PaymentEverySeconds))
@@ -131,6 +153,38 @@ function Get-Settings([string] $mac) {
     return $response.Content | ConvertFrom-Json
 }
 
+# A start from the dashboard. Its revision is kept apart from the settings revision, and a revision
+# already seen never starts a second cycle.
+function Invoke-Start([string] $mac, $command) {
+    $machine = $state[$mac]
+    Write-Host ('[{0:HH:mm:ss}] {1} start revision {2}: {3}' -f (Get-Date), $mac, $command.revision, $command.service) -ForegroundColor Yellow
+    if ($command.revision -le $machine.LastStart -or $StartAnswer -eq 'silent') { return }
+
+    if ($StartAnswer -eq 'settings_ack') {
+        [void](Send-DeviceEvent $mac 'settings_ack' @{ revision = $command.revision; status = 'invalid_command'; water_available = -not $NoWater })
+        return
+    }
+
+    $machine.LastStart = $command.revision
+    $service = $services | Where-Object { $_.Code -eq $command.service }
+    $status = if ($StartAnswer -ne 'started') { $StartAnswer }
+    elseif (-not $service -or $command.mode -ne 'direct') { 'invalid_command' }
+    elseif ([DateTimeOffset]::UtcNow -lt $machine.BusyUntil) { 'busy' }
+    elseif ($NoWater -and $service.Code -ne 'vacuum') { 'no_water' }
+    else { 'started' }
+
+    $fields = @{ revision = $command.revision; status = $status; service = $command.service; uptime_ms = (Uptime); water_available = -not $NoWater }
+    if ($status -eq 'started') {
+        $fields.duration_seconds = $service.Durations[0]
+        $machine.BusyUntil = [DateTimeOffset]::UtcNow.AddSeconds($service.Durations[0])
+    }
+
+    $eventId = Send-DeviceEvent $mac 'start_ack' $fields
+    if ((Get-Random -Maximum 100) -lt $RetryPercent) {
+        [void](Send-DeviceEvent $mac 'start_ack' $fields $eventId)
+    }
+}
+
 Write-Host "Simulating $($MachineIds.Count) event-firmware machine(s) against $base" -ForegroundColor Cyan
 Write-Host 'Press Ctrl+C to stop.' -ForegroundColor DarkGray
 
@@ -152,7 +206,10 @@ while ($DurationSeconds -eq 0 -or ([DateTimeOffset]::UtcNow - $started).TotalSec
         if ($now -ge $machine.NextPoll) {
             $machine.NextPoll = $now.AddSeconds($PollEverySeconds)
             $settings = Get-Settings $mac
-            if ($settings -and $settings.revision -gt 0 -and $settings.revision -ne $machine.Applied) {
+            if ($settings -and $settings.command -eq 'start_service') {
+                Invoke-Start $mac $settings
+            }
+            elseif ($settings -and $settings.revision -gt 0 -and $settings.revision -ne $machine.Applied) {
                 Write-Host ('[{0:HH:mm:ss}] {1} settings revision {2}' -f (Get-Date), $mac, $settings.revision) -ForegroundColor Green
                 foreach ($service in $services) {
                     $sent = $settings.services.($service.Code)
@@ -173,7 +230,7 @@ while ($DurationSeconds -eq 0 -or ([DateTimeOffset]::UtcNow - $started).TotalSec
             }
         }
 
-        if ($now -ge $machine.NextPayment -and -not $NoWater) {
+        if ($now -ge $machine.NextPayment -and $now -ge $machine.BusyUntil -and -not $NoWater -and -not $NoPayments) {
             $service = Get-Random -InputObject $services
             $paid = $service.Price + (Get-Random -InputObject @(0, 0, 0, 5, 25))
             $fields = @{
