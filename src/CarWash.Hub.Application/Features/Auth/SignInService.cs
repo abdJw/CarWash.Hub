@@ -1,5 +1,6 @@
 using CarWash.Hub.Application.Abstractions.Persistence;
 using CarWash.Hub.Application.Abstractions.Services;
+using CarWash.Hub.Application.Exceptions;
 using CarWash.Hub.Domain.Entities;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -40,6 +41,12 @@ public interface ISignInService
 /// <b>No timing oracle.</b> An unknown user name still costs a password hash, so a failed sign-in
 /// takes the same time whether or not the name exists.
 /// </para>
+/// <para>
+/// <b>Sign-ins at the same moment.</b> Every attempt writes to the user's row, so two at once - a
+/// double click on the button - collide, and the row version lets only one through. The other
+/// starts over on the row as it is now, so both are answered, every wrong password is counted, and
+/// a lockout that began in between still applies.
+/// </para>
 /// </remarks>
 /// <param name="unitOfWork">Data access.</param>
 /// <param name="passwordHasher">Verifies passwords.</param>
@@ -59,6 +66,10 @@ public sealed class SignInService(
     // Static, because computing it costs a sign-in; a race only computes it twice.
     private static string? s_decoyHash;
 
+    // Whenever attempts collide, one of them gets through, so this many can arrive together. Beyond
+    // that the sign-in fails; it never succeeds without having been recorded.
+    private const int MaxTries = 10;
+
     private readonly SignInOptions _options = options.Value;
 
     /// <inheritdoc />
@@ -70,6 +81,40 @@ public sealed class SignInService(
             return Failed();
         }
 
+        // Starting over does not verify the same password against the same hash again: that is slow
+        // on purpose, and only the row around it has changed.
+        string? verifiedHash = null;
+        var verified = PasswordCheck.Failed;
+
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await TrySignInAsync(name, password, Verify, cancellationToken).ConfigureAwait(false);
+            }
+            catch (ConflictException) when (attempt < MaxTries)
+            {
+                unitOfWork.DiscardChanges();
+            }
+        }
+
+        PasswordCheck Verify(string hash)
+        {
+            if (hash != verifiedHash)
+            {
+                verified = passwordHasher.Verify(hash, password);
+                verifiedHash = hash;
+            }
+
+            return verified;
+        }
+    }
+
+    // One attempt on the user's row as it is now. Throws ConflictException when another attempt
+    // changed the row before this one was saved.
+    private async Task<SignInResult> TrySignInAsync(
+        string name, string password, Func<string, PasswordCheck> verify, CancellationToken cancellationToken)
+    {
         var users = unitOfWork.Repository<User, Guid>();
         var user = await users.FirstOrDefaultAsync(new UserBySignInNameSpecification(name), cancellationToken).ConfigureAwait(false);
 
@@ -85,11 +130,17 @@ public sealed class SignInService(
             return new SignInResult(null, SignInFailure.LockedOut, lockedUntil);
         }
 
-        var check = passwordHasher.Verify(user.PasswordHash, password);
+        var check = verify(user.PasswordHash);
         if (check == PasswordCheck.Failed || !user.IsActive)
         {
             var result = RecordFailure(user, now);
             await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+            if (result.Failure == SignInFailure.LockedOut)
+            {
+                logger.LogWarning("User {UserName} locked out until {LockedUntil} after repeated failed sign-ins", user.UserName, user.LockoutEndAt);
+            }
+
             return result;
         }
 
@@ -145,8 +196,6 @@ public sealed class SignInService(
 
         user.FailedSignInCount = 0;
         user.LockoutEndAt = now.AddMinutes(_options.LockoutMinutes);
-        logger.LogWarning("User {UserName} locked out until {LockedUntil} after repeated failed sign-ins", user.UserName, user.LockoutEndAt);
-
         return new SignInResult(null, SignInFailure.LockedOut, user.LockoutEndAt);
     }
 }

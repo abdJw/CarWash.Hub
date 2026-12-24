@@ -1,6 +1,8 @@
 using CarWash.Hub.Application.Abstractions.Persistence;
 using CarWash.Hub.Application.Abstractions.Services;
+using CarWash.Hub.Application.Common.Constants;
 using CarWash.Hub.Application.Common.Specifications;
+using CarWash.Hub.Application.Exceptions;
 using CarWash.Hub.Application.Features.Auth;
 using CarWash.Hub.Domain.Entities;
 using CarWash.Hub.Domain.Enums;
@@ -54,6 +56,15 @@ public class SignInServiceTests
         return user;
     }
 
+    // Another sign-in changes the user's row first, this many times; after that, saving works.
+    private void Collide(int times)
+    {
+        var left = times;
+        _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>()).Returns(_ => left-- > 0
+            ? Task.FromException<int>(new ConflictException(ResourceKeys.Errors.ConcurrencyConflict))
+            : Task.FromResult(1));
+    }
+
     [Fact]
     public async Task The_right_password_signs_in_and_resets_the_failure_count()
     {
@@ -68,6 +79,48 @@ public class SignInServiceTests
         user.FailedSignInCount.ShouldBe(0);
         user.LastSignInAt.ShouldBe(Now);
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task A_sign_in_that_collides_with_another_starts_over()
+    {
+        Existing();
+        Collide(times: 1);
+
+        var result = await Service().SignInAsync("station1", Password, TestContext.Current.CancellationToken);
+
+        result.Succeeded.ShouldBeTrue();
+        _unitOfWork.Received(1).DiscardChanges();
+        await _unitOfWork.Received(2).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Starting_over_checks_the_account_as_it_is_now()
+    {
+        var before = Existing();
+        var locked = Existing(user => user.LockoutEndAt = Now.AddMinutes(15));
+        var deactivated = Existing(user => user.IsActive = false);
+        var newPassword = Existing(user => user.PasswordHash = Hasher.Hash("changed meanwhile"));
+
+        (await CollideThenRead(locked)).Failure.ShouldBe(SignInFailure.LockedOut);
+        (await CollideThenRead(deactivated)).Failure.ShouldBe(SignInFailure.InvalidCredentials);
+        (await CollideThenRead(newPassword)).Failure.ShouldBe(SignInFailure.InvalidCredentials);
+
+        async Task<SignInResult> CollideThenRead(User now)
+        {
+            _users.FirstOrDefaultAsync(Arg.Any<ISpecification<User>>(), Arg.Any<CancellationToken>()).Returns(before, now);
+            Collide(times: 1);
+            return await Service().SignInAsync("station1", Password, TestContext.Current.CancellationToken);
+        }
+    }
+
+    [Fact]
+    public async Task A_sign_in_that_always_collides_gives_up_without_signing_in()
+    {
+        Existing();
+        Collide(times: 1000);
+
+        await Should.ThrowAsync<ConflictException>(() => Service().SignInAsync("station1", Password, TestContext.Current.CancellationToken));
     }
 
     [Fact]

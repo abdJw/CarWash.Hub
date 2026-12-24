@@ -78,7 +78,27 @@ public static partial class DashboardDriver
     public static async Task<HttpResponseMessage> SignInAsync(this HttpClient browser, string userName, string password, string returnUrl = "/")
     {
         var token = await FormTokenAsync(browser, DashboardAuthentication.SignInPath);
+        return await browser.PostSignInAsync(token, userName, password, returnUrl);
+    }
 
+    /// <summary>Opens the sign-in page once and posts its form several times at once, as repeated clicks on the button do.</summary>
+    /// <param name="browser">The browser.</param>
+    /// <param name="userName">The user name.</param>
+    /// <param name="password">The password.</param>
+    /// <param name="clicks">How many times.</param>
+    /// <returns>The status of each response.</returns>
+    public static async Task<IReadOnlyList<HttpStatusCode>> SignInRepeatedlyAsync(this HttpClient browser, string userName, string password, int clicks)
+    {
+        var token = await FormTokenAsync(browser, DashboardAuthentication.SignInPath);
+        return await Task.WhenAll(Enumerable.Range(0, clicks).Select(async _ =>
+        {
+            using var response = await browser.PostSignInAsync(token, userName, password, "/");
+            return response.StatusCode;
+        }));
+    }
+
+    private static async Task<HttpResponseMessage> PostSignInAsync(this HttpClient browser, string token, string userName, string password, string returnUrl)
+    {
         using var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["_handler"] = "login",

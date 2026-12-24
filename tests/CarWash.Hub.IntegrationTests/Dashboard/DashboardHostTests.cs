@@ -162,6 +162,31 @@ public sealed class DashboardHostTests(DatabaseFixture database) : IAsyncLifetim
     }
 
     [Fact]
+    public async Task Clicking_sign_in_twice_signs_in_instead_of_failing()
+    {
+        var user = await database.CreateUserAsync();
+
+        // More than two, so that they are sure to collide on the user's row.
+        var statuses = await _browser.SignInRepeatedlyAsync(user.UserName, user.Password, clicks: 6);
+
+        statuses.ShouldAllBe(status => status == HttpStatusCode.Redirect);
+        using var home = await GetAsync("/");
+        home.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Wrong_passwords_sent_together_are_all_counted()
+    {
+        var user = await database.CreateUserAsync();
+
+        var statuses = await _browser.SignInRepeatedlyAsync(user.UserName, "wrong", clicks: 4);
+
+        statuses.ShouldAllBe(status => status == HttpStatusCode.OK, "each stays on the sign-in page");
+        await using var context = database.CreateContext();
+        (await context.Users.SingleAsync(u => u.Id == user.Id, Token)).FailedSignInCount.ShouldBe(4);
+    }
+
+    [Fact]
     public async Task A_dashboard_cookie_alone_cannot_call_the_api()
     {
         var user = await database.CreateUserAsync();
